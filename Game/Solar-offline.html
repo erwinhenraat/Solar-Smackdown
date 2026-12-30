@@ -342,11 +342,15 @@
   #bridge.mobile .slots { justify-content:center; }
   #bridge.mobile #slot0 { width:min(100%, max(36%, 270px)); }
   #bridge #mobileBack { position:absolute; bottom:3%; left:3%; padding:.7em; font-size:clamp(11px,1.3cqw,17px); }
-  .slots .on .pn { color:var(--fleet); }
+  .slots .on .pn, .slots .on .ms {
+    box-sizing:border-box; width:min(100%, max(154px, 20cqw)); margin:0 auto;
+    background:#000; color:var(--fleet); text-shadow:none; white-space:nowrap;
+    line-height:1.2; padding:.35em 0;
+  }
   .slots .carrier { filter:drop-shadow(0 3px 4px #010817); }
   .slots .on .carrier { filter:drop-shadow(0 0 6px var(--fleet)); }
-  .slot .pn { font-size:clamp(10px,1.2cqw,16px); letter-spacing:.21em; font-weight:700; color:#bcd3ec; }
-  .slot .ms { color:var(--fleet); background:#000; width:fit-content; margin:0 auto; padding:.2em .5em; text-shadow:none; font-weight:900; font-size:clamp(13px,2cqw,25px); letter-spacing:.06em; }
+  .slot .pn { font-size:clamp(10px,1.2cqw,16px); letter-spacing:.14em; }
+  .slot .ms { font-size:clamp(13px,2cqw,25px); letter-spacing:.06em; }
   .slot .st { margin-top:.7cqw; font-size:clamp(11px,1.5cqw,19px); line-height:1.5; min-height:2.9em;
     display:flex; align-items:center; justify-content:center; flex-wrap:wrap; }
   .slot:not(.on) .st {
@@ -361,12 +365,16 @@
   }
   .slot .st small { font-size:clamp(9px,1.1cqw,14px); width:100%; color:#b6cadd; }
   .slot .st b { border-radius:0; background:#63e998; color:#052515; width:1.5em; margin:0 .4em; text-shadow:none; }
-  .preview { display:flex; align-items:center; justify-content:space-evenly; margin:.4cqw 0;
+  .slot.on .st { display:grid; grid-template-rows:1.5em 1.4em; justify-items:center; }
+  .preview {
+    --arrow:clamp(32px,4cqw,48px);
+    display:grid; grid-template-columns:var(--arrow) minmax(0,1fr) var(--arrow);
+    align-items:center; justify-items:center; margin:.65cqw 0;
     background:radial-gradient(closest-side,color-mix(in srgb,var(--fleet) 16%,transparent),transparent); }
-  .preview .carrier { width:min(16cqw,29vh); aspect-ratio:1; background:url('Images/Motherships.png') no-repeat; background-size:300% 200%; }
+  .preview .carrier { width:min(16cqw,29vh); max-width:100%; aspect-ratio:1; pointer-events:none; background:url('Images/Motherships.png') no-repeat; background-size:300% 200%; }
   #bridge button { appearance:none; border:0; border-radius:0; background:#000; color:#ffb348;
     box-shadow:none; text-shadow:none; cursor:pointer; font-family:inherit; }
-  .preview button { display:grid; place-items:center; padding:0; width:clamp(32px,4cqw,48px); aspect-ratio:1; }
+  .preview button { display:grid; place-items:center; padding:0; width:var(--arrow); aspect-ratio:1; }
   .preview button::before { content:""; width:30%; height:50%; background:currentColor; pointer-events:none;
     clip-path:polygon(100% 0,100% 25%,50% 50%,100% 75%,100% 100%,0 50%); }
   .preview button:last-child::before { transform:scaleX(-1); }
@@ -375,7 +383,7 @@
     padding:.55em 1em; font-size:clamp(10px,1.45cqw,18px); color:#c6d9f6; }
   #bridge #modeSelect button { font-size:inherit; padding:.6em; color:#c6d9f6; }
   #bridge #modeSelect [aria-pressed="true"] { background:#ffb348; color:#101526; }
-  .preview .carrier.fighter { background-image:url('Images/Fighters.png'); transform:scale(.76); }
+  .preview .carrier.fighter { background-image:url('Images/Fighters.png'); }
   #startSolo { padding:.8em 2em; font-size:clamp(12px,1.5cqw,19px); letter-spacing:.13em; font-weight:900; }
   @media(max-aspect-ratio: 6/5) {
     #bridge .slots { width:96%; }
@@ -384,6 +392,8 @@
     .preview .carrier { width:25cqw; }
     .preview { margin:2cqw 0; }
     .slot .ms { letter-spacing:0; }
+    .slot .pn { letter-spacing:.06em; }
+    .slot.on .st { font-size:clamp(9px,2.4cqw,13px); }
   }
   @media(max-height:500px) {
     #bridge .tag { display:none; }
@@ -513,6 +523,7 @@
   <div class="panel">
     <h2>Tweak stats <span id="tweakDirty" class="big" style="color:#7ef0c4;font-size:13px"></span></h2>
     <button class="btn primary" id="tweakResources" style="width:100%">+99,999 ore &amp; +99,999 crystal</button>
+    <button class="btn" id="tweakWhale" style="width:100%;margin-top:8px">Spawn Lumini whale</button>
     <p class="sub">Live numbers — changes apply at once and are saved with your profile. Press <b>Save</b> to keep them permanently.</p>
     <div id="tweakList"></div>
     <div class="footrow">
@@ -981,9 +992,11 @@
   };
   const DIP_IDS = ['argo', 'green', 'kestrel', 'vulture', 'hornet', 'crimson'];
   function dipKey(a, b) { return a < b ? a + '|' + b : b + '|' + a; }
+  const isRaider = id => typeof id === 'string' && id.startsWith('raider-');
   function relation(a, b) {
     if (!a || !b) return 'war';
     if (a === b) return 'self';
+    if (isRaider(a) || isRaider(b)) return 'war';
     return (G.dip && G.dip[dipKey(a, b)]) || TUNE.dipDefaultStatus || 'war';
   }
   const atPeace = (a, b) => { const r = relation(a, b); return r === 'peace' || r === 'ally'; };
@@ -1019,7 +1032,7 @@
     return clamp(out, -100, 100);
   }
   function addRating(a, b, d) {
-    if (!a || !b || a === b || !d) return;
+    if (!a || !b || a === b || !d || isRaider(a) || isRaider(b)) return;
     if (!G.dipR) G.dipR = {};
     const k = dipKey(a, b);
     const cur = typeof G.dipR[k] === 'number' ? G.dipR[k] : (TUNE.dipDefaultRating || 0);
@@ -1407,9 +1420,13 @@
     verdantRate: 10, verdantMax: 150, verdantCannon: 2.4, verdantCannonDmg: 26, verdantCannonRange: 780, verdantCannonSpeed: 520,
     frostRate: 5, frostMax: 25, frostCannon: 2.4, frostCannonDmg: 52, frostCannonRange: 780, frostCannonSpeed: 520,
     junoRange: 2000, junoHeal: 26, junoCost: 5,
-    vastRange: 900, vastCost: 10, vastInterval: 30, vastCrystalBoost: 6, vastCount: 33,
+    vastRange: 900, vastCost: 10, vastCrystalBoost: 6,
+    vastIntervalMin: 20, vastIntervalMax: 40, vastCountMin: 22, vastCountMax: 44,
+    vastFreeIntervalMin: 20, vastFreeIntervalMax: 40, vastFreeCountMin: 22, vastFreeCountMax: 44,
+    vastAnomalyChance: 35, vastEscortMin: 1, vastEscortMax: 3,
+    vastDamageMin: 1000, vastDamageMax: 5000, vastBlastRange: 650, luminiPullMultiplier: 2,
     driftRange: 1400, driftDrain: 18, driftMin: 0.5, driftShare: 90,
-    cinderRange: 2500, cinderSlow: 0.5, cinderPush: 180,
+    cinderRange: 2500, cinderForceRange: 1250, cinderSlow: 0.5, cinderPush: 180,
     // controls (experimental)
     startOre: 0, startCrystal: 0,
     backtap: false, backtapSens: 10, shootMode: "button", inputMode: "mobile", musicVol: 0.22, sfxVol: 0.85
@@ -1422,6 +1439,18 @@
       if (typeof TUNE_DEF[k] === 'boolean') { if (typeof t[k] === 'boolean') TUNE[k] = t[k]; }
       else if (typeof TUNE_DEF[k] === 'string') { if (typeof t[k] === 'string' && t[k]) TUNE[k] = t[k]; }
       else if (typeof t[k] === 'number' && isFinite(t[k])) TUNE[k] = t[k];
+    }
+    // Keep an older profile's average release rate and cluster size.
+    for (const key of ['vastInterval', 'vastCount']) {
+      if (Number.isFinite(t[key]) && t[key+'Min'] == null && t[key+'Max'] == null) {
+        TUNE[key+'Min'] = Math.round(t[key] * 2 / 3);
+        TUNE[key+'Max'] = Math.round(t[key] * 4 / 3);
+      }
+    }
+    // Profiles with a single Vast range use it for both states initially.
+    for (const suffix of ['IntervalMin','IntervalMax','CountMin','CountMax']) {
+      const key = 'vastFree' + suffix;
+      if (!Number.isFinite(t[key])) TUNE[key] = TUNE['vast' + suffix];
     }
     // old saves kept back-tap as its own checkbox; fold it into the shoot-mode choice
     if (t.backtap && t.shootMode !== 'release') TUNE.shootMode = 'backtap';
@@ -1458,9 +1487,9 @@
     Frost:   ['❖ Crystal', 'The colony gathers crystal into a pool at all times and fires crystal shard shots at hostile ships. When its mothership comes near, the whole pool is released around the planet to collect.'],
     Juno:    ['✚ Repair station', 'Heals friendly ships within 2 AU, paid from the base\u2019s energy.'],
     Metropolis: ['💱 Trade hub', 'A densely populated trade world. Its owner (and their allies) can trade ore for crystal and crystal for ore in the Trader Lounge in Bridge Command, and the owner enjoys +25 diplomacy rating with every rival.'],
-    Vast:    ['🌀 Wormhole', 'Spawns asteroid clusters beside the planet, with a much higher crystal chance.'],
+    Vast:    ['🌀 Wormhole', 'Always releases asteroids and may spawn anomalies. Crystal chance is boosted while unclaimed or with a friendly mothership nearby and colony energy above 50%.'],
     Drift:   ['⇠ Vampiric ray', 'Drains energy from hostile ships in range into the base\u2019s pool.'],
-    Cinder:  ['⊙ Gravity well', 'Pulls and slows enemies while the shield is up; pushes them away when the shield is down.']
+    Cinder:  ['⊙ Gravity well', 'Slows nearby ships. Pulls lower-level or weaker ships inward and repels stronger ships. At 20% shield or less, repels all non-allies.']
   };
 
   // 1 AU = 1000 world units (the planet labels below read orb/1000 AU)
@@ -1535,9 +1564,9 @@
       hp: 1, maxHp: 1, sh: 0, shMax: 0, en: 0, enMax: 0,
       up: { bsolar: 0, bshield: 0, bdmg: 0, brate: 0, brepair: 0 },
       beamA: 0, beamOn: 0, beamT: 0, beamTarget: null, hitT: 0, hpShow: 0,
-      orePool: 0, cryPool: 0, wormT: 0, cool: 0, spotted: 0, shots: [], perkT: 0,
+      orePool: 0, cryPool: 0, cool: 0, spotted: 0, shots: [], perkT: 0,
       relTO: 0, relTC: 0, nearOre: false, nearCry: false,
-      flashT: 0, flashRgb: '120,245,150', flashSize: 60, vastFxT: 0, vastFxR: 140
+      flashT: 0, flashRgb: '120,245,150', flashSize: 60
     };
     c.p = p;
     const st = baseStats(c);
@@ -2292,6 +2321,7 @@
     const kept = { ore: 0, crystal: 0, up: rv.up || {}, mup: rv.mup || {}, escortCap: rv.escortCap || 1, doc: rv.doc, colonizer: 0, colPlan: null, colMode: null };
     const fresh = makeRival(rv.f, Math.random() * (FACTIONS.length - playerFleets().length));
     Object.assign(rv, fresh, kept);
+    rv.aiChip = false;
     rv.maxHp = rivalStats(rv).maxHp; rv.hp = rv.maxHp;
     toast(rv.name + ' has returned');
   }
@@ -2478,18 +2508,18 @@
         }
         if (pick) {
           // her guns draw from a solar energy pool like yours
-          if (rv.en >= rs.shotCost) {
-          rv.en -= rs.shotCost;
-          rv.turret = rs.interval;
+          if (rv.en >= shotEnergy(rv, rs.shotCost)) {
+          rv.en -= shotEnergy(rv, rs.shotCost);
+          rv.turret = shotDelay(rv, rs.interval);
           const tt = pd / 340;
           rv.firedAt = G.t;
-          rv.taim = Math.atan2(pick.y + (pick.vy || 0) * tt * 0.65 - rv.y, pick.x + (pick.vx || 0) * tt * 0.65 - rv.x);
+          rv.taim = rv.aiChip ? leadAngle(rv, pick, 340) : Math.atan2(pick.y + (pick.vy || 0) * tt * 0.65 - rv.y, pick.x + (pick.vx || 0) * tt * 0.65 - rv.x);
           const n = rs.shots;
           for (let i = 0; i < n; i++) {
-            const off = n === 1 ? 0 : (i - (n - 1) / 2) * 0.09;
+            const off = n === 1 ? 0 : (i - (n - 1) / 2) * (rv.aiChip ? 0.025 : 0.09);
             const a0 = rv.taim + off;
             const sx = rv.x + Math.cos(a0) * 24, sy = rv.y + Math.sin(a0) * 24;
-            foeShot(sx, sy, sx + Math.cos(a0) * 100, sy + Math.sin(a0) * 100, 340, rs.dmg, rv.rgb, 0.05, rv.f ? rv.f.id : 'rival');
+            foeShot(sx, sy, sx + Math.cos(a0) * 100, sy + Math.sin(a0) * 100, 340, rs.dmg, rv.rgb, rv.aiChip ? 0 : 0.05, rv.f ? rv.f.id : 'rival');
           }
           sparks(rv.x, rv.y, 5, rv.rgb, 120);
           } else rv.turret = 0.5;
@@ -2542,6 +2572,7 @@
       const f = G.foes[i];
       if (f.hp <= 0) { G.foes.splice(i, 1); continue; }
       if (f.flash > 0) f.flash -= dt;
+      if (f.raider) { updateRaider(f, dt); continue; }
       const home = f.home;
       const homeOk = home && !home.dead && (home.hp === undefined || home.hp > 0);
 
@@ -2640,20 +2671,20 @@
       f.a += (((face - f.a + Math.PI * 3) % TAU) - Math.PI) * Math.min(1, dt * 4.2);
 
       f.cool -= dt;
-      if (tgt && !hurt && f.cool <= 0 && td < 720 && f.en >= fs.shotCost) {
-        f.en -= fs.shotCost;
-        f.cool = fs.cool;
+      if (tgt && !hurt && f.cool <= 0 && td < 720 && f.en >= shotEnergy(f, fs.shotCost)) {
+        f.en -= shotEnergy(f, fs.shotCost);
+        f.cool = shotDelay(f, fs.cool);
         const tt = td / 430;
         const px = tgt.x + (tgt.vx || 0) * tt * 0.75;
         const py = tgt.y + (tgt.vy || 0) * tt * 0.75;
         f.firedAt = G.t;
-        f.taim = Math.atan2(py - f.y, px - f.x);
+        f.taim = f.aiChip ? leadAngle(f, tgt, 430) : Math.atan2(py - f.y, px - f.x);
         const n = fs.shots;
         for (let j = 0; j < n; j++) {
-          const off = n === 1 ? 0 : (j - (n - 1) / 2) * 0.1;
+          const off = n === 1 ? 0 : (j - (n - 1) / 2) * (f.aiChip ? 0.025 : 0.1);
           const a0 = f.taim + off;
           const sx = f.x + Math.cos(a0) * 15, sy = f.y + Math.sin(a0) * 15;
-          foeShot(sx, sy, sx + Math.cos(a0) * 100, sy + Math.sin(a0) * 100, 430, fs.dmg, f.rgb, 0.06, f.fid);
+          foeShot(sx, sy, sx + Math.cos(a0) * 100, sy + Math.sin(a0) * 100, 430, fs.dmg, f.rgb, f.aiChip ? 0 : 0.06, f.fid);
         }
         sparks(f.x + Math.cos(f.a) * 15, f.y + Math.sin(f.a) * 15, 2, home.rgb, 60);
       }
@@ -2682,8 +2713,8 @@
     m.en = Math.min(m.enMax, m.en + recharge);
     if (coop) {
       m.turret = Math.max(0, m.turret - dt);
-      if (!m.turret && getTrig(coop.captain) && m.en >= dd.argoShotCost) {
-        fireMotherVolley(m, dd, m.taim);
+      if (!m.turret && getTrig(coop.captain) && m.en >= shotEnergy(m, dd.argoShotCost)) {
+        fireMotherVolley(m, dd, chipAim(m, CP.fid, dd.argoBulletSpeed, m.taim));
         snd('shoot', 0.6);
       }
       return;
@@ -2741,20 +2772,20 @@
       if (rk) { best = rk; bd = dist(m.x, m.y, rk.x, rk.y); }
     }
     if (best) {
-      if (m.en < dd.argoShotCost) { m.turret = 0.35; return; }
-      fireMotherVolley(m, dd, Math.atan2(best.y - m.y, best.x - m.x));
+      if (m.en < shotEnergy(m, dd.argoShotCost)) { m.turret = 0.35; return; }
+      fireMotherVolley(m, dd, m.aiChip ? leadAngle(m, best, dd.argoBulletSpeed) : Math.atan2(best.y - m.y, best.x - m.x));
     }
   }
 
   function fireMotherVolley(m, dd, a) {
-    m.en -= dd.argoShotCost;
-    m.turret = dd.argoInterval;
+    m.en -= shotEnergy(m, dd.argoShotCost);
+    m.turret = shotDelay(m, dd.argoInterval);
     m.firedAt = G.t;
     m.taim = a;
     const n = dd.argoShots;
     for (let i = 0; i < n; i++) {
       // barrels fan out slightly, so more cannons means a wider volley
-      const off = n === 1 ? 0 : (i - (n - 1) / 2) * 0.085;
+      const off = n === 1 ? 0 : (i - (n - 1) / 2) * (m.aiChip ? 0.025 : 0.085);
       const ang = a + off;
       const bx = m.x + Math.cos(ang) * 40, by = m.y + Math.sin(ang) * 40;
       G.bullets.push({ x: bx, y: by, vx: Math.cos(ang) * dd.argoBulletSpeed,
@@ -2766,6 +2797,7 @@
   function updateEnemyBullets(dt) {
     for (let i = G.ebullets.length - 1; i >= 0; i--) {
       const b = G.ebullets[i];
+      if (G.vast.lumini) touchLumini(b.x,b.y,5,b.x+b.vx*dt,b.y+b.vy*dt);
       b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
       let gone = b.life <= 0;
       // a round finds the ship or the mothership of any player it did not come from
@@ -2789,7 +2821,7 @@
       if (!gone && b.src) {
         for (const f of G.foes) {
           if (f.hp <= 0 || f.fid === b.src || allied(b.src, f.fid)) continue;
-          if (dist(b.x, b.y, f.x, f.y) < 16) {
+          if (dist(b.x, b.y, f.x, f.y) < (f.raiderMS ? 58 : 16)) {
             f.hp -= b.dmg; f.flash = 0.14; f.hpShow = 2.2; gone = true;
             sparks(b.x, b.y, 4, f.rgb || '255,160,120', 130);
             dipHit(b.src, f.fid, b.dmg);
@@ -3083,6 +3115,7 @@
         const sp = Math.hypot(r.vx, r.vy) * 1.18 + 30;
         c.vx = Math.cos(a) * sp; c.vy = Math.sin(a) * sp;
         c.hx = r.hx; c.hy = r.hy;
+        if (r.vast) { c.vast = true; c.field = true; }
         G.rocks.push(c);
       }
     } else {
@@ -3133,10 +3166,11 @@
     const d = derived();
     const s = G.ship;
     if (!s || s.hp <= 0) return false;
-    if (s.en < d.shotCost) { G.dryFire = 0.5; return false; }
+    if (s.en < shotEnergy(s, d.shotCost)) { G.dryFire = 0.5; return false; }
     s.firedAt = G.t;
-    s.en -= d.shotCost;
-    const spread = 0.09;
+    s.en -= shotEnergy(s, d.shotCost);
+    s.aim = chipAim(s, CP.fid, d.bulletSpeed, s.aim, 0.25);
+    const spread = s.aiChip ? 0.025 : 0.09;
     const total = d.shots;
     for (let i = 0; i < total; i++) {
       const off = (i - (total - 1) / 2) * spread;
@@ -3149,7 +3183,7 @@
         life: 2.3, dmg: d.dmg, own: CP.fid
       });
     }
-    G.cool = d.interval;
+    G.cool = shotDelay(s, d.interval);
     G.shake = Math.min(G.shake + 0.6, 3);
     snd('shoot', Math.min(1, save.up.damage / 12 * 0.45 + save.up.rate / 12 * 0.25 + save.up.multi / 5 * 0.3));
     return true;
@@ -3543,6 +3577,7 @@
 
   function update(dt) {
     setCP(P1);
+    const cinder = scanCinder();
     G.t += dt;
     moveBodies(dt);
     for (const p of playerFleets()) { setCP(p); moveMother(dt); }
@@ -3554,9 +3589,12 @@
     setCP(P1);
     updateEnemyBullets(dt);
     updateColonies(dt);
+    updateVast(dt);
     for (const p of playerFleets()) { setCP(p); updatePlayer(dt); }
     setCP(P1);
+    applyCinder(cinder, dt);
     updateWorld(dt);
+    advanceLumini(dt);
     for (const p of playerFleets()) { setCP(p); updatePlayerLate(dt); }
     setCP(P1);
     updateShared(dt);
@@ -3682,6 +3720,7 @@
       const own = b.own || P1.fid;
       const bp = playerOfFid(own);
       setCP(bp || P1);
+      if (G.vast.lumini) touchLumini(b.x,b.y,5,b.x+b.vx*dt,b.y+b.vy*dt);
       b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
       let hit = false;
       for (const r of G.rocks) {
@@ -3704,7 +3743,7 @@
         for (const f of G.foes) {
           if (f.hp <= 0 || f.fid === own) continue;
           if (allied(own, f.fid)) continue;
-          if ((b.x - f.x) ** 2 + (b.y - f.y) ** 2 < 361) {
+          if ((b.x - f.x) ** 2 + (b.y - f.y) ** 2 < (f.raiderMS ? 58*58 : 361)) {
             f.hp -= b.dmg; f.flash = 0.14; f.hpShow = 2.2; hit = true;
             snd('impact', Math.min(1, b.dmg / 9.4));
             sparks(b.x, b.y, 5, f.home ? f.home.rgb : '255,160,120', 150);
@@ -3799,10 +3838,17 @@
         if (md < 56 && !taker) taker = tr;
       }
       p.vx *= Math.exp(-1.15 * dt); p.vy *= Math.exp(-1.15 * dt);
+      if (!taker && (G.vast.lumini || p.sunbound) && luminiPull(p,dt)) {
+        G.pickups.splice(i,1);
+        continue;
+      }
       p.x += p.vx * dt; p.y += p.vy * dt;
 
       if (taker) { withCP(taker.pl, () => bankOre(p)); G.pickups.splice(i, 1); continue; }
-      if (p.life <= 0) G.pickups.splice(i, 1);
+      if (p.drawn && Math.hypot(p.x,p.y) <= SUN_R) {
+        sparks(p.x,p.y,8,'255,150,55',105);
+        G.pickups.splice(i,1);
+      } else if (p.life <= 0) G.pickups.splice(i, 1);
     }
   }
 
@@ -3864,7 +3910,7 @@
 
     // ---- wave progression
     if (!G.over) {
-      if (G.pickups.length) {
+      if (G.pickups.length && !G.vast.lumini) {
         const pk = G.pickups;
         let keep = 0;
         for (let i = 0; i < pk.length; i++) {
@@ -3876,7 +3922,7 @@
             const dx = p.x - mo.x, dy = p.y - mo.y;
             if (dx * dx + dy * dy < 10240000) { near = true; break; }
           }
-          if (near) pk[keep++] = p;
+          if (near || p.sunbound) pk[keep++] = p;
         }
         pk.length = keep;
       }
@@ -3956,18 +4002,94 @@
   /* ---------- base systems: energy, shield, defence beam, repair station ---------- */
   // scratch lists, reused every frame: the callers only read them straight away
   const SC_A = [], SC_B = [];
-  function colonyShips(c, scratch) {
+  function colonyShips(c, scratch, eligible = canTarget) {
     const out = scratch || SC_A;
     out.length = 0;
-    // only fleets this colony is hostile to are targets: allies and truces are left alone
     for (const p of playerFleets()) {
-      if (!canTarget(c.fleet, p.fid)) continue;
+      if (!eligible(c.fleet, p.fid)) continue;
       if (p.ship && p.ship.hp > 0) out.push({ k: 'ship', o: p.ship, p });
       if (p.mother && p.mother.hp > 0) out.push({ k: 'argo', o: p.mother, p });
     }
-    for (const rv of G.rivals) if (!rv.dead && rv.hp > 0 && canTarget(c.fleet, rv.f.id)) out.push({ k: 'rival', o: rv });
-    for (const f of G.foes) if (f.hp > 0 && canTarget(c.fleet, f.fid)) out.push({ k: 'foe', o: f });
+    for (const rv of G.rivals) if (!rv.dead && rv.hp > 0 && eligible(c.fleet, rv.f.id)) out.push({ k: 'rival', o: rv });
+    for (const f of G.foes) if (f.hp > 0 && eligible(c.fleet, f.fid)) out.push({ k: 'foe', o: f });
     return out;
+  }
+
+  // Capture separation before either the planet or the ships move. Other
+  // colonies keep their normal war-only targeting, including their guns.
+  const cinderShips = [];
+  function scanCinder() {
+    const p = bodyByName('Cinder');
+    if (!p.colony) return null;
+    const c = p.colony;
+    for (const h of colonyShips(c, cinderShips, hostile)) {
+      h.distance = dist(p.x, p.y, h.o.x, h.o.y);
+    }
+    return c;
+  }
+
+  function cinderCanBeat(h, level, strength) {
+    const o = h.o;
+    if (o.raider) return o.level < level || o.hp * o.dmg * o.shots / o.interval < strength;
+    let shipLvl, dmg, shots, interval;
+    if (h.k === 'ship' || h.k === 'argo') {
+      const stats = withCP(h.p, derived);
+      if (h.k === 'argo') {
+        shipLvl = motherLevel(h.p.store.mup);
+        dmg = stats.argoDmg; shots = stats.argoShots; interval = stats.argoInterval;
+      } else {
+        shipLvl = shipLevel(h.p.store.up);
+        ({ dmg, shots, interval } = stats);
+      }
+    } else if (h.k === 'rival') {
+      shipLvl = motherLevel(o.mup);
+      ({ dmg, shots, interval } = rivalStats(o));
+    } else {
+      shipLvl = shipLevel(o.home?.argo ? storeOfHome(o.home).up : o.home?.up);
+      ({ dmg, shots, cool: interval } = foeStats(o.home));
+    }
+    // Hull times sustained DPS compares how long each side would survive.
+    const shipStrength = o.hp * dmg * shots / Math.max(0.001, interval);
+    return shipLvl < level || shipStrength < strength;
+  }
+
+  const cinderLow = c => c.sh <= c.shMax * 0.2;
+  function applyCinder(c, dt) {
+    if (!c || c.p.colony !== c || c.hp <= 0 || dt <= 0) return;
+    const p = c.p, stats = baseStats(c), level = colonyLevel(c.up);
+    const duty = stats.beamDur / Math.max(0.001, stats.beamDur + TUNE.colonyBeamInterval);
+    const strength = (c.hp + c.sh) * stats.beamDps * duty;
+    const low = cinderLow(c);
+    const damping = Math.pow(clamp(TUNE.cinderSlow, 0.05, 1), dt * 3);
+    for (const h of cinderShips) {
+      const o = h.o;
+      if (o.hp <= 0 || o.dead || o.docked || h.p?.v.docked) continue;
+      const dx = o.x - p.x, dy = o.y - p.y, d = Math.hypot(dx, dy);
+      const near = Math.min(d, h.distance);
+      const scan = TUNE.cinderForceRange > 0 && near <= TUNE.cinderForceRange;
+      const slow = TUNE.cinderRange > 0 && near <= TUNE.cinderRange;
+      if (!slow && !scan) continue;
+      const nx = d ? dx / d : 1, ny = d ? dy / d : 0;
+      if (slow && !low) { o.vx *= damping; o.vy *= damping; }
+      const pull = scan && !low && cinderCanBeat(h, level, strength);
+      if (pull) {
+        // Preserve steering around Cinder, but even full reverse cannot
+        // increase distance. Let normal planet collisions resolve contact.
+        const inward = 65;
+        const limit = Math.max(p.size, h.distance - inward * dt);
+        if (d > limit) { o.x = p.x + nx * limit; o.y = p.y + ny * limit; }
+        const outward = Math.max(0, o.vx * nx + o.vy * ny + inward);
+        o.vx -= nx * outward; o.vy -= ny * outward;
+      } else if (scan || low) {
+        const push = Math.max(0, TUNE.cinderPush) * dt;
+        o.vx += nx * push; o.vy += ny * push;
+      } else continue;
+      if (Math.random() < dt * 26) {
+        const speed = pull ? -65 : 85;
+        fxSpawn(4, o.x + rnd(-16, 16), o.y + rnd(-16, 16), nx * speed, ny * speed,
+          rnd(.7, 1.3), rnd(2, 4.2), pull ? '162,99,255' : '255,150,90');
+      }
+    }
   }
 
   function hurtShipKind(h, dmg, nx, ny, dot) {
@@ -4000,6 +4122,379 @@
     if (o.hp <= 0) killFoe(o);
   }
 
+  // Vast's clock belongs to the planet, so it survives a change of ownership.
+  function vastRoll(min, max, integer = false) {
+    const low = Math.max(0, Math.min(min, max)), high = Math.max(0, min, max);
+    return integer ? rint(Math.round(low), Math.round(high)) : rnd(low, high);
+  }
+  function rollVastDelay(v, min, max) {
+    v.min = min; v.max = max;
+    v.delay = Math.max(0.5, vastRoll(min, max));
+  }
+  function resetVast() {
+    whaleCall.pause();
+    G.vast = { elapsed:0, vastFxT:0, chips:[], blasts:[], lumini:null, group:0 };
+    rollVastDelay(G.vast, TUNE.vastFreeIntervalMin, TUNE.vastFreeIntervalMax);
+  }
+  function updateVast(dt) {
+    const p = bodyByName('Vast'), c = p.colony, v = G.vast;
+    const min = c ? TUNE.vastIntervalMin : TUNE.vastFreeIntervalMin;
+    const max = c ? TUNE.vastIntervalMax : TUNE.vastFreeIntervalMax;
+    // Keep the completed fraction of the cooldown when ownership or settings change.
+    if (v.min !== min || v.max !== max) {
+      const progress = v.elapsed / v.delay;
+      rollVastDelay(v, min, max);
+      v.elapsed = progress * v.delay;
+    }
+    v.vastFxT = Math.max(0, v.vastFxT - dt);
+    updateAnomalies(v, dt);
+    v.elapsed += dt;
+    if (v.elapsed < v.delay) return;
+    // The wormhole always opens. A powered colony can enrich its release.
+    const cost = Math.max(0, TUNE.vastCost);
+    const powered = c && c.en > c.enMax * 0.5 && c.en >= cost && colonyNear(c, TUNE.vastRange);
+    v.elapsed = 0;
+    rollVastDelay(v, min, max);
+    v.vastFxT = 1;
+    snd('warp', 0.5);
+    const count = c ? vastRoll(TUNE.vastCountMin, TUNE.vastCountMax, true)
+                    : vastRoll(TUNE.vastFreeCountMin, TUNE.vastFreeCountMax, true);
+    if (powered && count > 0) c.en -= cost;
+    const anomaly = Math.random()*100 < TUNE.vastAnomalyChance ? vastRoll(1, v.lumini ? 4 : 5, true) : 0;
+    spawnVastRocks(p, Math.min(1150, count), !c || powered);
+    if (anomaly) spawnAnomaly(p, anomaly);
+  }
+
+  function spawnVastRocks(p, n, enriched) {
+    // At capacity recycle the oldest wormhole rocks first. Reserve room for
+    // one complete batch even when belts and wave rocks fill the entire field.
+    let recycle = G.rocks.length + n - 1150;
+    if (n > 0 && recycle > 0) {
+      let keep = 0;
+      for (const rock of G.rocks) {
+        if (rock.vast && recycle > 0) { recycle--; continue; }
+        G.rocks[keep++] = rock;
+      }
+      G.rocks.length = keep;
+    }
+    const chance = TUNE.crystalChance * (enriched ? TUNE.vastCrystalBoost : 1);
+    for (let i = 0; i < n; i++) {
+      const a = Math.random()*TAU;
+      const rr = p.size + rnd(70, 150);
+      const cry = Math.random() < chance;
+      const r = makeRock(Math.random() < 0.5 ? 1 : 2, p.x + Math.cos(a) * rr, p.y + Math.sin(a) * rr, 0, cry);
+      r.vast = true; r.field = true;
+      G.rocks.push(r);
+    }
+  }
+
+  // Anomalies use physical ships, not diplomacy rosters or player inventories.
+  function allHulls() {
+    const hulls = [];
+    for (const p of playerFleets()) {
+      if (p.ship?.hp > 0) hulls.push({ o:p.ship, k:'ship', p, fid:p.fid, radius:15 });
+      if (p.mother?.hp > 0) hulls.push({ o:p.mother, k:'argo', p, fid:p.fid, radius:58 });
+    }
+    for (const o of G.rivals) if (!o.dead && o.hp > 0) hulls.push({ o, k:'rival', fid:o.f.id, radius:66 });
+    for (const o of G.foes) if (o.hp > 0) hulls.push({ o, k:'foe', fid:o.fid, radius:o.raiderMS ? 58 : 15 });
+    return hulls;
+  }
+
+  function spawnAnomaly(p, type) {
+    const v = G.vast, a = rnd(0, TAU);
+    if (type <= 2) {
+      const fleet = type === 2;
+      const count = fleet ? Math.min(32, vastRoll(TUNE.vastEscortMin, TUNE.vastEscortMax, true)) : 1;
+      const id = 'raider-' + (++v.group);
+      const x = p.x + Math.cos(a) * (p.size + 370), y = p.y + Math.sin(a) * (p.size + 370);
+      if (fleet) spawnRaider(id, x, y, true);
+      for (let i = 0; i < count; i++) {
+        const angle = a + i * TAU / count, r = fleet ? 160 : 0;
+        spawnRaider(id, x + Math.cos(angle) * r, y + Math.sin(angle) * r, false);
+      }
+      toast(fleet ? 'Vast / Renegade fleet inbound' : 'Vast / Renegade escort detected');
+    } else if (type === 3) {
+      v.blasts.push({ x:p.x, y:p.y, radius:Math.max(0, TUNE.vastBlastRange), time:3,
+        damage:vastRoll(TUNE.vastDamageMin, TUNE.vastDamageMax, true) });
+      toast('Vast / Blast in 3 seconds! Leave the red circle');
+    } else if (type === 4) {
+      v.chips.push({ x:p.x + Math.cos(a) * (p.size + 230), y:p.y + Math.sin(a) * (p.size + 230), life:90 });
+      toast('Vast / AI chip detected');
+    } else if (type === 5 && !v.lumini) spawnLumini(p);
+  }
+
+  // The Lumini are one collective. Distances along their path are measured
+  // from the solar core, so Vast's orbit cannot bend their course after birth.
+  const whaleAtlas = new Image(), fishAtlas = new Image();
+  whaleAtlas.src = 'Images/LuminiWhale.png';
+  fishAtlas.src = 'Images/LuminiFish.png';
+  const whaleCall = new Audio('Music/Lumini.wav');
+  whaleCall.preload = 'auto';
+  function playWhaleCall() {
+    if (!sfxVol()) return;
+    whaleCall.volume = .6 * sfxVol();
+    whaleCall.currentTime = 0;
+    whaleCall.play().catch(() => {});
+  }
+
+  const swimSpeed = 195;
+  function spawnLumini(p) {
+    whaleCall.pause();
+    const distance = Math.hypot(p.x, p.y);
+    const ux = -p.x/distance, uy = -p.y/distance;
+    const school = Array.from({length:36}, (_,i) => ({
+      phase:i*2.399963, speed:1.55 + (i%7)*.14,
+      radius:42 + (i*37)%120, size:24 + (i*19)%18,
+      x:p.x, y:p.y, a:0, evadeX:0, evadeY:0
+    }));
+    G.vast.lumini = { x:p.x, y:p.y, distance, ux, uy, angle:Math.atan2(uy,ux),
+      age:0, dodge:0, callIn:rnd(5,10), spread:0, hold:0, contact:false, school };
+    toast('Vast / The Lumini swim toward the sun');
+  }
+
+  // Sweep every shot, including ones removed by another hit on this tick.
+  // The same test with a zero-length segment handles physical contact.
+  function touchLumini(x,y,r,ex=x,ey=y) {
+    const w = G.vast.lumini;
+    if (!w || w.contact || w.distance <= SUN_R*.55) return;
+    const dx=ex-x, dy=ey-y, len2=dx*dx+dy*dy;
+    if (Math.abs(w.x-x)>285+r+Math.abs(dx) || Math.abs(w.y-y)>285+r+Math.abs(dy)) return;
+    function overlaps(cx,cy,radius) {
+      const t = len2 ? clamp(((cx-x)*dx+(cy-y)*dy)/len2,0,1) : 0;
+      const sx=x+t*dx-cx, sy=y+t*dy-cy;
+      return sx*sx+sy*sy <= (r+radius)**2;
+    }
+    const size = Math.min(1, w.age*1.6);
+    const body = (u,v,rad) => overlaps(w.x+(u*w.ux-v*w.uy)*size,
+      w.y+(u*w.uy+v*w.ux)*size, rad*size);
+    const flip = w.ux<0 ? -1 : 1;
+    const tail = flip*23*Math.sin(w.age*2.6-2.35);
+    const fin = flip*(58+15*Math.sin(w.age*2.6+.9));
+    w.contact = body(90,0,49) || body(29,0,43) || body(-32,0,27) ||
+      body(-84,tail*.72,19) || body(-121,tail,31) ||
+      body(-135,tail+30,14) || body(-135,tail-30,14) ||
+      body(5,fin*.78,15) || body(-24,fin*.93,13) || body(36,fin*.86,13) ||
+      (w.spread>0 && w.school.some(f=>overlaps(f.x,f.y,f.size*.36)));
+  }
+
+  function advanceLumini(dt) {
+    const w = G.vast.lumini;
+    if (!w) return;
+    w.age += dt;
+    const nearby = [];
+    if (w.distance > SUN_R*.55) {
+      for (const hull of allHulls()) {
+        const {o,radius} = hull;
+        if (Math.hypot(o.x-w.x,o.y-w.y) > 470+radius) continue;
+        nearby.push(hull);
+        touchLumini(o.x,o.y,radius);
+      }
+    }
+    if (w.contact && !w.spread) w.dodge = Math.random()<.5 ? -1 : 1;
+    if (w.contact) w.hold = .55;
+    else w.hold = Math.max(0,w.hold-dt);
+    w.contact = false;
+    w.spread = clamp(w.spread + dt*(w.hold>0 ? 3.8 : -1.65),0,1);
+    if (w.spread === 0 && !w.hold) {
+      w.callIn -= dt;
+      if (w.callIn <= 0 && w.distance > SUN_R*.55) {
+        playWhaleCall();
+        w.callIn = rnd(5,10);
+      }
+    }
+    const blend = w.spread*w.spread*(3-2*w.spread);
+    // Flee sideways while still making progress toward the core.
+    if (blend) {
+      let lateral = 0;
+      for (const {o,radius} of nearby) {
+        const dx=w.x-o.x, dy=w.y-o.y;
+        const clearance=Math.hypot(dx,dy)-radius;
+        const side=dy*w.ux-dx*w.uy;
+        lateral += clamp(side/65,-1,1)*clamp(1-clearance/380,0,1);
+      }
+      if (Math.abs(lateral)>.18) w.dodge=Math.sign(lateral);
+      const speed=w.dodge*(330+430*Math.min(1,Math.abs(lateral)));
+      w.angle -= speed*blend*dt/Math.max(w.distance,SUN_R);
+      w.ux=Math.cos(w.angle); w.uy=Math.sin(w.angle);
+    }
+    w.distance = Math.max(0,w.distance-swimSpeed*(1+1.25*blend)*dt);
+    w.x = -w.ux*w.distance; w.y = -w.uy*w.distance;
+    if (!w.distance) {
+      sparks(0,0,80,'255,233,172',235);
+      for (const p of G.pickups) if (p.drawn) p.sunbound = true;
+      whaleCall.pause();
+      G.vast.lumini = null;
+      return;
+    }
+    if (blend>0) for (const f of w.school) {
+      // Each fish has a home in the silhouette and an independent orbit.
+      const a = f.phase + w.age*f.speed*1.65;
+      const homeX = 119*Math.cos(f.phase), homeY = 26*Math.sin(3*f.phase);
+      const rx = f.radius*(1+.11*Math.sin(2*a)), ry=f.radius*.73;
+      const u = homeX*(1-blend)+rx*Math.cos(a)*blend;
+      const v = homeY*(1-blend)+ry*Math.sin(a)*blend;
+      // Individual fish dart away from hulls crossing their own paths.
+      let x=w.x+u*w.ux-v*w.uy, y=w.y+u*w.uy+v*w.ux;
+      let ax=0, ay=0;
+      for (const {o,radius} of nearby) {
+        const dx=x-o.x, dy=y-o.y, d=Math.hypot(dx,dy)||1;
+        const push=Math.max(0,radius+116-d)/d;
+        ax+=dx*push; ay+=dy*push;
+      }
+      const limit=Math.max(1,Math.hypot(ax,ay)/90);
+      const response=1-Math.exp(-18*dt);
+      f.evadeX+=(ax/limit-f.evadeX)*response;
+      f.evadeY+=(ay/limit-f.evadeY)*response;
+      x+=f.evadeX*blend; y+=f.evadeY*blend;
+      f.a = Math.atan2(y-f.y,x-f.x);
+      f.x=x; f.y=y;
+    }
+  }
+
+  function luminiPull(item,dt) {
+    const w=G.vast.lumini;
+    if (item.sunbound) {
+      // Finish the trip even if the whale has already dissolved.
+      const speed = 900 / (Math.hypot(item.x,item.y) || 1);
+      item.vx = -item.x*speed;
+      item.vy = -item.y*speed;
+      item.life = Math.max(item.life,4);
+      return;
+    }
+    if (!w) return;
+    const pull = TUNE.luminiPullMultiplier;
+    if (pull <= 0 || w.spread || w.hold || w.contact) return;
+    const dx=w.x-item.x, dy=w.y-item.y, d=Math.hypot(dx,dy)||1;
+    item.drawn = true;
+    item.life = Math.max(item.life,4);
+    if (w.distance <= SUN_R) {
+      item.sunbound = true;
+      return;
+    }
+    // Randomize the first of each pair, then give its partner the other fate.
+    if (d <= 320 && item.food === undefined) {
+      item.food = w.nextFood ?? (Math.random() < .5);
+      w.nextFood = w.nextFood === undefined ? !item.food : undefined;
+    }
+    if (item.food && d <= 85) {
+      sparks(item.x,item.y,8,'164,139,255',85);
+      return true;
+    }
+    const near=clamp(1-d/750,0,1);
+    const radial=pull*clamp((d-(item.food ? 0 : 218))*2.8,0,690);
+    const turn=item.food ? 0 : near*185, k=1-Math.exp(-dt*5);
+    item.vx += ((dx*radial-dy*turn)/d+w.ux*swimSpeed*near-item.vx)*k;
+    item.vy += ((dy*radial+dx*turn)/d+w.uy*swimSpeed*near-item.vy)*k;
+  }
+
+  function updateAnomalies(v, dt) {
+    for (let i = v.blasts.length - 1; i >= 0; i--) {
+      const b = v.blasts[i];
+      b.time -= dt;
+      if (b.time <= 0 && !b.fired) {
+        b.fired = true;
+        snd('bigboom', 1);
+        for (const h of allHulls()) {
+          const o = h.o, d = dist(o.x, o.y, b.x, b.y);
+          if (d > b.radius || o.hp <= 0 || !b.damage) continue;
+          if (h.k === 'ship') withCP(h.p, () => hitShip(b.damage, (o.x-b.x)/(d||1), (o.y-b.y)/(d||1), 300));
+          else hurtShipKind(h, b.damage, (o.x-b.x)/(d||1), (o.y-b.y)/(d||1));
+        }
+        for (let j = 0; j < 100; j++) {
+          const a = rnd(0, TAU), speed = rnd(0.3, 1.4) * b.radius;
+          partEmit(b.x, b.y, Math.cos(a)*speed, Math.sin(a)*speed, rnd(.4, 1), rnd(3, 9), j%2 ? '255,135,42' : '255,244,198');
+        }
+      }
+      if (b.time < -0.85) v.blasts.splice(i, 1);
+    }
+    if (!v.chips.length) return;
+    const hulls = allHulls();
+    for (let i = v.chips.length - 1; i >= 0; i--) {
+      const chip = v.chips[i];
+      chip.life -= dt;
+      if (chip.life <= 0) { v.chips.splice(i, 1); continue; }
+      for (const h of hulls) {
+        const o = h.o;
+        if (o.aiChip || dist(o.x, o.y, chip.x, chip.y) > h.radius + 20) continue;
+        o.aiChip = true;
+        v.chips.splice(i, 1);
+        const who = h.k === 'ship' ? 'P' + (h.p.id + 1) + ' escort' : o.name || (FLEETS[h.fid]?.name || '') + ' escort';
+        toast(who + ' / AI targeting online');
+        break;
+      }
+    }
+  }
+
+  function nearestThreat(o, fid, range) {
+    let best = null;
+    for (const h of allHulls()) {
+      if (h.o === o || !canTarget(fid, h.fid)) continue;
+      const d = dist(o.x, o.y, h.o.x, h.o.y);
+      if (d < range) { best = h.o; range = d; }
+    }
+    return best;
+  }
+
+  // Predict where a moving target will meet the projectile, including the
+  // fraction of the pilot's velocity inherited by escort rounds.
+  function leadAngle(o, target, speed, inherit = 0) {
+    const x = target.x - o.x, y = target.y - o.y;
+    const vx = (target.vx || 0) - o.vx * inherit, vy = (target.vy || 0) - o.vy * inherit;
+    const a = vx*vx + vy*vy - speed*speed, b = 2*(x*vx + y*vy), c = x*x + y*y;
+    const disc = b*b - 4*a*c;
+    let t = 0;
+    if (Math.abs(a) < 1e-6) t = b < 0 ? -c/b : 0;
+    else if (disc >= 0) {
+      const root = Math.sqrt(disc);
+      const t1 = (-b-root)/(2*a), t2 = (-b+root)/(2*a);
+      t = t1 > 0 ? t1 : Math.max(0, t2);
+    }
+    t = Math.min(t, 2.4);
+    return Math.atan2(y + vy*t, x + vx*t);
+  }
+  function chipAim(o, fid, speed, fallback, inherit = 0) {
+    if (!o.aiChip) return fallback;
+    const target = nearestThreat(o, fid, Math.min(1000, speed * 1.55));
+    return target ? leadAngle(o, target, speed, inherit) : fallback;
+  }
+  const shotEnergy = (o, base) => o.aiChip ? base * 1.5 : base;
+  const shotDelay = (o, base) => o.aiChip ? base * 1.35 : base;
+
+  const raiderSheet = new Image();
+  raiderSheet.src = 'Images/Renegades.png';
+  function spawnRaider(fid, x, y, raiderMS) {
+    const level = vastRoll(1, 12, true);
+    const hp = raiderMS ? 950 + 140 * level : 65 + 18 * level;
+    const en = raiderMS ? 180 : 90;
+    G.foes.push({ raider:true, raiderMS, level, fid, x, y, vx:0, vy:0, a:rnd(0, TAU),
+      name:raiderMS ? 'Renegade MS' : 'Renegade', rgb:'255,121,42', hp, maxHp:hp,
+      en, enMax:en, cool:0.65, flash:0, hpShow:0,
+      dmg:(raiderMS ? 14 : 5) + level * 1.2, interval:raiderMS ? 0.85 : 0.65, shots:raiderMS ? 3 : 1 });
+  }
+  function updateRaider(f, dt) {
+    f.en = Math.min(f.enMax, f.en + dt * (f.raiderMS ? 16 : 9));
+    f.cool -= dt;
+    const target = nearestThreat(f, f.fid, Infinity);
+    if (!target) return;
+    const dx = target.x-f.x, dy = target.y-f.y, d = Math.hypot(dx, dy) || 1;
+    const speed = f.raiderMS ? 285 : 360 + 9 * f.level;
+    const approach = clamp((d - (f.raiderMS ? 410 : 235))/180, -0.7, 1);
+    const orbit = d < 550 ? (f.level%2 ? 0.5 : -0.5) : 0;
+    const steer = 1 - Math.exp(-dt * 3);
+    f.vx += ((dx*approach-dy*orbit)/d*speed - f.vx)*steer;
+    f.vy += ((dy*approach+dx*orbit)/d*speed - f.vy)*steer;
+    f.x += f.vx*dt; f.y += f.vy*dt;
+    const angle = f.aiChip ? leadAngle(f,target,490) : Math.atan2(dy,dx);
+    f.a += ((angle-f.a+TAU*1.5)%TAU-Math.PI)*Math.min(1,dt*7);
+    const cost = shotEnergy(f, f.raiderMS ? 17 : 6);
+    if (d > 870 || f.cool > 0 || f.en < cost) return;
+    f.en -= cost; f.cool = shotDelay(f, f.interval);
+    for (let i=0; i<f.shots; i++) {
+      const a = angle + (i-(f.shots-1)/2)*(f.aiChip ? .025 : .1);
+      foeShot(f.x, f.y, f.x+Math.cos(a)*100, f.y+Math.sin(a)*100, 490, f.dmg, f.rgb, f.aiChip ? 0 : .055, f.fid);
+    }
+  }
+
   function updateColonies(dt) {
     for (const p of BODIES) {
       const c = p.colony; if (!c) continue;
@@ -4010,7 +4505,6 @@
       if (c.hpShow > 0) c.hpShow -= dt;
       if (c.hitT > 0) c.hitT -= dt;
       if (c.flashT > 0) c.flashT = Math.max(0, c.flashT - dt);
-      if (c.vastFxT > 0) c.vastFxT = Math.max(0, c.vastFxT - dt);
       if (c.sh <= 0) c.sh = 0;
 
       // solar charge: stronger closer to the sun
@@ -4055,6 +4549,11 @@
           const df = ((ang - c.beamA + Math.PI * 3) % TAU) - Math.PI;
           c.beamA += df * Math.min(1, dt * 9);
           const nx = Math.cos(c.beamA), ny = Math.sin(c.beamA);
+          if (G.vast.lumini) {
+            const bx=p.x+nx*p.size*.4, by=p.y+ny*p.size*.4;
+            const length=Math.min(TUNE.colonyBeamRange,dist(bx,by,h.o.x,h.o.y));
+            touchLumini(bx,by,7,bx+nx*length,by+ny*length);
+          }
           hurtShipKind(h, st.beamDps * dt, nx, ny, true);
           // sparks fly off the impact point every frame or two
           if (Math.random() < dt * 40) sparks(h.o.x, h.o.y, 3, c.rgb, 150);
@@ -4172,40 +4671,6 @@
       }
     }
 
-    // ---- Vast: wormhole spawns asteroids with a higher crystal chance
-    if (p.name === 'Vast') {
-      if (colonyNear(c, TUNE.vastRange) && c.en > c.enMax * 0.5) {
-        c.wormT = (c.wormT || 0) + dt;
-        if (c.wormT >= TUNE.vastInterval) {
-          c.wormT = 0;
-          if (c.en >= TUNE.vastCost) {
-            c.en -= TUNE.vastCost;
-            const n = Math.max(0, Math.round(TUNE.vastCount));
-            for (let i = 0; i < n; i++) {
-              // the wormhole spawns right beside the planet, in plain view — it is
-              // exempt from the off-camera spawn rule, and gets its own headroom
-              if (G.rocks.length >= 1150) {
-                let far = -1, fd = 0;
-                for (let k = 0; k < G.rocks.length; k++) {
-                  const o = G.rocks[k];
-                  const d = Math.hypot(o.x - p.x, o.y - p.y);
-                  if (d > fd && !o.outer) { fd = d; far = k; }
-                }
-                if (far >= 0 && fd > 2500) G.rocks.splice(far, 1); else break;
-              }
-              const a = Math.random() * TAU, rr = p.size + rnd(70, 150);
-              const cry = Math.random() < Math.min(1, TUNE.crystalChance * TUNE.vastCrystalBoost);
-              const r = makeRock(Math.random() < 0.5 ? 1 : 2, p.x + Math.cos(a) * rr, p.y + Math.sin(a) * rr, 0, cry);
-              G.rocks.push(r);
-            }
-            snd('warp', 0.5);
-            c.vastFxT = 1;                 // one-second whirling effect, fading out
-            c.vastFxR = 190;
-          }
-        }
-      } else c.wormT = 0;
-    }
-
     // ---- Drift: vampiric ray drains energy from hostile ships
     if (p.name === 'Drift') {
       for (const h of colonyShips(c)) {
@@ -4260,39 +4725,13 @@
       }
     }
 
-    // ---- Cinder: shields up -> pull & slow enemies; shields down -> push them away
-    if (p.name === 'Cinder') {
-      for (const h of colonyShips(c)) {
-        const o = h.o;
-        if (o.hp <= 0) continue;
-        const dx = p.x - o.x, dy = p.y - o.y, d = Math.hypot(dx, dy) || 1;
-        if (d > TUNE.cinderRange) continue;
-        const nx = dx / d, ny = dy / d;
-        if (c.sh > 0) {
-          const k = Math.pow(clamp(TUNE.cinderSlow, 0.05, 1), Math.min(1, dt * 3));
-          o.vx = (o.vx || 0) * k + nx * 26 * dt;
-          o.vy = (o.vy || 0) * k + ny * 26 * dt;
-          if (Math.random() < dt * 26) {
-            fxSpawn(4, o.x + rnd(-16, 16), o.y + rnd(-16, 16), nx * rnd(18, 42), ny * rnd(18, 42),
-              rnd(.8, 1.5), rnd(2, 4.2), '92,40,150');
-          }
-        } else {
-          o.vx = (o.vx || 0) - nx * TUNE.cinderPush * dt;
-          o.vy = (o.vy || 0) - ny * TUNE.cinderPush * dt;
-          if (Math.random() < dt * 26) {
-            fxSpawn(4, o.x + rnd(-16, 16), o.y + rnd(-16, 16), -nx * rnd(30, 70), -ny * rnd(30, 70),
-              rnd(.7, 1.3), rnd(2, 4.2), '92,40,150');
-          }
-        }
-      }
-    }
-
     // ---- move any cannon projectiles and resolve hits
     if (c.shots && c.shots.length) {
       const shots = c.shots;
       let keep = 0;
       for (let si = 0; si < shots.length; si++) {
         const b = shots[si];
+        if (G.vast.lumini) touchLumini(b.x,b.y,5,b.x+b.vx*dt,b.y+b.vy*dt);
         b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
         let gone = b.life <= 0;
         if (!gone) {
@@ -4380,7 +4819,7 @@
     };
     for (const p of playerFleets()) { burn(p.ship, 'ship', p, TUNE.sunDmgPlayer); burn(p.mother, 'argo', p, TUNE.sunDmgArgo); }
     for (const rv of G.rivals) burn(rv, 'rival', null, TUNE.sunDmgRival);
-    for (const f of G.foes) burn(f, 'foe', null, TUNE.sunDmgEscort);
+    for (const f of G.foes) burn(f, 'foe', null, f.raiderMS ? TUNE.sunDmgRival : TUNE.sunDmgEscort);
   }
 
   function collideAll(dt) {
@@ -4391,7 +4830,7 @@
       if (mom && mom.hp > 0) SH.push({ k: 'argo', o: mom, r: 58, m: 9, p });
     }
     for (const rv of G.rivals) if (!rv.dead && rv.hp > 0) SH.push({ k: 'rival', o: rv, r: 66, m: 7 });
-    for (const f of G.foes) if (f.hp > 0 && !f.docked) SH.push({ k: 'foe', o: f, r: 15, m: 1 });
+    for (const f of G.foes) if (f.hp > 0 && !f.docked) SH.push({ k: 'foe', o: f, r: f.raiderMS ? 58 : 15, m: f.raiderMS ? 9 : 1 });
 
     // ---- ship vs ship
     for (let i = 0; i < SH.length; i++) {
@@ -4900,36 +5339,157 @@
   }
 
   /* ---------- a colonised planet: foreground art, shield ring and life bar ---------- */
+  function drawRaider(f) {
+    if (f.hp <= 0) return;
+    const size = f.raiderMS ? 158 : 54;
+    ctx.save();
+    ctx.translate(f.x, f.y); ctx.rotate(f.a);
+    drawJet(-size*.46, 0, f.rgb, G.t, f.level, Math.min(1,Math.hypot(f.vx,f.vy)/250), f.raiderMS ? 1 : .45);
+    ctx.rotate(Math.PI/2);
+    if (raiderSheet.naturalWidth) {
+      const cell = raiderSheet.naturalWidth/2;
+      if (f.flash > 0) ctx.filter = 'brightness(2)';
+      ctx.drawImage(raiderSheet, f.raiderMS ? cell : 0, 0, cell, raiderSheet.naturalHeight,
+                    -size/2, -size/2, size, size);
+    } else {
+      ctx.fillStyle = '#f98332';
+      ctx.beginPath(); ctx.moveTo(0,-size/2); ctx.lineTo(size*.38,size*.4);
+      ctx.lineTo(0,size*.22); ctx.lineTo(-size*.38,size*.4); ctx.fill();
+    }
+    ctx.restore();
+    if (f.hpShow > 0) {
+      const w = size*.8;
+      ctx.fillStyle = '#25151b'; ctx.fillRect(f.x-w/2,f.y-size*.5,w,4);
+      ctx.fillStyle = '#ff9249'; ctx.fillRect(f.x-w/2,f.y-size*.5,w*f.hp/f.maxHp,4);
+    }
+  }
+
+  function drawLumini(w) {
+    const t=w.age, emerge=clamp(t*1.6,0,1), core=clamp(1-w.distance/(SUN_R*.55),0,1);
+    const scale=emerge*(1-core*core);
+    ctx.save();
+    ctx.translate(w.x,w.y);
+    ctx.rotate(w.angle);
+    if (w.ux<0) ctx.scale(1,-1);
+    ctx.scale(scale,scale);
+    drawGlow(24,0,183,'143,68,255',.24*(1-w.spread));
+    if (whaleAtlas.naturalWidth && w.spread<1) {
+      const frame=Math.floor(t*2.6/TAU*32)%32;
+      ctx.globalAlpha=(1-w.spread)*(1-core)*emerge;
+      ctx.drawImage(whaleAtlas,(frame%8)*320,(frame>>3)*176,320,176,-160,-88,320,176);
+    }
+    ctx.restore();
+    if (w.spread && fishAtlas.naturalWidth) {
+      ctx.save();
+      ctx.globalAlpha=Math.min(1,w.spread*1.4);
+      for (const f of w.school) {
+        const frame=Math.floor((t*f.speed+f.phase)*10)%16;
+        ctx.save();
+        ctx.translate(f.x,f.y); ctx.rotate(f.a);
+        if (Math.cos(f.a)<0) ctx.scale(1,-1);
+        ctx.drawImage(fishAtlas,(frame%8)*80,(frame>>3)*44,80,44,-f.size/2,-f.size*.275,f.size,f.size*.55);
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+    if (core>0) {
+      // Strands of light break away from the dissolving body and spiral inward.
+      ctx.save();
+      for (let i=0;i<72;i++) {
+        const u=(i*.618034+t*.83)%1, a=i*2.4+u*4;
+        const radius=(1-u)*core*155;
+        const x=w.x*(1-u)+radius*Math.cos(a), y=w.y*(1-u)+radius*Math.sin(a);
+        ctx.globalAlpha=Math.sin(u*Math.PI)*Math.min(1,core*5);
+        ctx.fillStyle=['#fffad1','#9142de','#64deff'][i%3];
+        ctx.beginPath(); ctx.arc(x,y,1.8+(i%4),0,TAU); ctx.fill();
+      }
+      ctx.restore();
+    }
+  }
+
+  function drawVastEvents(t) {
+    const v = G.vast;
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.font = '14px ' + sans;
+    for (const chip of v.chips) {
+      ctx.save();
+      ctx.translate(chip.x,chip.y + Math.sin(t*3)*3);
+      drawGlow(0,0,45,'59,250,231',.68);
+      ctx.fillStyle = '#6ffff4';
+      for (let i=-8; i<=8; i+=8) {
+        ctx.fillRect(i-2,-18,4,36); ctx.fillRect(-18,i-2,36,4);
+      }
+      ctx.fillRect(-13,-13,26,26);
+      ctx.fillStyle = '#063743'; ctx.fillRect(-10,-10,20,20);
+      ctx.fillStyle = '#bdfff8'; ctx.fillText('AI',0,5);
+      ctx.restore();
+    }
+    for (const b of v.blasts) {
+      ctx.save();
+      const k = clamp(-b.time/.85,0,1);
+      const r = b.fired ? b.radius*(1-(1-k)**3) : b.radius;
+      if (b.fired) {
+        drawGlow(b.x,b.y,Math.max(1,r),'255,147,50',.95*(1-k));
+        ctx.globalAlpha = 1-k;
+        ctx.strokeStyle = '#fff2a3'; ctx.lineWidth = 28*(1-k);
+      } else {
+        ctx.globalAlpha = .8+.2*Math.sin(t*14);
+        ctx.fillStyle = '#ff764f';
+        ctx.fillText('BLAST  '+Math.ceil(b.time),b.x,b.y-110);
+        ctx.strokeStyle = '#ff563c'; ctx.lineWidth = 6;
+        ctx.setLineDash([26,10]); ctx.lineDashOffset = -t*50;
+      }
+      ctx.beginPath(); ctx.arc(b.x,b.y,r,0,TAU); ctx.stroke();
+      ctx.fillStyle = b.fired ? 'rgba(255,172,78,.32)' : 'rgba(255,45,20,.12)';
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  function drawWormhole(p, t) {
+    const c = G.vast;
+    // Vast: a black-purple vortex whirling for one second, then fading out
+    if (c.vastFxT > 0) {
+      const k = c.vastFxT;                       // 1 -> 0 over the second
+      const R = 190 * (1.15 - 0.25 * k);
+      const a = Math.min(1, k * 1.35);
+      ctx.save();
+      ctx.globalCompositeOperation = 'source-over';
+      const vg = ctx.createRadialGradient(p.x, p.y, R * 0.08, p.x, p.y, R);
+      vg.addColorStop(0, 'rgba(24,4,40,' + (0.92 * a).toFixed(2) + ')');
+      vg.addColorStop(0.55, 'rgba(58,10,92,' + (0.72 * a).toFixed(2) + ')');
+      vg.addColorStop(1, 'rgba(58,10,92,0)');
+      ctx.fillStyle = vg;
+      ctx.beginPath(); ctx.arc(p.x, p.y, R, 0, TAU); ctx.fill();
+      ctx.globalCompositeOperation = 'lighter';
+      for (let s2 = 0; s2 < 5; s2++) {
+        const base = t * 6.5 + s2 * 1.2566;
+        const rr = R * (0.22 + s2 * 0.15);
+        ctx.strokeStyle = 'rgba(' + (s2 % 2 ? '196,150,255' : '128,72,220') + ',' + (0.75 * a).toFixed(2) + ')';
+        ctx.lineWidth = 2 + 2.5 * k;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, rr, base, base + 2.2 + s2 * 0.35);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+    if (c.elapsed > 0.2) {
+      const k = clamp(c.elapsed / c.delay, 0, 1);
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      ctx.strokeStyle = 'rgba(190,140,255,' + (0.2 + 0.5 * k).toFixed(2) + ')'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.size + 34 + Math.sin(t * 6) * 3, t * 2, t * 2 + TAU * 0.8); ctx.stroke();
+      ctx.restore();
+    }
+  }
+
   function drawColony(p, t) {
     const c = p.colony;
     drawPlanet(p, t, 1);
     ctx.save();
     // ownership halo
     drawField(p.x, p.y, p.size * 1.55, c.rgb, true);
-
-    // settlement lights on the surface
-    ctx.save();
-    ctx.beginPath(); ctx.arc(p.x, p.y, p.size * 0.97, 0, TAU); ctx.clip();
-    for (let i = 0; i < 7; i++) {
-      const a = i * 1.7 + p.phase, rr = p.size * (0.25 + (i % 3) * 0.2);
-      const lx = p.x + Math.cos(a) * rr, ly = p.y + Math.sin(a) * rr;
-      const blink = 0.45 + 0.55 * Math.abs(Math.sin(t * 1.6 + i));
-      ctx.fillStyle = 'rgba(' + c.rgb + ',' + (blink * 0.85).toFixed(2) + ')';
-      ctx.beginPath(); ctx.arc(lx, ly, Math.max(1.6, p.size * 0.045), 0, TAU); ctx.fill();
-    }
-    ctx.restore();
-
-    // defence turret at the rim, aimed along beamA
-    {
-      const tx = p.x + Math.cos(c.beamA) * (p.size + 2), ty = p.y + Math.sin(c.beamA) * (p.size + 2);
-      ctx.save();
-      ctx.translate(tx, ty); ctx.rotate(c.beamA);
-      ctx.fillStyle = 'rgba(' + c.rgb + ',0.9)';
-      ctx.fillRect(-4, -3, 14, 6);
-      ctx.strokeStyle = 'rgba(' + c.rgb + ',0.6)'; ctx.lineWidth = 1;
-      ctx.strokeRect(-4, -3, 14, 6);
-      ctx.restore();
-    }
 
     // shield ring
     if (c.sh > 0) {
@@ -5016,31 +5576,6 @@
       ctx.beginPath(); ctx.arc(p.x, p.y, (c.flashSize || p.size + 8) * (1 + a * 1.5), 0, TAU); ctx.fill();
       ctx.restore();
     }
-    // Vast: a black-purple vortex whirling for one second, then fading out
-    if (c.vastFxT > 0) {
-      const k = c.vastFxT;                       // 1 -> 0 over the second
-      const R = (c.vastFxR || 190) * (1.15 - 0.25 * k);
-      const a = Math.min(1, k * 1.35);
-      ctx.save();
-      ctx.globalCompositeOperation = 'source-over';
-      const vg = ctx.createRadialGradient(p.x, p.y, R * 0.08, p.x, p.y, R);
-      vg.addColorStop(0, 'rgba(24,4,40,' + (0.92 * a).toFixed(2) + ')');
-      vg.addColorStop(0.55, 'rgba(58,10,92,' + (0.72 * a).toFixed(2) + ')');
-      vg.addColorStop(1, 'rgba(58,10,92,0)');
-      ctx.fillStyle = vg;
-      ctx.beginPath(); ctx.arc(p.x, p.y, R, 0, TAU); ctx.fill();
-      ctx.globalCompositeOperation = 'lighter';
-      for (let s2 = 0; s2 < 5; s2++) {
-        const base = t * 6.5 + s2 * 1.2566;
-        const rr = R * (0.22 + s2 * 0.15);
-        ctx.strokeStyle = 'rgba(' + (s2 % 2 ? '196,150,255' : '128,72,220') + ',' + (0.75 * a).toFixed(2) + ')';
-        ctx.lineWidth = 2 + 2.5 * k;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, rr, base, base + 2.2 + s2 * 0.35);
-        ctx.stroke();
-      }
-      ctx.restore();
-    }
     // Juno: the same repair ray the mothership uses on her escorts, for every ship it mends
     if (p.name === 'Juno' && c.en > 0 && TUNE.junoHeal > 0) {
       for (const h of perkFriendlies(c)) {
@@ -5058,13 +5593,6 @@
       const k = clamp(c.cryPool / TUNE.frostMax, 0, 1);
       ctx.strokeStyle = 'rgba(216,246,255,' + (0.25 + 0.45 * k).toFixed(2) + ')'; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.arc(p.x, p.y, p.size + 22, -1.2, -1.2 + TAU * k); ctx.stroke();
-    }
-    if (p.name === 'Vast' && c.wormT > 0.2) {
-      const k = clamp(c.wormT / Math.max(0.1, TUNE.vastInterval), 0, 1);
-      ctx.save(); ctx.globalCompositeOperation = 'lighter';
-      ctx.strokeStyle = 'rgba(190,140,255,' + (0.2 + 0.5 * k).toFixed(2) + ')'; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.arc(p.x, p.y, p.size + 34 + Math.sin(t * 6) * 3, t * 2, t * 2 + TAU * 0.8); ctx.stroke();
-      ctx.restore();
     }
     if (c.shots && c.shots.length) {
       const rgb = c.rgb;
@@ -5103,10 +5631,13 @@
     }
     if (p.name === 'Cinder') {
       ctx.save();
-      ctx.strokeStyle = (c.sh > 0 ? 'rgba(190,205,225,0.35)' : 'rgba(255,150,90,0.4)');
+      ctx.strokeStyle = cinderLow(c) ? 'rgba(255,150,90,0.4)' : 'rgba(190,205,225,0.35)';
       ctx.lineWidth = 2;
-      ctx.setLineDash([14, 12]); ctx.lineDashOffset = (c.sh > 0 ? 1 : -1) * t * 30;
-      ctx.beginPath(); ctx.arc(p.x, p.y, TUNE.cinderRange, 0, TAU); ctx.stroke();
+      ctx.setLineDash([14, 12]); ctx.lineDashOffset = (cinderLow(c) ? -1 : 1) * t * 30;
+      ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(0, TUNE.cinderRange), 0, TAU); ctx.stroke();
+      ctx.strokeStyle = cinderLow(c) ? 'rgba(255,150,90,.52)' : 'rgba(187,133,255,.55)';
+      ctx.setLineDash([6, 10]); ctx.lineDashOffset = -t * 22;
+      ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(0, TUNE.cinderForceRange), 0, TAU); ctx.stroke();
       ctx.restore();
     }
     if (p.name === 'Juno' && c.en > 0) {
@@ -5359,12 +5890,10 @@
     const mup = rv.mup || {};
     const g = id => mup[id] || 0;
     const doc = docName(rv), tint = rv.rgb;
-    const L = { armor: g('marmor'), solar: g('msolar'), cannons: 1 + g('mcannon'),
-                tractor: g('mtractor'), repair: g('mrepair'), dmg: g('mdamage'), rate: g('mrate') };
+    const L = { armor: g('marmor'), cannons: 1 + g('mcannon'),
+                dmg: g('mdamage'), rate: g('mrate') };
 
     drawCarrierExhaust(rv, t);
-
-    drawSolarPanels(rv, rv.f.id, true, L.solar);
 
     const carrierReady = drawCarrierSprite(rv.f.id, rv.flash);
     if (!carrierReady) {
@@ -5446,28 +5975,6 @@
       }
     }
 
-    // ---- tractor emitter pods: two on the base hull, one more each level
-    const pods = Math.min(2 + L.tractor, 8);
-    for (let i = 0; i < pods; i++) {
-      const py = (i % 2 ? 1 : -1) * (30 + Math.floor(i / 2) * 6);
-      const px = 58 - Math.floor(i / 2) * 22;
-      const pa = 0.5 + 0.35 * Math.sin(t * 2.4 + i);
-      ctx.save(); ctx.globalCompositeOperation = 'lighter';
-      drawGlow(px, py, 13, rv.rgb, pa);
-      ctx.restore();
-      ctx.fillStyle = 'rgba(' + rv.rgb + ',' + pa.toFixed(2) + ')';
-      ctx.beginPath(); ctx.arc(px, py, 3.4, 0, TAU); ctx.fill();
-    }
-
-    // ---- repair bay: a lit cross near the stern that glows brighter with each level
-    if (L.repair > 0) {
-      const rx = -52, rr = 7 + Math.min(L.repair, 4) * 0.9;
-      ctx.strokeStyle = 'rgba(' + rv.rgb + ',' + (0.5 + 0.3 * Math.sin(t * 3)).toFixed(2) + ')';
-      ctx.lineWidth = 2.4;
-      ctx.beginPath(); ctx.moveTo(rx - rr, 0); ctx.lineTo(rx + rr, 0); ctx.moveTo(rx, -rr); ctx.lineTo(rx, rr); ctx.stroke();
-      ctx.strokeRect(rx - rr - 3, -rr - 3, rr * 2 + 6, rr * 2 + 6);
-    }
-
     if (!carrierReady) {
       // ---- bridge eye, lit in the fleet colour with the doctrine's own tint ring
       const bg = ctx.createRadialGradient(34, 0, 2, 34, 0, 22);
@@ -5484,19 +5991,6 @@
     }
 
     drawShipTurret(rv, rv.f.id, true, L.cannons, L.dmg, L.rate);
-    ctx.restore();
-
-    // ---- doctrine insignia beside the bridge
-    ctx.save();
-    ctx.translate(rv.x, rv.y);
-    ctx.strokeStyle = 'rgba(' + tint + ',0.75)';
-    ctx.fillStyle = 'rgba(' + tint + ',0.75)';
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    if (doc === 'dreadnought') { ctx.rect(60, -58, 12, 12); ctx.stroke(); }
-    else if (doc === 'swarm') { for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(54 + i * 8, -54, 2.6, 0, TAU); ctx.fill(); } }
-    else if (doc === 'miner') { ctx.moveTo(62, -64); ctx.lineTo(70, -56); ctx.lineTo(62, -48); ctx.lineTo(54, -56); ctx.closePath(); ctx.stroke(); }
-    else { ctx.moveTo(54, -52); ctx.lineTo(70, -58); ctx.lineTo(54, -64); ctx.stroke(); }
     ctx.restore();
 
     // hull bar and name
@@ -5652,8 +6146,8 @@
     ctx.textAlign = 'center';
     ctx.font = '13px ' + sans;
     ctx.lineJoin = 'round';
-    const tag = (x, y, lvl, col) => {
-      const tx = String(lvl);
+    const tag = (x, y, lvl, col, ship) => {
+      const tx = ship?.aiChip ? lvl + ' AI' : String(lvl);
       ctx.lineWidth = 3.2;
       ctx.strokeStyle = 'rgba(4,8,18,0.88)';
       ctx.strokeText(tx, x, y);
@@ -5662,18 +6156,19 @@
     };
     for (const pl of playerFleets()) {
       const s = pl.ship, m = pl.mother;
-      if (s && s.hp > 0) tag(s.x, s.y - 26, shipLevel(pl.store.up), pl.style.col);
-      if (m && m.hp > 0) tag(m.x, m.y - 96, motherLevel(pl.store.mup), pl.style.col);
+      if (s && s.hp > 0) tag(s.x, s.y - 26, shipLevel(pl.store.up), pl.style.col, s);
+      if (m && m.hp > 0) tag(m.x, m.y - 96, motherLevel(pl.store.mup), pl.style.col, m);
     }
     for (const rv of G.rivals) {
       if (rv.dead || rv.hp <= 0) continue;
-      tag(rv.x, rv.y - 100, motherLevel(rv.mup), rv.col);
+      tag(rv.x, rv.y - 100, motherLevel(rv.mup), rv.col, rv);
     }
     for (const f of G.foes) {
       if (f.hp <= 0) continue;
+      if (f.raider) { tag(f.x, f.y - (f.raiderMS ? 90 : 33), f.level, '#ff964b', f); continue; }
       const home = f.home || {};
       tag(f.x, f.y - 24, shipLevel(home.argo ? storeOfHome(home).up : (home.up || {})),
-        FLEETS[f.fid]?.col || home.col);
+        FLEETS[f.fid]?.col || home.col, f);
     }
     // colonies carry the same level scale, from the value of their base upgrades
     for (const p of BODIES) {
@@ -5888,32 +6383,6 @@
 
     drawCarrierExhaust(m, t);
 
-    drawSolarPanels(m, m.fid, true, g('msolar'));
-
-    // outrigger arms with a tractor emitter pod; every Tractor Array level adds a pod
-    const pods = Math.min(2 + g('mtractor'), 8);
-    for (const sy of [-1, 1]) {
-      ctx.fillStyle = '#1d2740';
-      ctx.strokeStyle = 'rgba(150,185,255,0.34)';
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.moveTo(-46, sy * 30);
-      ctx.lineTo(44, sy * 34);
-      ctx.lineTo(58, sy * 20);
-      ctx.lineTo(-30, sy * 18);
-      ctx.closePath(); ctx.fill(); ctx.stroke();
-      for (let i = 0; i < Math.ceil(pods / 2); i++) {
-        const px = 60 - i * 22, py = sy * (22 + i * 1.2);
-        const phiA = 0.55 + 0.35 * Math.sin(t * 2.4 + sy + i);
-        ctx.save(); ctx.globalCompositeOperation = 'lighter';
-        drawGlow(px, py, 16, m.rgb, phiA);
-        ctx.restore();
-        ctx.fillStyle = 'rgba(' + m.rgb + ',' + phiA.toFixed(2) + ')';
-        ctx.beginPath(); ctx.arc(px, py, 5.4 - i * 0.5, 0, TAU); ctx.fill();
-        ctx.beginPath(); ctx.arc(px, py, 2.4 - i * 0.25, 0, TAU); ctx.fill();
-      }
-    }
-
     const carrierReady = drawCarrierSprite(m.fid, m.flash);
     if (!carrierReady) {
       // main hull
@@ -5955,15 +6424,6 @@
       }
     }
 
-    // ---- repair bay: lit cross at the stern, glowing with each Repair Bay level
-    if (g('mrepair') > 0) {
-      const rx = -44, rr = 6 + Math.min(g('mrepair'), 4) * 0.9;
-      ctx.strokeStyle = 'rgba(' + m.rgb + ',' + (0.5 + 0.3 * Math.sin(t * 3)).toFixed(2) + ')';
-      ctx.lineWidth = 2.4;
-      ctx.beginPath(); ctx.moveTo(rx - rr, 0); ctx.lineTo(rx + rr, 0); ctx.moveTo(rx, -rr); ctx.lineTo(rx, rr); ctx.stroke();
-      ctx.strokeRect(rx - rr - 3, -rr - 3, rr * 2 + 6, rr * 2 + 6);
-    }
-
     if (!carrierReady) {
       // bridge
       ctx.fillStyle = '#2f3d5d';
@@ -5973,27 +6433,8 @@
       ctx.beginPath(); ctx.ellipse(30, 0, 13, 7, 0, 0, TAU); ctx.fill();
     }
 
-    // docking bay, glowing when you may dock
-    const bay = G.canDock ? 1 : 0.45;
-    ctx.fillStyle = 'rgba(' + m.rgb + ',' + (0.16 + 0.2 * bay).toFixed(2) + ')';
-    ctx.fillRect(-34, -15, 46, 30);
-    ctx.strokeStyle = 'rgba(' + m.rgb + ',' + (0.45 + 0.45 * bay).toFixed(2) + ')';
-    ctx.lineWidth = 1.8;
-    ctx.strokeRect(-34, -15, 46, 30);
-    for (let i = 0; i < 4; i++) {
-      ctx.globalAlpha = 0.35 + 0.5 * Math.abs(Math.sin(t * 3 + i * 0.8));
-      ctx.fillStyle = m.col;
-      ctx.fillRect(-30 + i * 11, -11, 3, 22);
-    }
-    ctx.globalAlpha = 1;
-
     drawShipTurret(m, m.fid, true, d.argoShots, g('mdamage'), g('mrate'));
 
-    // running lights
-    for (const [lx, ly] of [[92, 0], [-74, -20], [-74, 20], [58, -22], [58, 22]]) {
-      ctx.fillStyle = (Math.sin(t * 2.6 + lx * 0.1) > 0) ? '#ff8f8f' : '#6effc0';
-      ctx.beginPath(); ctx.arc(lx, ly, 2.4, 0, TAU); ctx.fill();
-    }
     ctx.restore();
 
     // name plate + hull bar, only once she's been hit
@@ -6144,7 +6585,8 @@
       if (!rv.dead && rv.hp > 0 && onScreen(rv.x, rv.y, 900)) drawRival(rv);
     }
     for (const f of G.foes) {
-      if (onScreen(f.x, f.y, 80)) drawFoe(f);
+      if (f.raider) { if (onScreen(f.x, f.y, 140)) drawRaider(f); }
+      else if (onScreen(f.x, f.y, 80)) drawFoe(f);
     }
 
     // pickups
@@ -6426,6 +6868,10 @@
     }
     ctx.globalAlpha = 1;
 
+    drawWormhole(bodyByName('Vast'), G.t);
+    const lumini=G.vast.lumini;
+    if (lumini && onScreen(lumini.x,lumini.y,300)) drawLumini(lumini);
+    drawVastEvents(G.t);
     drawLevels();
 
     ctx.restore();
@@ -6548,6 +6994,7 @@
   /* ---------- minimap (top of screen) + edge arrows for all ships ---------- */
   // 'panel': the shared round minimap at the top centre; 'edge': the off-screen markers of one view
   const fleetColor = fid => {
+    if (isRaider(fid)) return '#ff8136';
     if (FLEETS[fid]) return FLEETS[fid].col;
     const rv = G.rivals.find(r => r.f && r.f.id === fid);
     return rv ? rv.col : '#ff7a7a';
@@ -6609,6 +7056,14 @@
       drawPlanetGlyph(v.name, px, py, v.mine ? 16 : 14, v.owned ? v.col : null);
     }
     ctx.globalAlpha = 0.85;
+    if (G.vast.lumini) {
+      const w=G.vast.lumini, [x,y]=toMap(w.x,w.y);
+      ctx.save(); ctx.translate(x,y); ctx.rotate(w.angle);
+      ctx.fillStyle='#ffdb96'; ctx.strokeStyle='#ac6aff'; ctx.lineWidth=1.5;
+      ctx.beginPath(); ctx.moveTo(-5,-3); ctx.lineTo(-2,0); ctx.lineTo(-5,3);
+      ctx.quadraticCurveTo(8,3,6,0); ctx.quadraticCurveTo(5,-3,-5,-3); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
     // the players' ships (player 1 white, player 2 pale green)
     for (const pl of PL) {
       if (!pl.ship || pl.ship.hp <= 0) continue;
@@ -6879,7 +7334,7 @@
       const ns = hudCache.ns || (hudCache.ns = hid('nrgStat'));
       if (ns) ns.classList.toggle('dim', dim);
     }
-    const empty = s.hp <= 0 || s.en < derived().shotCost;
+    const empty = s.hp <= 0 || s.en < shotEnergy(s, derived().shotCost);
     if (empty !== hudCache.empty) {
       hudCache.empty = empty;
       const fb = hudCache.fb || (hudCache.fb = hid('fireBtn'));
@@ -7668,14 +8123,22 @@
       ['frostCannonSpeed', 'Frost shard cannon speed', 20],
       ['junoRange', 'Juno repair range (world units, 1000 = 1 AU)', 50],
       ['junoHeal', 'Juno repair HP/s', 1], ['junoCost', 'Juno energy cost', 1],
-      ['vastRange', 'Vast wormhole: MS-to-colony range', 50], ['vastCost', 'Vast wormhole energy cost', 1],
-      ['vastInterval', 'Vast wormhole interval (s)', 0.5], ['vastCrystalBoost', 'Vast crystal chance ×', 0.25],
-      ['vastCount', 'Vast wormhole: asteroids per release', 1],
+      ['vastRange', 'Vast crystal bonus: friendly MS range', 50], ['vastCost', 'Vast crystal bonus: energy cost', 1],
+      ['vastIntervalMin', 'Vast occupied: min cooldown (s)', 0.5], ['vastIntervalMax', 'Vast occupied: max cooldown (s)', 0.5],
+      ['vastCountMin', 'Vast occupied: min asteroids', 1], ['vastCountMax', 'Vast occupied: max asteroids', 1],
+      ['vastFreeIntervalMin', 'Vast unoccupied: min cooldown (s)', 0.5], ['vastFreeIntervalMax', 'Vast unoccupied: max cooldown (s)', 0.5],
+      ['vastFreeCountMin', 'Vast unoccupied: min asteroids', 1], ['vastFreeCountMax', 'Vast unoccupied: max asteroids', 1],
+      ['vastCrystalBoost', 'Vast crystal chance ×', 0.25],
+      ['vastAnomalyChance', 'Vast anomaly chance per release (%)', 5],
+      ['vastEscortMin', 'Renegade fleet minimum escorts', 1], ['vastEscortMax', 'Renegade fleet maximum escorts', 1],
+      ['vastDamageMin', 'Vast blast minimum damage', 100], ['vastDamageMax', 'Vast blast maximum damage', 100],
+      ['vastBlastRange', 'Vast blast radius', 50],
+      ['luminiPullMultiplier', 'Lumini resource pull (x)', 0.25],
       ['driftRange', 'Drift drain range', 50], ['driftDrain', 'Drift drain energy/s', 1],
       ['driftMin', 'Drift redistribute only above pool share (0.5 = 50%)', 0.05],
       ['driftShare', 'Drift redistribute energy/s', 5],
-      ['cinderRange', 'Cinder field range', 50], ['cinderSlow', 'Cinder slow factor (0.5 = half speed)', 0.05],
-      ['cinderPush', 'Cinder push when shields down', 10]
+      ['cinderRange', 'Cinder slow range', 50], ['cinderForceRange', 'Cinder push / pull range', 50], ['cinderSlow', 'Cinder slow factor (0.5 = half speed)', 0.05],
+      ['cinderPush', 'Cinder push strength', 10]
     ]},
     { title: 'Colonies', items: [
       ['colonizerOre', 'Colonizer ore cost', 50], ['colonizerCrystal', 'Colonizer crystal cost', 5],
@@ -7848,6 +8311,10 @@
   }
   document.getElementById('tweakSave').addEventListener('click', () => {
     saveAndCloseTweak('🎚 Tweak stats saved');
+  });
+  document.getElementById('tweakWhale').addEventListener('click', () => {
+    closeTweak();
+    spawnLumini(bodyByName('Vast'));
   });
   document.getElementById('tweakResources').addEventListener('click', () => {
     for (const { store } of playerFleets()) {
@@ -8127,6 +8594,7 @@
   function restart() {
     G.running = true; G.over = false; G.paused = false;
     G.wave = 1; G.waveGap = 0; G.t = 0;
+    resetVast();
     G.rocks = []; G.bullets = []; G.pickups = []; PARTS.clear(); FX.clear(); G.pops = [];
     G.foes = []; G.ebullets = [];
     BODIES.forEach(b => { b.colony = null; });
@@ -8257,6 +8725,24 @@
   let mobileSelection = false;
   const soloButton = document.getElementById('startSolo');
   const mobileBack = document.getElementById('mobileBack');
+  // Visible center and height in each 512px atlas cell, in row order.
+  // Preview bounds include exhaust, unlike the in-flight rotation pivots.
+  const previewBounds = {
+    carrier: [[273,250.5,455],[255.5,251,456],[238.5,253,450],
+              [273,241.5,449],[255.5,256,446],[235.5,243,454]],
+    fighter: [[270,264.5,397],[257.5,267,394],[250,256.5,415],
+              [273.5,234.5,405],[256,257,346],[247,234.5,405]]
+  };
+  function positionPreview(sprite, fid, fighter) {
+    const [x,y] = (fighter ? fighterFrames : carrierFrames)[fid];
+    const bounds = fighter ? previewBounds.fighter : previewBounds.carrier;
+    const [cx,cy,height] = bounds[(x + 3*y) / 512];
+    const scale = (fighter ? 320 : 448) / height;
+    sprite.classList.toggle('fighter', fighter);
+    sprite.style.backgroundPosition = (x / 512 * 50) + '% ' + (y / 512 * 100) + '%';
+    sprite.style.transform = 'scale(' + scale + ') translate(' +
+      (50 - cx / 512 * 100) + '%, ' + (50 - cy / 512 * 100) + '%)';
+  }
   function renderStart() {
     document.getElementById('bridge').classList.toggle('mobile', mobileSelection);
     modeSelect.hidden = joinedPads().length !== 2;
@@ -8269,15 +8755,13 @@
     slots.forEach((card, k) => {
       const fid = choices[coopSelected ? 0 : k], fleet = FLEETS[fid], on = mobileSelection ? k === 0 : startSlots[k] !== null;
       const fighter = coopSelected && k !== captainSlot;
-      const [x,y] = (fighter ? fighterFrames : carrierFrames)[fid];
-      card.querySelector('.carrier').classList.toggle('fighter', fighter);
+      positionPreview(card.querySelector('.carrier'), fid, fighter);
       card.querySelector('.pn').textContent = 'PLAYER ' + (k + 1) +
         (coopSelected ? (fighter ? ' / ESCORT' : ' / MS') : '');
       card.querySelectorAll('button').forEach((btn, i) => btn.setAttribute('aria-label',
         coopSelected && k ? 'Swap roles' : (i ? 'Next fleet' : 'Previous fleet')));
       card.classList.toggle('on', on);
       card.style.setProperty('--fleet', fleet.col);
-      card.querySelector('.carrier').style.backgroundPosition = (x / 512 * 50) + '% ' + (y / 512 * 100) + '%';
       card.querySelector('.ms').textContent = fighter ? fleet.name.replace(/^MS +/i, '') : fleet.name;
       document.getElementById('slot' + k + 'St').innerHTML = mobileSelection ? '' : on
         ? (coopSelected ? (k ? 'Left / right to swap roles' : 'Left / right for faction') : 'Stick left / right') + '<small>START to play &middot; B to leave</small>'
