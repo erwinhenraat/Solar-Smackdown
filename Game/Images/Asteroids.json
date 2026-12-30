@@ -1,0 +1,245 @@
+{
+  "image": "Asteroids.png",
+  "frames": [
+    {
+      "size": 1,
+      "material": "stone",
+      "x": 12,
+      "y": 73,
+      "w": 185,
+      "h": 180
+    },
+    {
+      "size": 1,
+      "material": "stone",
+      "x": 217,
+      "y": 75,
+      "w": 183,
+      "h": 176
+    },
+    {
+      "size": 1,
+      "material": "stone",
+      "x": 424,
+      "y": 73,
+      "w": 176,
+      "h": 178
+    },
+    {
+      "size": 1,
+      "material": "stone",
+      "x": 621,
+      "y": 73,
+      "w": 182,
+      "h": 180
+    },
+    {
+      "size": 1,
+      "material": "stone",
+      "x": 826,
+      "y": 76,
+      "w": 184,
+      "h": 175
+    },
+    {
+      "size": 1,
+      "material": "stone",
+      "x": 15,
+      "y": 307,
+      "w": 180,
+      "h": 179
+    },
+    {
+      "size": 1,
+      "material": "stone",
+      "x": 217,
+      "y": 308,
+      "w": 183,
+      "h": 177
+    },
+    {
+      "size": 1,
+      "material": "crystal",
+      "x": 419,
+      "y": 301,
+      "w": 183,
+      "h": 185
+    },
+    {
+      "size": 1,
+      "material": "crystal",
+      "x": 622,
+      "y": 306,
+      "w": 183,
+      "h": 180
+    },
+    {
+      "size": 1,
+      "material": "crystal",
+      "x": 823,
+      "y": 305,
+      "w": 187,
+      "h": 181
+    },
+    {
+      "size": 2,
+      "material": "stone",
+      "x": 12,
+      "y": 551,
+      "w": 181,
+      "h": 177
+    },
+    {
+      "size": 2,
+      "material": "stone",
+      "x": 220,
+      "y": 548,
+      "w": 180,
+      "h": 181
+    },
+    {
+      "size": 2,
+      "material": "stone",
+      "x": 422,
+      "y": 551,
+      "w": 180,
+      "h": 178
+    },
+    {
+      "size": 2,
+      "material": "stone",
+      "x": 621,
+      "y": 551,
+      "w": 184,
+      "h": 180
+    },
+    {
+      "size": 2,
+      "material": "stone",
+      "x": 826,
+      "y": 551,
+      "w": 182,
+      "h": 178
+    },
+    {
+      "size": 2,
+      "material": "stone",
+      "x": 10,
+      "y": 800,
+      "w": 185,
+      "h": 179
+    },
+    {
+      "size": 2,
+      "material": "stone",
+      "x": 218,
+      "y": 803,
+      "w": 182,
+      "h": 176
+    },
+    {
+      "size": 2,
+      "material": "crystal",
+      "x": 419,
+      "y": 790,
+      "w": 181,
+      "h": 189
+    },
+    {
+      "size": 2,
+      "material": "crystal",
+      "x": 621,
+      "y": 800,
+      "w": 184,
+      "h": 179
+    },
+    {
+      "size": 2,
+      "material": "crystal",
+      "x": 826,
+      "y": 796,
+      "w": 187,
+      "h": 183
+    },
+    {
+      "size": 3,
+      "material": "stone",
+      "x": 10,
+      "y": 1030,
+      "w": 188,
+      "h": 186
+    },
+    {
+      "size": 3,
+      "material": "stone",
+      "x": 217,
+      "y": 1033,
+      "w": 183,
+      "h": 183
+    },
+    {
+      "size": 3,
+      "material": "stone",
+      "x": 419,
+      "y": 1033,
+      "w": 183,
+      "h": 178
+    },
+    {
+      "size": 3,
+      "material": "stone",
+      "x": 621,
+      "y": 1022,
+      "w": 184,
+      "h": 202
+    },
+    {
+      "size": 3,
+      "material": "stone",
+      "x": 823,
+      "y": 1032,
+      "w": 190,
+      "h": 184
+    },
+    {
+      "size": 3,
+      "material": "stone",
+      "x": 10,
+      "y": 1284,
+      "w": 187,
+      "h": 183
+    },
+    {
+      "size": 3,
+      "material": "stone",
+      "x": 216,
+      "y": 1288,
+      "w": 184,
+      "h": 177
+    },
+    {
+      "size": 3,
+      "material": "crystal",
+      "x": 419,
+      "y": 1281,
+      "w": 183,
+      "h": 189
+    },
+    {
+      "size": 3,
+      "material": "crystal",
+      "x": 624,
+      "y": 1288,
+      "w": 178,
+      "h": 182
+    },
+    {
+      "size": 3,
+      "material": "crystal",
+      "x": 823,
+      "y": 1289,
+      "w": 190,
+      "h": 178
+    }
+  ]
+}

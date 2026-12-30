@@ -1,0 +1,48 @@
+{
+  "image": "Planets_Animated.png",
+  "cell": 240,
+  "columns": 16,
+  "frames": 32,
+  "planets": {
+    "Ember": {
+      "row": 0,
+      "radius": 111,
+      "seconds": 4
+    },
+    "Cinder": {
+      "row": 2,
+      "radius": 111,
+      "seconds": 6
+    },
+    "Verdant": {
+      "row": 4,
+      "radius": 111,
+      "seconds": 8
+    },
+    "Juno": {
+      "row": 6,
+      "radius": 83,
+      "seconds": 6
+    },
+    "Metropolis": {
+      "row": 8,
+      "radius": 111,
+      "seconds": 5
+    },
+    "Frost": {
+      "row": 10,
+      "radius": 111,
+      "seconds": 6
+    },
+    "Vast": {
+      "row": 12,
+      "radius": 111,
+      "seconds": 5
+    },
+    "Drift": {
+      "row": 14,
+      "radius": 111,
+      "seconds": 6
+    }
+  }
+}
