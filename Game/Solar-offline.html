@@ -52,14 +52,20 @@
     position: fixed; right: calc(16px + env(safe-area-inset-right));
     bottom: calc(84px + env(safe-area-inset-bottom));
     width: 92px; height: 92px; border-radius: 50%;
-    border: 1px solid rgba(255, 200, 110, .45);
-    background: rgba(40, 26, 12, .55);
-    color: #ffe6b0; font-size: 24px; padding: 0;
+    border: 0;
+    background: transparent;
+    color: #fff; font: 7.2px 'Solar Pixel', monospace; padding: 0;
+    letter-spacing: .12em; text-shadow: 0 1px 2px #050619;
+    --fire-ring: #ff4551;
     display: flex; align-items: center; justify-content: center;
-    backdrop-filter: blur(8px); pointer-events: auto; z-index: 12;
-    touch-action: none; transition: transform .07s, background .12s;
+    pointer-events: auto; z-index: 12;
+    touch-action: none; transition: transform .07s;
   }
-  #fireBtn:active, #fireBtn.held { transform: scale(.93); background: rgba(255, 180, 70, .28); }
+  #fireBtn svg {
+    position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
+    color: var(--fire-ring); filter: drop-shadow(0 2px 0 #090a20);
+  }
+  #fireBtn:active, #fireBtn.held { transform: scale(.93); --fire-ring: #ff997d; }
   #fireBtn { -webkit-touch-callout:none; }
   #fireBtn.placed {
     right:auto; bottom:auto; translate:-50% -50%;
@@ -276,6 +282,14 @@
   #dockBtn2, #colonizeBtn2 { left: 75%; }
   #dockBtn2 { position: fixed; bottom: calc(150px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 14; padding: 12px 22px; font-size: 15px; border-radius: 14px; box-shadow: 0 6px 24px rgba(35, 131, 226, .45); }
   #colonizeBtn2 { position: fixed; bottom: calc(212px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 14; padding: 12px 22px; font-size: 15px; border-radius: 14px; background: rgba(28, 160, 120, .92); border-color: transparent; color: #fff; box-shadow: 0 6px 24px rgba(40, 200, 150, .45); }
+  #bridgeHint {
+    position:fixed; top:calc(14px + env(safe-area-inset-top)); transform:translateX(-50%);
+    z-index:4; pointer-events:none; text-align:center; white-space:nowrap;
+    color:#e8ecf5; font-size:clamp(10px,1.05vw,15px); text-shadow:0 2px 3px #020619;
+    animation:bridgeFlash 3s ease-in-out infinite;
+  }
+  @keyframes bridgeFlash { 0%, 40%, 100% { opacity:0; } 6%, 29% { opacity:1; } }
+  @media (max-width:850px) { #bridgeHint { top:calc(86px + env(safe-area-inset-top)); } }
   .overlay.half-l { right: 50%; }
   .overlay.half-r { left: 50%; }
   body.starting #hud, body.starting #fireBtn, body.starting .hint, body.starting .toastWrap { display: none !important; }
@@ -315,12 +329,19 @@
     background:linear-gradient(#02091ddb,transparent 33%,transparent 65%,#02091dee); }
   #bridge h1 { margin:0; font-size:min(6cqw,10vh); line-height:1; letter-spacing:.045em;
     color:#fff; text-shadow:0 3px #15274b,0 0 14px #000; -webkit-text-stroke:.055em currentColor; }
+  #bridge h1 svg { stroke:none; width:.95em; height:.95em; margin:0 .22em; vertical-align:-.125em; }
   #bridge h1 span { color:#ffb348; }
   #bridge .tag { margin:1cqw 0 0; font-size:clamp(12px,1.6cqw,20px); line-height:1.2;
     text-transform:uppercase; letter-spacing:.28em; text-shadow:0 1px 5px #000,0 0 8px #000; }
   #bridge .slots { display:flex; width:82%; justify-content:space-between; }
   .slots .slot { width:36%; box-sizing:border-box; padding:min(1.35cqw,2vh) .6cqw;
     text-shadow:0 2px 2px #020617,0 0 5px #000,0 0 10px #000; }
+  .slots { align-items:center; }
+  .slot:not(.on) > :not(.st), #bridge.mobile #slot1,
+  #bridge.mobile .pn, #bridge.mobile .st { display:none; }
+  #bridge.mobile .slots { justify-content:center; }
+  #bridge.mobile #slot0 { width:min(100%, max(36%, 270px)); }
+  #bridge #mobileBack { position:absolute; bottom:3%; left:3%; padding:.7em; font-size:clamp(11px,1.3cqw,17px); }
   .slots .on .pn { color:var(--fleet); }
   .slots .carrier { filter:drop-shadow(0 3px 4px #010817); }
   .slots .on .carrier { filter:drop-shadow(0 0 6px var(--fleet)); }
@@ -328,6 +349,16 @@
   .slot .ms { color:var(--fleet); background:#000; width:fit-content; margin:0 auto; padding:.2em .5em; text-shadow:none; font-weight:900; font-size:clamp(13px,2cqw,25px); letter-spacing:.06em; }
   .slot .st { margin-top:.7cqw; font-size:clamp(11px,1.5cqw,19px); line-height:1.5; min-height:2.9em;
     display:flex; align-items:center; justify-content:center; flex-wrap:wrap; }
+  .slot:not(.on) .st {
+    font-size:clamp(27.5px,3.75cqw,47.5px);
+    line-height:1.15;
+    animation:joinBlink 1.6s ease-in-out infinite;
+  }
+  .slot:not(.on) .st b { margin:.12em .3em; line-height:1.5; }
+  @keyframes joinBlink { 0%, 25%, 100% { opacity:1; } 62% { opacity:.25; } }
+  @media (prefers-reduced-motion:reduce) {
+    .slot:not(.on) .st { animation:none; }
+  }
   .slot .st small { font-size:clamp(9px,1.1cqw,14px); width:100%; color:#b6cadd; }
   .slot .st b { border-radius:0; background:#63e998; color:#052515; width:1.5em; margin:0 .4em; text-shadow:none; }
   .preview { display:flex; align-items:center; justify-content:space-evenly; margin:.4cqw 0;
@@ -340,6 +371,11 @@
     clip-path:polygon(100% 0,100% 25%,50% 50%,100% 75%,100% 100%,0 50%); }
   .preview button:last-child::before { transform:scaleX(-1); }
   #bridge button:hover,#bridge button:focus-visible { outline:2px solid #ffb348; outline-offset:2px; }
+  #modeSelect:not([hidden]) { display:flex; align-items:center; gap:1em; background:#060b19ed;
+    padding:.55em 1em; font-size:clamp(10px,1.45cqw,18px); color:#c6d9f6; }
+  #bridge #modeSelect button { font-size:inherit; padding:.6em; color:#c6d9f6; }
+  #bridge #modeSelect [aria-pressed="true"] { background:#ffb348; color:#101526; }
+  .preview .carrier.fighter { background-image:url('Images/Fighters.png'); transform:scale(.76); }
   #startSolo { padding:.8em 2em; font-size:clamp(12px,1.5cqw,19px); letter-spacing:.13em; font-weight:900; }
   @media(max-aspect-ratio: 6/5) {
     #bridge .slots { width:96%; }
@@ -400,7 +436,13 @@
   </div>
 </div>
 
-<button id="fireBtn">fire!</button>
+<button id="fireBtn">
+  <svg aria-hidden="true" viewBox="0 0 46 46" shape-rendering="crispEdges">
+    <path fill="none" stroke="currentColor" stroke-width="2"
+      d="M17 1H29V3H35V5H39V9H43V15H45V31H43V37H39V41H35V43H29V45H17V43H11V41H7V37H3V31H1V15H3V9H7V5H11V3H17Z"/>
+    <path fill="currentColor" d="M22 2h2v4h-2z M22 40h2v4h-2z M2 22h4v2H2z M40 22h4v2h-4z"/>
+  </svg>FIRE!</button>
+<span id="bridgeHint" class="hidden">X - Bridge / LB - Boost</span>
 <button class="btn primary hidden" id="dockBtn">⇪ Bridge Command</button>
 <button class="btn primary hidden" id="colonizeBtn">✦ Colonize <span id="colonizeName"></span></button>
 
@@ -410,14 +452,24 @@
 <div class="overlay" id="startScreen">
   <section id="bridge" aria-label="Fleet selection">
   <header>
-    <h1>SOLAR <span>SMACKDOWN</span></h1>
+    <h1 aria-label="Solar Smackdown">SOLAR<svg viewBox="0 0 15 15" shape-rendering="crispEdges" aria-hidden="true">
+      <path fill="#fff8ca" d="M7 6h1v1H7ZM6 7h3v1H6ZM7 8h1v1H7Z"/>
+      <path fill="#ffda66" d="M7 0h1v1H7ZM6 1h3v1H6ZM2 2h1v1H2ZM6 2h3v1H6ZM12 2h1v1H12ZM2 3h2v1H2ZM7 3h1v1H7ZM11 3h2v1H11ZM3 4h2v1H3ZM10 4h2v1H10ZM5 5h5v1H5ZM1 6h2v1H1ZM5 6h2v1H5ZM8 6h2v1H8ZM12 6h2v1H12ZM0 7h4v1H0ZM5 7h1v1H5ZM9 7h1v1H9ZM11 7h4v1H11ZM5 8h2v1H5ZM8 8h2v1H8ZM6 9h3v1H6ZM3 10h2v1H3ZM10 10h2v1H10ZM2 11h1v1H2ZM12 11h1v1H12Z"/>
+      <path fill="#ffa732" d="M5 4h5v1H5ZM4 5h1v1H4ZM10 5h1v1H10ZM4 6h1v1H4ZM10 6h1v1H10ZM4 7h1v1H4ZM10 7h1v1H10ZM4 8h1v1H4ZM10 8h1v1H10ZM5 9h1v1H5ZM9 9h1v1H9Z"/>
+      <path fill="#ed671e" d="M1 8h2v1H1ZM12 8h2v1H12ZM4 9h1v1H4ZM10 9h1v1H10ZM5 10h5v1H5ZM3 11h1v1H3ZM7 11h1v1H7ZM11 11h1v1H11ZM2 12h1v1H2ZM6 12h3v1H6ZM12 12h1v1H12ZM6 13h3v1H6ZM7 14h1v1H7Z"/>
+    </svg><span>SMACKDOWN</span></h1>
     <p class="tag">Choose your fleet</p>
   </header>
   <div class="slots">
     <div class="slot" id="slot0"><div class="pn">PLAYER 1</div><div class="ms">MS ARGO</div><div class="st" id="slot0St">Press <b>A</b> to join</div></div>
     <div class="slot" id="slot1"><div class="pn">PLAYER 2</div><div class="ms">MS VIRIDIAN</div><div class="st" id="slot1St">Press <b>A</b> to join</div></div>
   </div>
-  <button id="startSolo">SINGLE PLAYER</button>
+  <div id="modeSelect" role="group" aria-label="Game mode" hidden>
+    <span>LB</span><button id="classicMode" aria-pressed="true">Classic</button>
+    <button id="coopMode" aria-pressed="false">Async Coop</button><span>RB</span>
+  </div>
+  <button id="startSolo">SINGLE PLAYER MOBILE</button>
+  <button id="mobileBack" hidden>BACK</button>
   </section>
 </div>
 
@@ -434,7 +486,7 @@
     </div>
     <div id="upList"></div>
     <div class="footrow">
-      <button class="btn primary" id="closeShop">Undock &amp; launch</button>
+      <button class="btn primary" id="closeShop">Undock &amp; Launch (X / B)</button>
     </div>
   </div>
 </div>
@@ -452,7 +504,7 @@
     </div>
     <div id="upList2"></div>
     <div class="footrow">
-      <button class="btn primary" id="closeShop2">Undock &amp; launch</button>
+      <button class="btn primary" id="closeShop2">Undock &amp; Launch (X / B)</button>
     </div>
   </div>
 </div>
@@ -460,6 +512,7 @@
 <div class="overlay hidden" id="tweak">
   <div class="panel">
     <h2>Tweak stats <span id="tweakDirty" class="big" style="color:#7ef0c4;font-size:13px"></span></h2>
+    <button class="btn primary" id="tweakResources" style="width:100%">+99,999 ore &amp; +99,999 crystal</button>
     <p class="sub">Live numbers — changes apply at once and are saved with your profile. Press <b>Save</b> to keep them permanently.</p>
     <div id="tweakList"></div>
     <div class="footrow">
@@ -479,7 +532,7 @@
       <button class="btn" id="pmRestart" style="width:100%">↺ Restart &amp; reset</button>
       <button class="btn" id="pmMenu" style="width:100%">⌂ Main menu (players)</button>
     </div>
-    <p class="sub" style="margin:10px 0 0;text-align:center;font-size:11.5px"><b>Restart</b> wipes ore, fittings, best wave and every tally back to zero.</p>
+    <p class="sub" style="margin:10px 0 0;text-align:center;font-size:11.5px"><b>Restart</b> restores saved starting ore and crystal, clears fittings and tallies, and returns to wave 1.</p>
   </div>
 </div>
 
@@ -906,6 +959,11 @@
   }
   const P1 = makePlayer(0);
   const PL = [P1];
+  // Each fleet owns a fighter and a mothership. In co-op the second
+  // controller views and pilots that same mothership.
+  let coop = null;
+  const playerFleets = () => coop ? coop.fleets : PL;
+  const isCaptain = p => coop && p === coop.captain;
   CP = P1;
   let cam = P1.cam;
   let pad = P1.pad;
@@ -1032,7 +1090,7 @@
         if (df && df.player !== undefined) toast(DIP_FLEET(rv.f.id).name + ' declares war on ' + df.name);
       }
     }
-    for (const p of PL) {
+    for (const p of playerFleets()) {
       if (!p.fid || p.fid === rv.f.id) continue;
       const r = rating(rv.f.id, p.fid), rel = relation(rv.f.id, p.fid);
       if (rel === 'war' && r >= TUNE.dipSendTruceAt) pushOffer(rv.f.id, p.fid, 'peace');
@@ -1212,7 +1270,7 @@
     setCP(p);
     try { return fn(); } finally { setCP(old); }
   }
-  const playerOfFid = fid => PL.find(p => p.fid === fid) || null;
+  const playerOfFid = fid => playerFleets().find(p => p.fid === fid) || null;
   const isPlayerFid = fid => !!playerOfFid(fid);
   const fleetStyle = fid => FLEETS[fid] || null;
   // the bank a fleet's mothership pays its repairs from (player stores; rivals keep their own)
@@ -1222,12 +1280,12 @@
   }
   const playerUnits = () => {
     const out = [];
-    for (const p of PL) { if (p.mother) out.push(p.mother); if (p.ship) out.push(p.ship); }
+    for (const p of playerFleets()) { if (p.mother) out.push(p.mother); if (p.ship) out.push(p.ship); }
     return out;
   };
   function nearestPlayerMother(x, y) {
     let best = null, bd = 1e12;
-    for (const p of PL) {
+    for (const p of playerFleets()) {
       const m = p.mother;
       if (!m || m.hp <= 0) continue;
       const d = dist(x, y, m.x, m.y);
@@ -1239,21 +1297,24 @@
   let saveTimer = null;
   function persist() {
     clearTimeout(saveTimer);
-    saveTimer = setTimeout(() => {
-      for (const p of PL) {
-        const key = p.id ? 'asteroid-miner-save-p2' : 'asteroid-miner-save';
-        const file = p.id ? 'data-p2.json' : 'data.json';
-        try { localStorage.setItem(key, JSON.stringify(p.store)); } catch (e) {}
-        const ac = new AbortController();
-        setTimeout(() => ac.abort(), 1500);
-        fetch(file, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(p.store),
-          signal: ac.signal
-        }).catch(() => {});
-      }
-    }, 400);
+    saveTimer = setTimeout(saveNow, 400);
+  }
+  function saveNow() {
+    clearTimeout(saveTimer);
+    for (const p of PL) {
+      if (coop && p.id) continue; // Shared progress belongs to the host.
+      const key = p.id ? 'asteroid-miner-save-p2' : 'asteroid-miner-save';
+      const file = p.id ? 'data-p2.json' : 'data.json';
+      try { localStorage.setItem(key, JSON.stringify(p.store)); } catch (e) {}
+      const ac = new AbortController();
+      setTimeout(() => ac.abort(), 1500);
+      fetch(file, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(p.store),
+        signal: ac.signal
+      }).catch(() => {});
+    }
   }
 
   /* ---------- tweakable stats (the 🎚 menu) ----------
@@ -1354,7 +1415,7 @@
     backtap: false, backtapSens: 10, shootMode: "button", inputMode: "mobile", musicVol: 0.22, sfxVol: 0.85
   };
   const TUNE = Object.assign({}, TUNE_DEF);
-  save.tune = TUNE;
+  store1.tune = { ...TUNE };
   function applyTuneFile(t) {
     if (!t || typeof t !== 'object') return;
     for (const k in TUNE_DEF) {
@@ -1447,7 +1508,7 @@
     out = out || SC_B;
     out.length = 0;
     const fl = allyFleets(c.fleet);
-    for (const p of PL) {
+    for (const p of playerFleets()) {
       if (!fl.includes(p.fid)) continue;
       if (p.ship && p.ship.hp > 0) out.push({ k: 'ship', o: p.ship, p });
       if (p.mother && p.mother.hp > 0) out.push({ k: 'argo', o: p.mother, p });
@@ -1484,6 +1545,18 @@
     c.shMax = st.shMax; c.sh = c.shMax;
     c.enMax = st.enMax; c.en = c.enMax;
     return c;
+  }
+
+  // Stray shots can damage peaceful colonies. Friendly and allied fire passes through.
+  function projectileHitsColony(b, source, radius = 3, damage = b.dmg) {
+    for (const p of BODIES) {
+      if (!p.colony || !hostile(source, p.colony.fleet)) continue;
+      if (dist(b.x, b.y, p.x, p.y) >= p.size + radius) continue;
+      dipHit(source, p.colony.fleet, damage);
+      hitColony(p, damage, b.x, b.y);
+      return true;
+    }
+    return false;
   }
 
   function hitColony(p, dmg, x, y) {
@@ -1647,6 +1720,32 @@
   function moveMother(dt) {
     const m = G.mother, s = G.ship;
     if (!m || m.hp <= 0) return;
+    if (coop) {
+      const pilot = coop.captain, stick = pilot.pad;
+      // Fixed boost, paid from the same reactor as the cannons.
+      const cost = 36 * dt;
+      const requested = stick.boost && stick.mag > 0.05;
+      if (!requested) m.boostEmpty = false;
+      if (requested && m.en < cost) m.boostEmpty = true;
+      m.boosting = requested && !m.boostEmpty && dt > 0;
+      if (m.boosting) m.en -= cost;
+      const speed = 340 * TUNE.playerSpeed * stick.mag * (m.boosting ? 2 : 1);
+      const response = 1 - Math.exp(-4 * dt);
+      m.vx += (stick.ax * speed - m.vx) * response;
+      m.vy += (stick.ay * speed - m.vy) * response;
+      m.x += m.vx * dt; m.y += m.vy * dt;
+      const radius = Math.hypot(m.x, m.y);
+      if (radius > SYSTEM_EDGE) {
+        m.x *= SYSTEM_EDGE / radius; m.y *= SYSTEM_EDGE / radius;
+      }
+      if (stick.mag > 0.05) {
+        const heading = Math.atan2(stick.ay, stick.ax);
+        m.a += ((heading - m.a + Math.PI * 3) % TAU - Math.PI) * Math.min(1, dt * 5);
+      }
+      m.taim = stick.rmag > 0 ? Math.atan2(stick.ry, stick.rx) : m.a;
+      pilot.v.sunPower = sunFactor(m.x, m.y);
+      return;
+    }
     if (G.motherHold > 0) { G.motherHold -= dt; return; }
     m.phase += dt * 0.16;
     const ring = 340 + Math.sin(G.t * 0.11) * 110;
@@ -1733,7 +1832,7 @@
   const docTint = rv => (rv && rv.doc && rv.doc.tint) || '200,200,220';
 
   function makeRival(f, i) {
-    const a = (i / (FACTIONS.length - PL.length)) * TAU + rnd(-0.6, 0.6);
+    const a = (i / (FACTIONS.length - playerFleets().length)) * TAU + rnd(-0.6, 0.6);
     const orb = rnd(4300, 6150);
     return {
       f, name: f.name, rgb: f.rgb, col: f.col, hull1: f.hull1, hull2: f.hull2, edge: f.edge,
@@ -2132,6 +2231,7 @@
     const m = makeMother();
     m.x = s.x + rnd(-260, 260); m.y = s.y + rnd(-260, 260);
     m.a = Math.atan2(-m.y, -m.x);
+    if (coop) coop.captain.v.camJump = true;
     G.mother = m; G.docked = false; G.motherHold = 0.8;
     G.canDock = false;
     for (const f of G.foes) if (f.fid === CP.fid) f.home = m;
@@ -2190,7 +2290,7 @@
     // a rebuilt mothership keeps her fleet's bank and fittings
     // only her fittings and doctrine survive: the bank is lost with the wreck
     const kept = { ore: 0, crystal: 0, up: rv.up || {}, mup: rv.mup || {}, escortCap: rv.escortCap || 1, doc: rv.doc, colonizer: 0, colPlan: null, colMode: null };
-    const fresh = makeRival(rv.f, Math.random() * (FACTIONS.length - PL.length));
+    const fresh = makeRival(rv.f, Math.random() * (FACTIONS.length - playerFleets().length));
     Object.assign(rv, fresh, kept);
     rv.maxHp = rivalStats(rv).maxHp; rv.hp = rv.maxHp;
     toast(rv.name + ' has returned');
@@ -2319,7 +2419,7 @@
       if (!rvHold && rv.turret <= 0) {
         let pick = null, pd = 900;
         const rvId = rv.f ? rv.f.id : rv.fid;
-        for (const p of PL) {
+        for (const p of playerFleets()) {
           if (!canTarget(rvId, p.fid)) continue;
           const ps = p.ship;
           if (ps && ps.hp > 0) { const d0 = dist(rv.x, rv.y, ps.x, ps.y); if (d0 < pd) { pick = ps; pd = d0; } }
@@ -2329,7 +2429,7 @@
           const od = dist(rv.x, rv.y, o.x, o.y);
           if (od < pd * 0.9) { pick = o; pd = od; }
         }
-        for (const p of PL) {
+        for (const p of playerFleets()) {
           if (!canTarget(rvId, p.fid)) continue;
           const pm = p.mother;
           if (pm && pm.hp > 0) {
@@ -2355,7 +2455,7 @@
         // a mothership always outranks rock, even with an asteroid much closer
         if (!pick) {
           let mship = null, md2 = 1250;
-          for (const p of PL) {
+          for (const p of playerFleets()) {
             if (!canTarget(rv.f ? rv.f.id : rv.fid, p.fid)) continue;
             const pm = p.mother;
             if (pm && pm.hp > 0) {
@@ -2472,7 +2572,7 @@
       // the nearest thing that isn't ours: the other player's ship or mother, a rival escort, a rival mother
       const cands = [];
       const escortOfPlayer = isPlayerFid(f.fid);
-      for (const p of PL) {
+      for (const p of playerFleets()) {
         if (p.fid === f.fid || !canTarget(f.fid, p.fid)) continue;
         for (const o of [p.ship, p.mother]) {
           if (!o || o.hp <= 0) continue;
@@ -2498,7 +2598,7 @@
       // a mothership outranks rock: take the nearest one in reach
       if (!tgt) {
         let ms = null, msd = 900;
-        for (const p of PL) {
+        for (const p of playerFleets()) {
           if (p.fid === f.fid || !p.mother || p.mother.hp <= 0 || !canTarget(f.fid, p.fid)) continue;
           const d0 = dist(f.x, f.y, p.mother.x, p.mother.y);
           if (d0 < msd) { msd = d0; ms = p.mother; }
@@ -2559,7 +2659,7 @@
       }
 
       // a ram costs the pilot, not the escort
-      for (const p of PL) {
+      for (const p of playerFleets()) {
         const s = p.ship;
         if (p.fid === f.fid || !s || s.hp <= 0 || p.v.invuln > 0 || !hostile(f.fid, p.fid) || dist(f.x, f.y, s.x, s.y) >= 22) continue;
         withCP(p, () => hitShip(10, (s.x - f.x) / 22, (s.y - f.y) / 22, 280));
@@ -2578,7 +2678,16 @@
     // her solar array fills the pool her cannons draw from, strongest near the sun
     m.enMax = dd.argoEnMax;
     if (m.en === undefined) m.en = m.enMax;
-    m.en = Math.min(m.enMax, m.en + dd.argoEnRegen * sunFactor(m.x, m.y) * dt);
+    const recharge = m.boosting ? 0 : dd.argoEnRegen * sunFactor(m.x, m.y) * dt;
+    m.en = Math.min(m.enMax, m.en + recharge);
+    if (coop) {
+      m.turret = Math.max(0, m.turret - dt);
+      if (!m.turret && getTrig(coop.captain) && m.en >= dd.argoShotCost) {
+        fireMotherVolley(m, dd, m.taim);
+        snd('shoot', 0.6);
+      }
+      return;
+    }
     // repairs come first: while a friendly hull is in trouble her pool pays for
     // patching it up, and her cannons wait their turn
     if (argoNeedsRepair()) { m.turret = Math.max(m.turret, 0.1); return; }
@@ -2603,7 +2712,7 @@
         const dd0 = dist(rv.x, rv.y, m.x, m.y);
         if (dd0 < 1100 && dd0 < bd) { bd = dd0; best = rv; }
       }
-      for (const p of PL) {
+      for (const p of playerFleets()) {
         if (p === CP || !p.mother || p.mother.hp <= 0 || !canTarget(CP.fid, p.fid)) continue;
         const dd0 = dist(p.mother.x, p.mother.y, m.x, m.y);
         if (dd0 < 1100 && dd0 < bd) { bd = dd0; best = p.mother; }
@@ -2633,21 +2742,24 @@
     }
     if (best) {
       if (m.en < dd.argoShotCost) { m.turret = 0.35; return; }
-      m.en -= dd.argoShotCost;
-      m.turret = dd.argoInterval;
-      const a = Math.atan2(best.y - m.y, best.x - m.x);
-      m.firedAt = G.t;
-      m.taim = a;
-      const n = dd.argoShots;
-      for (let i = 0; i < n; i++) {
-        // barrels fan out slightly, so more cannons means a wider volley
-        const off = n === 1 ? 0 : (i - (n - 1) / 2) * 0.085;
-        const ang = a + off;
-        const bx = m.x + Math.cos(ang) * 40, by = m.y + Math.sin(ang) * 40;
-        G.bullets.push({ x: bx, y: by, vx: Math.cos(ang) * dd.argoBulletSpeed,
-                         vy: Math.sin(ang) * dd.argoBulletSpeed, life: 1.6, dmg: dd.argoDmg, own: CP.fid });
-        sparks(bx, by, 2, CP.style.rgb, 60);
-      }
+      fireMotherVolley(m, dd, Math.atan2(best.y - m.y, best.x - m.x));
+    }
+  }
+
+  function fireMotherVolley(m, dd, a) {
+    m.en -= dd.argoShotCost;
+    m.turret = dd.argoInterval;
+    m.firedAt = G.t;
+    m.taim = a;
+    const n = dd.argoShots;
+    for (let i = 0; i < n; i++) {
+      // barrels fan out slightly, so more cannons means a wider volley
+      const off = n === 1 ? 0 : (i - (n - 1) / 2) * 0.085;
+      const ang = a + off;
+      const bx = m.x + Math.cos(ang) * 40, by = m.y + Math.sin(ang) * 40;
+      G.bullets.push({ x: bx, y: by, vx: Math.cos(ang) * dd.argoBulletSpeed,
+                       vy: Math.sin(ang) * dd.argoBulletSpeed, life: 1.6, dmg: dd.argoDmg, own: CP.fid });
+      sparks(bx, by, 2, CP.style.rgb, 60);
     }
   }
 
@@ -2658,7 +2770,7 @@
       let gone = b.life <= 0;
       // a round finds the ship or the mothership of any player it did not come from
       if (!gone) {
-        for (const p of PL) {
+        for (const p of playerFleets()) {
           if (p.fid === b.src || allied(b.src, p.fid)) continue;
           const s = p.ship, m = p.mother;
           if (s && s.hp > 0 && p.v.invuln <= 0 && !p.v.docked && dist(b.x, b.y, s.x, s.y) < 15) {
@@ -2686,13 +2798,7 @@
           }
         }
       }
-      if (!gone && b.src) {
-        for (const p of BODIES) {
-          if (!p.colony || p.colony.fleet === b.src) continue;
-          if (allied(b.src, p.colony.fleet)) continue;
-          if (dist(b.x, b.y, p.x, p.y) < p.size + 3) { dipHit(b.src, p.colony.fleet, b.dmg); hitColony(p, b.dmg, b.x, b.y); gone = true; break; }
-        }
-      }
+      if (!gone && b.src) gone = projectileHitsColony(b, b.src);
       if (!gone && b.src) {
         for (const rv of G.rivals) {
           if (rv.dead || rv.hp <= 0 || (rv.f && rv.f.id === b.src)) continue;
@@ -2932,7 +3038,7 @@
       // never start on top of the camera, a ship or a planet
       if (!offCamera(x, y, r.r + 260)) continue;
       let near = false;
-      for (const pl of PL) {
+      for (const pl of playerFleets()) {
         if ((pl.mother && dist(x, y, pl.mother.x, pl.mother.y) < r.r + 320) || (pl.ship && dist(x, y, pl.ship.x, pl.ship.y) < r.r + 320)) { near = true; break; }
       }
       if (near) continue;
@@ -3023,6 +3129,7 @@
   }
 
   function fire() {
+    if (isCaptain(CP)) return false;
     const d = derived();
     const s = G.ship;
     if (!s || s.hp <= 0) return false;
@@ -3295,6 +3402,7 @@
   }
   function pollPad(p) {
     const pad = p.pad;
+    pad.boost = false;
     pad.ax = 0; pad.ay = 0; pad.mag = 0; pad.rx = 0; pad.ry = 0; pad.rmag = 0;
     if (!usesPad(p)) {
       if (pad.on) { pad.on = false; setTrig(p, false); pad.wasFire = false; }
@@ -3316,6 +3424,7 @@
     const rm = Math.hypot(rx, ry);
     if (rm > 0.05) { pad.rmag = Math.min(1, rm); pad.rx = rx / rm; pad.ry = ry / rm; }
     const shopOpen = shopOpenFor(p);
+    pad.boost = isCaptain(p) && !shopOpen && pr(4);
     // another player's shop has the game paused: this pad only waits
     const otherShop = false; // each player has their own upgrade screen
     // fire: right trigger, left trigger, A, or anything on the right stick (not while shopping)
@@ -3358,8 +3467,7 @@
     });
     const cycleTab = dir => {
       if (!shopOpen) return;
-      const tabs = ['escort', 'mother', 'colony', 'diplomacy'];
-      if (canTrade(p)) tabs.push('trade');
+      const tabs = shopTabs(p);
       const i = Math.max(0, tabs.indexOf(G.shopTab || 'escort'));
       G.shopTab = tabs[(i + dir + tabs.length) % tabs.length];
       p.shopSel = 0;
@@ -3410,7 +3518,7 @@
     const range = TUNE.allyHealRange;
     if (rate <= 0) return;
     const healers = [], targets = [];
-    for (const p of PL) {
+    for (const p of playerFleets()) {
       if (p.mother && p.mother.hp > 0) { healers.push({ fid: p.fid, o: p.mother, rgb: p.style.rgb }); targets.push({ fid: p.fid, o: p.mother }); }
       if (p.ship && p.ship.hp > 0) targets.push({ fid: p.fid, o: p.ship });
     }
@@ -3437,19 +3545,19 @@
     setCP(P1);
     G.t += dt;
     moveBodies(dt);
-    for (const p of PL) { setCP(p); moveMother(dt); }
+    for (const p of playerFleets()) { setCP(p); moveMother(dt); }
     setCP(P1);
     updateRivals(dt);
     alliedHeal(dt);
     updateFoes(dt);
-    for (const p of PL) { setCP(p); updateArgoGuns(dt); }
+    for (const p of playerFleets()) { setCP(p); updateArgoGuns(dt); }
     setCP(P1);
     updateEnemyBullets(dt);
     updateColonies(dt);
-    for (const p of PL) { setCP(p); updatePlayer(dt); }
+    for (const p of playerFleets()) { setCP(p); updatePlayer(dt); }
     setCP(P1);
     updateWorld(dt);
-    for (const p of PL) { setCP(p); updatePlayerLate(dt); }
+    for (const p of playerFleets()) { setCP(p); updatePlayerLate(dt); }
     setCP(P1);
     updateShared(dt);
     for (const p of PL) { setCP(p); updateCamera(dt); }
@@ -3590,14 +3698,7 @@
           break;
         }
       }
-      // hostile colonies take the same rounds
-      if (!hit) {
-        for (const p of BODIES) {
-          if (!p.colony || p.colony.fleet === own) continue;
-          if (allied(own, p.colony.fleet)) continue;
-          if (dist(b.x, b.y, p.x, p.y) < p.size + 3) { dipHit(own, p.colony.fleet, b.dmg); hitColony(p, b.dmg, b.x, b.y); hit = true; break; }
-        }
-      }
+      if (!hit) hit = projectileHitsColony(b, own);
       // rival escorts and rival motherships take the same rounds (unless at peace)
       if (!hit) {
         for (const f of G.foes) {
@@ -3615,7 +3716,7 @@
       }
       // the other player's ship and mothership take them too
       if (!hit) {
-        for (const p of PL) {
+        for (const p of playerFleets()) {
           if (p.fid === own || allied(own, p.fid)) continue;
           const s2 = p.ship, m2 = p.mother, bsp = Math.hypot(b.vx, b.vy) || 1;
           if (s2 && s2.hp > 0 && p.v.invuln <= 0 && !p.v.docked && dist(b.x, b.y, s2.x, s2.y) < 15) {
@@ -3678,7 +3779,7 @@
 
     // ---- pickups: each MS's tractor beam does the collecting, not the pilots
     const tractors = [];
-    for (const pl of PL) {
+    for (const pl of playerFleets()) {
       if (!pl.mother || pl.mother.hp <= 0) continue;
       tractors.push({ pl, m: pl.mother, TR: withCP(pl, () => derived().tractor) });
     }
@@ -3708,7 +3809,8 @@
   // one player's mothership: docking range, hull repair, and the relief ship when she is wrecked
   function updatePlayerLate(dt) {
     const d = derived(), s = G.ship, mom = G.mother;
-    if (CP.over) { G.canDock = false; return; }
+    if (CP.over && !coop) { G.canDock = false; return; }
+    if (coop) coop.captain.v.canDock = mom.hp > 0 && !coop.captain.v.docked;
     // ---- docking
     G.canDock = s.hp > 0 && !G.over && !G.docked && mom.hp > 0 && dist(s.x, s.y, mom.x, mom.y) < 205;
 
@@ -3768,7 +3870,7 @@
         for (let i = 0; i < pk.length; i++) {
           const p = pk[i];
           let near = false;
-          for (const pl of PL) {
+          for (const pl of playerFleets()) {
             const mo = pl.mother;
             if (!mo) continue;
             const dx = p.x - mo.x, dy = p.y - mo.y;
@@ -3784,7 +3886,7 @@
         G.waveGap -= dt;
         if (G.waveGap <= 0) {
           G.wave++;
-          for (const pl of PL) if (G.wave > pl.store.best) pl.store.best = G.wave;
+          for (const pl of playerFleets()) if (G.wave > pl.store.best) pl.store.best = G.wave;
           persist();
           // clear stale fields so the new one is clean
           {
@@ -3792,7 +3894,7 @@
             for (let i = 0; i < rk.length; i++) {
               const r = rk[i];
               let near = false;
-              for (const pl of PL) {
+              for (const pl of playerFleets()) {
                 const sh = pl.ship;
                 if (!sh) continue;
                 const dx = r.x - sh.x, dy = r.y - sh.y;
@@ -3858,7 +3960,7 @@
     const out = scratch || SC_A;
     out.length = 0;
     // only fleets this colony is hostile to are targets: allies and truces are left alone
-    for (const p of PL) {
+    for (const p of playerFleets()) {
       if (!canTarget(c.fleet, p.fid)) continue;
       if (p.ship && p.ship.hp > 0) out.push({ k: 'ship', o: p.ship, p });
       if (p.mother && p.mother.hp > 0) out.push({ k: 'argo', o: p.mother, p });
@@ -4203,12 +4305,7 @@
             }
           }
         }
-        if (!gone) {
-          for (const pp of BODIES) {
-            if (!pp.colony || pp.colony.fleet === c.fleet) continue;
-            if (dist(b.x, b.y, pp.x, pp.y) < pp.size + 6) { hitColony(pp, b.dmg * 0.5, b.x, b.y); gone = true; break; }
-          }
-        }
+        if (!gone) gone = projectileHitsColony(b, c.fleet, 6, b.dmg * 0.5);
         if (!gone) shots[keep++] = b;
       }
       shots.length = keep;
@@ -4260,7 +4357,6 @@
   }
 
   function sunBurnAll(dt) {
-    // planets and the sun sit in a background layer: ships never collide with them.
     // The sun only burns once a ship reaches its core, and it burns every hull alike.
     const br = SUN_R * TUNE.sunRange;
     const burn = (o, kind, p, rate) => {
@@ -4282,14 +4378,14 @@
         if (o.hp <= 0) killFoe(o);
       }
     };
-    for (const p of PL) { burn(p.ship, 'ship', p, TUNE.sunDmgPlayer); burn(p.mother, 'argo', p, TUNE.sunDmgArgo); }
+    for (const p of playerFleets()) { burn(p.ship, 'ship', p, TUNE.sunDmgPlayer); burn(p.mother, 'argo', p, TUNE.sunDmgArgo); }
     for (const rv of G.rivals) burn(rv, 'rival', null, TUNE.sunDmgRival);
     for (const f of G.foes) burn(f, 'foe', null, TUNE.sunDmgEscort);
   }
 
   function collideAll(dt) {
     const SH = [];
-    for (const p of PL) {
+    for (const p of playerFleets()) {
       const s = p.ship, mom = p.mother;
       if (s && s.hp > 0 && !p.v.docked) SH.push({ k: 'ship', o: s, r: 15, m: 1, p });
       if (mom && mom.hp > 0) SH.push({ k: 'argo', o: mom, r: 58, m: 9, p });
@@ -4354,17 +4450,20 @@
       }
     }
 
-    // ---- colonised planets sit in the foreground: ships and rocks strike them
+    // ---- only warring fleets can ram a colony. Asteroids always collide.
     for (const p of BODIES) {
       if (!p.colony) continue;
       const cr = p.size;
       for (const e of SH) {
+        if (!p.colony) break;
         const o = e.o;
         if (o.hp <= 0) continue;
         const dx = p.x - o.x, dy = p.y - o.y;
         const d = Math.hypot(dx, dy) || 1;
         const lim = cr + e.r;
         if (d >= lim) continue;
+        const fleet = e.p ? e.p.fid : e.k === 'rival' ? o.f.id : o.fid;
+        if (!canTarget(fleet, p.colony.fleet)) continue;
         const nx = dx / d, ny = dy / d;
         o.x -= nx * (lim - d); o.y -= ny * (lim - d);
         const vrel = Math.hypot(o.vx || 0, o.vy || 0);
@@ -4372,7 +4471,7 @@
         if (colReady(o, 0.3)) { hitColony(p, dmg, o.x, o.y); collideHit(e, dmg * 0.8, -nx, -ny); }
       }
       const rk2 = G.rocks;
-      for (let ri = 0, rn = rk2.length; ri < rn; ri++) {
+      for (let ri = 0, rn = rk2.length; ri < rn && p.colony; ri++) {
         const r = rk2[ri];
         if (r.hp <= 0) continue;
         const dx = r.x - p.x, dy = r.y - p.y;
@@ -4409,7 +4508,7 @@
 
   function die() {
     G.deathX = G.ship.x; G.deathY = G.ship.y;
-    for (const pl of PL) if (G.wave > pl.store.best) pl.store.best = G.wave;
+    for (const pl of playerFleets()) if (G.wave > pl.store.best) pl.store.best = G.wave;
     persist();
     for (let i = 0; i < 60; i++) {
       const a = Math.random() * TAU, spd = rnd(60, 380);
@@ -5094,7 +5193,7 @@
     const [x,y] = carrierPorts[fid];
     const scale = carrierSize / 512;
     const power = Math.min(1, Math.hypot(ship.vx, ship.vy) / 140);
-    drawJet((cy-y+2)*scale, (x-cx)*scale, ship.rgb, t, ship.phase || 0, power, 1);
+    drawJet((cy-y+2)*scale, (x-cx)*scale, ship.rgb, t, ship.phase || 0, power, ship.boosting ? 1.65 : 1);
   }
 
   function drawJet(px, py, rgb, t, phase, power, size) {
@@ -5561,7 +5660,7 @@
       ctx.fillStyle = col;
       ctx.fillText(tx, x, y);
     };
-    for (const pl of PL) {
+    for (const pl of playerFleets()) {
       const s = pl.ship, m = pl.mother;
       if (s && s.hp > 0) tag(s.x, s.y - 26, shipLevel(pl.store.up), pl.style.col);
       if (m && m.hp > 0) tag(m.x, m.y - 96, motherLevel(pl.store.mup), pl.style.col);
@@ -6003,7 +6102,9 @@
     ctx.translate(-cam.x, -cam.y);
 
     const halfW = (W / 2) / z, halfH = (H / 2) / z;
-    const onScreen = (x, y, pad) => Math.abs(x - cam.x) < halfW + pad && Math.abs(y - cam.y) < halfH + pad;
+    // Drawing another fleet changes the active player, but never the viewport.
+    const viewX = cam.x, viewY = cam.y;
+    const onScreen = (x, y, pad) => Math.abs(x - viewX) < halfW + pad && Math.abs(y - viewY) < halfH + pad;
 
     // orbital guides
     ctx.strokeStyle = 'rgba(130,160,230,0.10)';
@@ -6027,7 +6128,7 @@
     // the motherships, their tractor fields and beams (each fleet tinted in its own colour)
     {
       const viewer = CP;
-      for (const pp of PL) {
+      for (const pp of playerFleets()) {
         setCP(pp);
         if (G.mother && G.mother.hp > 0 && onScreen(G.mother.x, G.mother.y, derived().tractor + 260)) {
           ctx.filter = 'none';
@@ -6142,7 +6243,7 @@
       const pulse = (ship, radius) => {
         if (onScreen(ship.x, ship.y, radius * 2)) drawEmberCore(ship, radius);
       };
-      for (const pp of PL) {
+      for (const pp of playerFleets()) {
         if (!emberFor(pp.fid)) continue;
         if (pp.mother && pp.mother.hp > 0) pulse(pp.mother, 54);
         for (const f of G.foes) if (f.hp > 0 && f.fid === pp.fid) pulse(f, 14);
@@ -6201,7 +6302,7 @@
 
     // ships: every player's, each tinted in its fleet colour
     const viewerP = CP;
-    for (const pp of PL) {
+    for (const pp of playerFleets()) {
     setCP(pp);
     ctx.filter = 'none';
     const s = G.ship;
@@ -6402,6 +6503,7 @@
 
   // Shared 32-unit insignias traced from the planet dossiers.
   const planetMarks = {
+    Sun: 'M16 0L19 8 27 5 24 13 32 16 24 19 27 27 19 24 16 32 13 24 5 27 8 19 0 16 8 13 5 5 13 8Z M9 16A7 7 0 1 0 23 16A7 7 0 1 0 9 16Z M16 11L21 16 16 21 11 16Z',
     Ember: 'M3 10 L3 20 16 31 29 20 29 10 25 6 25 18 16 25 7 18 7 6Z M16 1 Q23 10 18 13 L23 10 Q25 16 18 21 Q20 17 15 13 Q13 18 14 21 Q6 17 11 9 L13 12Z',
     Cinder: 'M13 16 A3 3 0 1 0 19 16 A3 3 0 1 0 13 16 M12 13 Q11 1 26 5 Q16 6 12 13 M17 11 Q28 6 31 19 Q26 11 17 11 M21 15 Q30 23 18 30 Q24 22 21 15 M19 20 Q15 32 4 24 Q14 26 19 20 M13 20 Q1 21 2 9 Q5 17 13 20 M11 16 Q1 8 15 1 Q8 8 11 16',
     Verdant: 'M16 1 Q6 11 16 20 Q26 11 16 1 M2 9 Q3 22 13 23 Q13 14 2 9 M30 9 Q29 22 19 23 Q19 14 30 9 M4 22 L13 25 13 29 Q7 28 4 22 M28 22 L19 25 19 29 Q25 28 28 22 M14.5 18 H17.5 V31 H14.5Z',
@@ -6459,7 +6561,7 @@
 
     // ---- every ship in the system: motherships and their escorts ----
     const ships = [];
-    for (const pl of PL) if (pl.mother) ships.push({ x: pl.mother.x, y: pl.mother.y, fid: pl.fid, col: pl.style.col, big: true });
+    for (const pl of playerFleets()) if (pl.mother) ships.push({ x: pl.mother.x, y: pl.mother.y, fid: pl.fid, col: pl.style.col, big: true });
     for (const rv of G.rivals) if (!rv.dead && rv.hp > 0) ships.push({ x: rv.x, y: rv.y, fid: rv.f.id, col: rv.col, big: true });
     for (const f of G.foes) {
       if (f.hp <= 0) continue;
@@ -6493,21 +6595,7 @@
     ctx.strokeStyle = 'rgba(140,200,255,0.5)';
     ctx.lineWidth = 1;
     ctx.beginPath(); ctx.arc(mcx, mcy, size / 2, 0, TAU); ctx.fill(); ctx.stroke();
-    // the star at the heart of the map: a small, faded copy of the edge sun marker
-    ctx.save();
-    ctx.globalAlpha = 0.6;
-    ctx.fillStyle = '#ffd27a';
-    ctx.beginPath(); ctx.arc(mcx, mcy, 2.6, 0, TAU); ctx.fill();
-    ctx.strokeStyle = 'rgba(255,190,90,0.85)';
-    ctx.lineWidth = 0.8;
-    for (let i = 0; i < 8; i++) {
-      const aa = i / 8 * TAU;
-      ctx.beginPath();
-      ctx.moveTo(mcx + Math.cos(aa) * 4, mcy + Math.sin(aa) * 4);
-      ctx.lineTo(mcx + Math.cos(aa) * 6, mcy + Math.sin(aa) * 6);
-      ctx.stroke();
-    }
-    ctx.restore();
+    drawMapGlyph('Sun', mcx, mcy, 19.5, '#ffd27a');
     // ships
     for (const v of ships) {
       const [px, py] = toMap(v.x, v.y);
@@ -6543,28 +6631,17 @@
         const dd = Math.hypot(s.x, s.y);
         const a = clamp(1.05 - dd / 9200, 0.2, 1);
         ctx.save();
-        ctx.globalAlpha = a;
-        ctx.translate(px, py);
-        ctx.fillStyle = '#ffd27a';
-        ctx.beginPath(); ctx.arc(0, 0, 6.5 + a * 2.5, 0, TAU); ctx.fill();
-        ctx.strokeStyle = 'rgba(255,190,90,0.85)';
-        ctx.lineWidth = 1.6;
-        for (let i = 0; i < 8; i++) {
-          const aa = i / 8 * TAU;
-          ctx.beginPath();
-          ctx.moveTo(Math.cos(aa) * (10 + a * 3), Math.sin(aa) * (10 + a * 3));
-          ctx.lineTo(Math.cos(aa) * (14 + a * 4), Math.sin(aa) * (14 + a * 4));
-          ctx.stroke();
-        }
+        ctx.globalAlpha = 0.65 + a * 0.35;
+        drawMapGlyph('Sun', px, py, 1.5 * (19 + a * 5), '#ffd27a');
         ctx.restore();
       }
     }
 
     // ---- upright carrier insignias and escort dots ----
-    for (const m of ships) {
+    function drawShipEdge(m, escort = false) {
       const dx = (m.x - cam.x) * sc, dy = (m.y - cam.y) * sc;
       const px0 = dx + cxp, py0 = dy + cyp;
-      if (px0 > pad && px0 < W - pad && py0 > pad && py0 < H - pad) continue;
+      if (px0 > pad && px0 < W - pad && py0 > pad && py0 < H - pad) return;
       const d = Math.hypot(m.x - s.x, m.y - s.y);
       const a = clamp(1.05 - d / 9200, 0.14, 1);
       const ang = Math.atan2(dy, dx);
@@ -6572,9 +6649,19 @@
       const k = Math.min(Math.abs(rx / (Math.cos(ang) || 1e-6)), Math.abs(ry / (Math.sin(ang) || 1e-6)));
       const px = cxp + Math.cos(ang) * k, py = cyp + Math.sin(ang) * k;
       ctx.save();
-      if (m.big) {
+      if (m.big || escort) {
         ctx.globalAlpha = 0.75 + a * 0.25;
-        drawMapGlyph(m.fid, px, py, 23 + a * 5, m.col);
+        const size = 23 + a * 5;
+        drawMapGlyph(m.fid, px, py, size, m.col);
+        if (escort) {
+          ctx.beginPath();
+          ctx.arc(px, py - size / 2 - 5, 3, 0, TAU);
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = '#020619';
+          ctx.stroke();
+          ctx.fillStyle = '#fff';
+          ctx.fill();
+        }
       } else {
         ctx.globalAlpha = a;
         ctx.fillStyle = m.col;
@@ -6584,6 +6671,8 @@
       }
       ctx.restore();
     }
+
+    for (const m of ships) drawShipEdge(m);
 
     // ---- edge glyphs for every off-screen planet ----
     for (const v of cols) {
@@ -6600,6 +6689,11 @@
       ctx.globalAlpha = 0.65 + a * 0.35;
       drawMapGlyph(v.name, px, py, 19 + a * 5, v.col);
       ctx.restore();
+    }
+    // Draw the human escort last so nearby planet markers cannot cover it.
+    if (isCaptain(CP) && coop.escort.ship.hp > 0) {
+      const { ship, fid, style } = coop.escort;
+      drawShipEdge({ x:ship.x, y:ship.y, fid, col:style.col }, true);
     }
   }
 
@@ -6622,7 +6716,7 @@
     // This runs before the frozen-frame early return: docking pauses the game,
     // and a docked ship must still be repaired. The repair bay is paid by Argo's
     // reactor, so the patient's own gun energy is never touched.
-    for (const pp of PL) {
+    for (const pp of playerFleets()) {
     setCP(pp);
     if (G.ship && G.ship.hp > 0 && G.mother && G.mother.hp > 0) {
       const nearArgo = dist(G.ship.x, G.ship.y, G.mother.x, G.mother.y) < 300;
@@ -6648,7 +6742,7 @@
       G.needDraw = false;
     }
     if (live) {
-    for (const pp of PL) {
+    for (const pp of playerFleets()) {
       if (pp.v.repairHintT > 0) pp.v.repairHintT -= dt;
       if (pp.ship && pp.ship.hpShow > 0) pp.ship.hpShow -= dt;
       if (pp.mother && pp.mother.hpShow > 0) pp.mother.hpShow -= dt;
@@ -6714,10 +6808,13 @@
   function locHudFor(pp) {
     const s = G.ship;
     if (!s) return;
-    const dockBtn = hid('dockBtn');
-    dockBtn.classList.toggle('hidden', !G.canDock);
+    if (isCaptain(pp)) {
+      document.getElementById('bridgeHint').classList.toggle('hidden', !G.canDock || G.paused || s.hp <= 0);
+    } else {
+      hid('dockBtn').classList.toggle('hidden', !G.canDock);
+    }
 
-    // colonize button: the player ship in range of a free planet while holding a colonizer
+    // In co-op only the captain can deploy a colonizer, from the mothership.
     const cl = hid('colList');
     if (cl) {
       let chipHtml = '';
@@ -6734,7 +6831,7 @@
 
     const cb = hid('colonizeBtn');
     let target = null;
-    if ((save.colonizer || 0) > 0 && G.mother && G.mother.hp > 0 && s.hp > 0 && !G.docked) {
+    if ((!coop || isCaptain(CP)) && (save.colonizer || 0) > 0 && G.mother && G.mother.hp > 0 && s.hp > 0 && !G.docked) {
       for (const p of BODIES) {
         if (p.colony) continue;
         if (dist(p.x, p.y, s.x, s.y) < p.size + TUNE.colonizeRange) { target = p; break; }
@@ -7248,13 +7345,23 @@
     applyShopSel(p);
   }
 
+  function shopTabs(p) {
+    if (coop && !isCaptain(p)) return ['escort'];
+    const tabs = ['mother', 'colony', 'diplomacy'];
+    if (!coop) tabs.unshift('escort');
+    if (canTrade(p)) tabs.push('trade');
+    return tabs;
+  }
   function renderShopBody(p) {
     const sfx = p && p.id ? '2' : '';
     const el = id => document.getElementById(id + sfx);
     const list = el('upList');
-    const tradeOk = canTrade(p);
-    let tab = G.shopTab || 'escort';
-    if (tab === 'trade' && !tradeOk) tab = 'escort';
+    const tabs = shopTabs(p), tradeOk = tabs.includes('trade');
+    if (!tabs.includes(G.shopTab)) G.shopTab = tabs[0];
+    const tab = G.shopTab;
+    if (coop) for (const name of ['Escort','Mother','Colony','Diplomacy']) {
+      el('tab' + name).style.display = tabs.includes(name.toLowerCase()) ? '' : 'none';
+    }
     if (tab !== 'colony' && p.colonyFocus) showColonySheet(p, null);
     el('shop').setAttribute('data-room', tab);
     el('tabEscort').classList.toggle('on', tab === 'escort');
@@ -7689,6 +7796,7 @@
   }
 
   function tweakApply() {
+    if (isCaptain(CP)) return withCP(coop.escort, tweakApply);
     if (window.MUSIC) window.MUSIC.applyVol();
     if (AU.master) AU.master.gain.value = sfxVol();
     // live ships pick the new numbers up at once
@@ -7731,11 +7839,24 @@
 
   document.getElementById('tweakBtn').addEventListener('click', openTweak);
   document.getElementById('tweakClose').addEventListener('click', closeTweak);
-  document.getElementById('tweakSave').addEventListener('click', () => {
-    save.tune = TUNE;
-    persist();
-    toast('🎚 Tweak stats saved');
+  function saveAndCloseTweak(message) {
+    store1.tune = { ...TUNE };
+    loadedSave = true;
+    saveNow();
     closeTweak();
+    toast(message);
+  }
+  document.getElementById('tweakSave').addEventListener('click', () => {
+    saveAndCloseTweak('🎚 Tweak stats saved');
+  });
+  document.getElementById('tweakResources').addEventListener('click', () => {
+    for (const { store } of playerFleets()) {
+      store.ore += 99999;
+      store.crystal = (store.crystal || 0) + 99999;
+    }
+    saveAndCloseTweak('Added 99,999 ore and 99,999 crystal');
+    setOreUI();
+    renderAllShops();
   });
   document.getElementById('tweakDefaults').addEventListener('click', () => {
     for (const k in TUNE_DEF) TUNE[k] = TUNE_DEF[k];
@@ -7758,6 +7879,18 @@
     const s = G.ship;
     if (G.over || G.docked || !s || s.hp <= 0 || CP.over) return;
     if (!G.mother || G.mother.hp <= 0) return;
+    if (coop) {
+      if (!isCaptain(CP) && dist(s.x, s.y, G.mother.x, G.mother.y) >= 205) {
+        toast('Move closer to the mothership to upgrade');
+        return;
+      }
+      G.docked = true; G.paused = true; G.needDraw = true;
+      G.canDock = false;
+      document.getElementById('bridgeHint').classList.add('hidden');
+      setTrig(CP, false);
+      openShopPanel(CP);
+      return;
+    }
     if (dist(s.x, s.y, G.mother.x, G.mother.y) > 225) return;
     G.docked = true;
     G.paused = true; G.needDraw = true;
@@ -7811,7 +7944,7 @@
       G.needDraw = true; last = 0;
     }
     const s = p.ship, m = p.mother;
-    if (s && m && m.hp > 0) {
+    if (!coop && s && m && m.hp > 0) {
       s.x = m.x + Math.cos(m.a) * 150;
       s.y = m.y + Math.sin(m.a) * 150;
       s.vx = Math.cos(m.a) * 165;
@@ -7835,9 +7968,11 @@
   }
 
   function doColonize(pp) {
+    if (coop && (!isCaptain(pp) || pp.v.docked)) return;
     withCP(pp, () => {
       const p = G.colonizeTarget;
       if (!p || p.colony || !(save.colonizer > 0) || !G.mother || G.mother.hp <= 0) return;
+      if (coop && dist(G.mother.x, G.mother.y, p.x, p.y) >= p.size + TUNE.colonizeRange) return;
       save.colonizer = 0;
       colonize(p, G.mother);
       persist(); setOreUI(); G.colonizeTarget = null;
@@ -7920,6 +8055,9 @@
     // where a new run begins (safely clear of the sun's burn radius).
     const home = startOf();
     G.ship.x = home.x; G.ship.y = home.y;
+    if (coop && G.mother.hp > 0) {
+      G.ship.x = G.mother.x + 150; G.ship.y = G.mother.y;
+    }
     G.ship.vx = 0; G.ship.vy = 0;
     G.invuln = 2.2; G.shake = 0; G.cool = 0;
     if (PL.length === 1) G.ebullets.length = 0;
@@ -7952,10 +8090,15 @@
   // Wipes every number back to zero: ore, all ship and Argo fittings,
   // best wave, lifetime ore and this run's tallies (for every player in the game).
   function fullReset() {
+    loadedSave = true;
+    resetGeneration++;
+    // Keep the active controller choice made on the start screen.
+    Object.assign(TUNE, store1.tune, { inputMode: TUNE.inputMode });
+    syncFireBtn();
     // diplomacy back to the default status and rating
     G.dip = {}; G.dipR = {}; G.offers = [];
     if (PL[0]) { PL[0].store.dip = G.dip; PL[0].store.dipR = G.dipR; }
-    for (const p of PL) {
+    for (const p of playerFleets()) {
       withCP(p, () => {
         save.ore = TUNE.startOre; save.crystal = TUNE.startCrystal; save.best = 1; save.totalOre = 0;
         UPGRADES.forEach(u => save.up[u.id] = 0);
@@ -7965,13 +8108,13 @@
         save.runStats = { kills: 0, ore: 0, runs: 0 };
       });
     }
-    persist();
+    saveNow();
     requestRestart();
     setOreUI();
     toast('Logs wiped — clean slate');
   }
   document.getElementById('pmRestart').addEventListener('click', fullReset);
-  document.getElementById('pmMenu').addEventListener('click', () => { persist(); setTimeout(() => location.reload(), 120); });
+  document.getElementById('pmMenu').addEventListener('click', () => { saveNow(); setTimeout(() => location.reload(), 120); });
   document.getElementById('pmResume').addEventListener('click', () => {
     hide('pauseMenu'); G.paused = false;
     document.getElementById('pauseBtn').textContent = '⏸';
@@ -7992,7 +8135,7 @@
     G.rivals = npcFleets().map((f, i) => makeRival(f, i));
     for (const rv of G.rivals) { rv.escortCap = 1; rivalSpend(rv); G.foes.push(makeFoe(rv)); }
     // every player's ship, mothership and escorts
-    for (const pp of PL) {
+    for (const pp of playerFleets()) {
       setCP(pp);
       pp.over = false; pp.respT = 0; pp.trig = false;
       G.runOre = 0; G.kills = 0; G.shake = 0; G.cool = 0; G.invuln = 1.4;
@@ -8006,6 +8149,12 @@
       G.camJump = true;
       cam.x = G.ship.x; cam.y = G.ship.y;
     }
+    if (coop) {
+      const p = coop.captain;
+      p.over = false; p.trig = false;
+      Object.assign(p.v, { canDock:true, camJump:true, colonizeTarget:null, shake:0, sunPower:1 });
+      p.cam.x = p.ship.x; p.cam.y = p.ship.y;
+    }
     setCP(P1);
     moveBodies(0);
     prefillField();
@@ -8016,7 +8165,7 @@
     last = 0;
     if (G.wave === 1 && !G.introShown && !G.startScreen) {
       G.introShown = true;
-      setTimeout(() => toast(PL.length > 1 ? 'Two fleets, one system — dock at your mothership to upgrade' : 'Fly with ' + P1.style.name + ' — dock to upgrade'), 500);
+      setTimeout(() => toast(coop ? 'MS: Hold LB to boost / Y to colonize / X for upgrades' : PL.length > 1 ? 'Two fleets, one system — dock at your mothership to upgrade' : 'Fly with ' + P1.style.name + ' — dock to upgrade'), 500);
     }
   }
 
@@ -8035,7 +8184,7 @@
   // when/if it arrives — a slow or stalled fetch must never block the game.
   let booted = false;
   function bootOnce() { if (!booted) { booted = true; boot(); } }
-  let loadedSave = false;
+  let loadedSave = false, resetGeneration = 0;
   function applySave(d) {
       if (d && typeof d === 'object') {
         if (typeof d.ore === 'number') save.ore = Math.round(d.ore);
@@ -8049,7 +8198,10 @@
         }
         if (typeof d.escorts === 'number') save.escorts = clamp(Math.floor(d.escorts), 0, 4);
         if (typeof d.colonizer === 'number') save.colonizer = d.colonizer > 0 ? 1 : 0;
-        if (d.tune) applyTuneFile(d.tune);
+        if (CP === P1 && d.tune) {
+          applyTuneFile(d.tune);
+          store1.tune = { ...TUNE };
+        }
         if (d.dip && typeof d.dip === 'object') G.dip = d.dip;
         if (d.dipR && typeof d.dipR === 'object') G.dipR = d.dipR;
         if (Array.isArray(d.offers)) G.offers = d.offers;
@@ -8077,29 +8229,63 @@
     preview.querySelectorAll('button').forEach((el,i) => el.onclick = () => cycleFleet(k, i ? 1 : -1));
     return card;
   });
+  let coopSelected = false, captainSlot = 0;
+  const modeSelect = document.getElementById('modeSelect');
+  const classicMode = document.getElementById('classicMode');
+  const coopMode = document.getElementById('coopMode');
+  function selectMode(enabled) {
+    if (joinedPads().length !== 2) return;
+    coopSelected = enabled;
+    renderStart();
+  }
+  classicMode.onclick = () => selectMode(false);
+  coopMode.onclick = () => selectMode(true);
   function cycleFleet(k, dir) {
+    if (coopSelected && k === 1) {
+      captainSlot = 1 - captainSlot;
+      renderStart();
+      return;
+    }
     const other = 1 - k;
     let i = DIP_IDS.indexOf(choices[k]);
     do { i = (i + dir + DIP_IDS.length) % DIP_IDS.length; }
-    while (startSlots[other] !== null && DIP_IDS[i] === choices[other]);
+    while (!coopSelected && startSlots[other] !== null && DIP_IDS[i] === choices[other]);
     choices[k] = DIP_IDS[i];
     if (choices[other] === choices[k]) choices[other] = DIP_IDS[(i + dir + DIP_IDS.length) % DIP_IDS.length];
     renderStart();
   }
+  let mobileSelection = false;
+  const soloButton = document.getElementById('startSolo');
+  const mobileBack = document.getElementById('mobileBack');
   function renderStart() {
+    document.getElementById('bridge').classList.toggle('mobile', mobileSelection);
+    modeSelect.hidden = joinedPads().length !== 2;
+    if (modeSelect.hidden) { coopSelected = false; captainSlot = 0; }
+    classicMode.setAttribute('aria-pressed', String(!coopSelected));
+    coopMode.setAttribute('aria-pressed', String(coopSelected));
+    soloButton.hidden = joinedPads().length > 0;
+    soloButton.textContent = mobileSelection ? 'START' : 'SINGLE PLAYER MOBILE';
+    mobileBack.hidden = !mobileSelection;
     slots.forEach((card, k) => {
-      const fid = choices[k], fleet = FLEETS[fid], on = startSlots[k] !== null;
-      const [x,y] = carrierFrames[fid];
+      const fid = choices[coopSelected ? 0 : k], fleet = FLEETS[fid], on = mobileSelection ? k === 0 : startSlots[k] !== null;
+      const fighter = coopSelected && k !== captainSlot;
+      const [x,y] = (fighter ? fighterFrames : carrierFrames)[fid];
+      card.querySelector('.carrier').classList.toggle('fighter', fighter);
+      card.querySelector('.pn').textContent = 'PLAYER ' + (k + 1) +
+        (coopSelected ? (fighter ? ' / ESCORT' : ' / MS') : '');
+      card.querySelectorAll('button').forEach((btn, i) => btn.setAttribute('aria-label',
+        coopSelected && k ? 'Swap roles' : (i ? 'Next fleet' : 'Previous fleet')));
       card.classList.toggle('on', on);
       card.style.setProperty('--fleet', fleet.col);
       card.querySelector('.carrier').style.backgroundPosition = (x / 512 * 50) + '% ' + (y / 512 * 100) + '%';
-      card.querySelector('.ms').textContent = fleet.name;
-      document.getElementById('slot' + k + 'St').innerHTML = on
-        ? 'Stick left / right<small>START to play &middot; B to leave</small>'
+      card.querySelector('.ms').textContent = fighter ? fleet.name.replace(/^MS +/i, '') : fleet.name;
+      document.getElementById('slot' + k + 'St').innerHTML = mobileSelection ? '' : on
+        ? (coopSelected ? (k ? 'Left / right to swap roles' : 'Left / right for faction') : 'Stick left / right') + '<small>START to play &middot; B to leave</small>'
         : 'Press <b>A</b> to join';
     });
   }
   function startPoll() {
+    if (mobileSelection) return;
     const gps = navigator.getGamepads ? navigator.getGamepads() : [];
     let changed = false;
     for (const [k,i] of startSlots.entries()) {
@@ -8124,10 +8310,14 @@
         if (k >= 0) { startSlots[k] = null; changed = true; snd('deny', 0.4); }
       }
       const slot = startSlots.indexOf(i);
+      if (slot >= 0 && b(4) && !pr.lb) selectMode(false);
+      if (slot >= 0 && b(5) && !pr.rb) selectMode(true);
+      pr.lb = b(4); pr.rb = b(5);
       const axis = g.axes?.[0] || 0;
       const dir = b(14) || axis < -0.55 ? -1 : b(15) || axis > 0.55 ? 1 : 0;
       const now = performance.now();
-      if (slot >= 0 && dir && (dir !== pr.dir || now >= pr.next)) {
+      const repeat = !(coopSelected && slot === 1) && now >= pr.next;
+      if (slot >= 0 && dir && (dir !== pr.dir || repeat)) {
         cycleFleet(slot, dir);
         pr.next = now + (dir === pr.dir ? 220 : 420);
       }
@@ -8138,17 +8328,27 @@
     }
     if (changed) renderStart();
   }
-  document.getElementById('startSolo').addEventListener('click', () => beginGame([]));
+  soloButton.addEventListener('click', () => {
+    if (mobileSelection) return beginGame([]);
+    mobileSelection = true;
+    renderStart();
+  });
+  mobileBack.addEventListener('click', () => {
+    mobileSelection = false;
+    renderStart();
+  });
 
   window.addEventListener('keydown', e => {
     if (!G.startScreen) return;
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
       e.preventDefault();
-      cycleFleet(0, e.key === 'ArrowLeft' ? -1 : 1);
+      if (mobileSelection || startSlots[0] !== null) cycleFleet(0, e.key === 'ArrowLeft' ? -1 : 1);
       return;
     }
-    if (e.key !== 'Enter' || e.target.closest?.('.preview')) return;
-    beginGame(joinedPads());
+    if (e.key !== 'Enter' || e.target.closest?.('button')) return;
+    e.preventDefault();
+    if (joinedPads().length) beginGame(joinedPads());
+    else soloButton.click();
   });
 
   // player 2's HUD is a copy of player 1's, with every id suffixed "2"
@@ -8180,27 +8380,51 @@
     if (window.MUSIC) window.MUSIC.start('game');
     const two = pads.length >= 2;
     PL.length = 1;
+    if (two && coopSelected) {
+      const captain = captainSlot ? P2 : P1, escort = captainSlot ? P1 : P2;
+      coop = { captain, escort, fleets: [escort] };
+      P2.store = P1.store;
+      // Follow replacements too, including relief ships and full resets.
+      for (const key of ['ship', 'mother']) {
+        Object.defineProperty(captain, key, { configurable:true, get: () => escort.mother });
+      }
+      captain.v.shopTab = 'mother';
+    }
     for (const p of two ? [P1, P2] : [P1]) {
       const slot = startSlots.indexOf(pads[p.id]);
-      p.fid = choices[slot < 0 ? p.id : slot];
+      p.fid = choices[coop ? 0 : slot < 0 ? p.id : slot];
       p.style = FLEETS[p.fid];
     }
     P1.gp = pads.length ? pads[0] : -1;
     TUNE.inputMode = pads.length ? 'controller' : 'mobile';
     if (two) {
       P2.gp = pads[1];
-      // player 2 has a save slot of their own
-      let had = false;
-      try {
-        const l = JSON.parse(localStorage.getItem('asteroid-miner-save-p2') || 'null');
-        if (l) { withCP(P2, () => applySave(l)); had = true; }
-      } catch (e) {}
-      if (!had) { P2.store.ore = TUNE.startOre; P2.store.crystal = TUNE.startCrystal; }
-      Promise.resolve({ok:true,json:async()=>({"ore":32.254573378525556,"crystal":7,"best":1,"totalOre":42,"up":{"damage":0,"rate":0,"multi":0,"hull":0,"engine":0,"luck":0,"solar":0,"capacitor":0},"mup":{"mdamage":0,"mrate":0,"mcannon":0,"msolar":0,"marmor":0,"mtractor":0,"mrepair":0,"mcapacitor":0},"escorts":0,"muted":false,"colonizer":0})}).then(r => r.ok ? r.json() : null).then(d => {
-        if (d && PL.includes(P2)) { withCP(P2, () => applySave(d)); setOreUI(); }
-      }).catch(() => {});
+      if (!coop) {
+        // player 2 has a save slot of their own
+        const generation = resetGeneration;
+        let had = false;
+        try {
+          const l = JSON.parse(localStorage.getItem('asteroid-miner-save-p2') || 'null');
+          if (l) { withCP(P2, () => applySave(l)); had = true; }
+        } catch (e) {}
+        if (!had) { P2.store.ore = TUNE.startOre; P2.store.crystal = TUNE.startCrystal; }
+        Promise.resolve({ok:true,json:async()=>({"ore":32.254573378525556,"crystal":7,"best":1,"totalOre":42,"up":{"damage":0,"rate":0,"multi":0,"hull":0,"engine":0,"luck":0,"solar":0,"capacitor":0},"mup":{"mdamage":0,"mrate":0,"mcannon":0,"msolar":0,"marmor":0,"mtractor":0,"mrepair":0,"mcapacitor":0},"escorts":0,"muted":false,"colonizer":0})}).then(r => r.ok ? r.json() : null).then(d => {
+          if (!had && generation === resetGeneration && d && PL.includes(P2)) { withCP(P2, () => applySave(d)); setOreUI(); }
+        }).catch(() => {});
+      }
       PL.push(P2);
       buildHud2();
+      if (coop) {
+        for (const p of PL) {
+          const suffix = p.id ? '2' : '';
+          if (isCaptain(p)) {
+            document.getElementById('bridgeHint').style.left = p.id ? '75%' : '25%';
+          } else {
+            document.getElementById('dockBtn' + suffix).textContent = '(X) Upgrade escort';
+          }
+          if (p.id) document.getElementById('shop' + suffix).addEventListener('click', () => setCP(p), true);
+        }
+      }
     }
     document.body.classList.toggle('two', two);
     document.body.classList.remove('starting');
@@ -8219,7 +8443,7 @@
 
   try {
     const local = JSON.parse(localStorage.getItem('asteroid-miner-save') || 'null');
-    if (local) applySave(local);
+    if (local && typeof local === 'object') { applySave(local); loadedSave = true; }
     syncFireBtn();
     if (TUNE.shootMode === 'backtap') enableBacktap();
   } catch (e) {}
@@ -8237,12 +8461,13 @@
     .then(r => r.ok ? r.json() : null)
     .then(d => {
       clearTimeout(loadTimer);
-      if (d) {
+      if (d && !loadedSave) {
         loadedSave = true;
         withCP(P1, () => applySave(d));
         setOreUI();
         // let the loaded fittings take effect on the live ships
-        if (P1.ship) { const dd = withCP(P1, derived); P1.ship.maxHp = dd.maxHp; P1.ship.hp = Math.min(P1.ship.hp, dd.maxHp); }
+        const player = playerFleets()[0];
+        if (player.ship) { const dd = withCP(player, derived); player.ship.maxHp = dd.maxHp; player.ship.hp = Math.min(player.ship.hp, dd.maxHp); }
         if (typeof setHullUI === 'function') setHullUI();
       }
     })
