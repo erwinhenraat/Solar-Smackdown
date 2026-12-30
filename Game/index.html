@@ -54,7 +54,7 @@
     width: 92px; height: 92px; border-radius: 50%;
     border: 1px solid rgba(255, 200, 110, .45);
     background: rgba(40, 26, 12, .55);
-    color: #ffe6b0; font-size: 32px;
+    color: #ffe6b0; font-size: 24px; padding: 0;
     display: flex; align-items: center; justify-content: center;
     backdrop-filter: blur(8px); pointer-events: auto; z-index: 12;
     touch-action: none; transition: transform .07s, background .12s;
@@ -253,14 +253,17 @@
   }
   .hint.out { opacity: 0; transition: opacity .6s; }
   #colList { position:absolute; top:172px; left:12px; display:flex; flex-direction:column; gap:4px; pointer-events:none; }
-  .colchip { position:relative; display:flex; align-items:center; gap:8px; padding:2px 10px 2px 8px;
-    border-radius:6px; background:rgba(8,14,28,.55); border:1px solid rgba(140,220,255,.28);
-    font-size:12px; line-height:1.5; color:#cfe9ff; overflow:hidden; min-width:150px; }
-  .colchip b { font-weight:700; z-index:2; }
-  .colchip em { margin-left:auto; font-style:normal; opacity:.75; z-index:2; }
-  .colchip i { position:absolute; left:0; top:0; bottom:0; background:linear-gradient(90deg,rgba(120,255,170,.26),rgba(120,255,170,.10)); }
-  .colchip u { position:absolute; left:0; bottom:0; height:2px; background:#7fd8ff; }
-  .colchip.hit { border-color:rgba(255,140,120,.75); box-shadow:0 0 8px rgba(255,110,90,.35); }
+  .planetIcon { width:20px; height:20px; vertical-align:middle; flex:none; margin-right:6px; filter:drop-shadow(0 1px 2px #000); }
+  .colchip { display:grid; grid-template-columns:24px 112px; align-items:center;
+    font-size:12px; color:white; text-shadow:0 1px 3px #000; gap:2px 0; }
+  .colchip .planetIcon { grid-row:1/3; }
+  .colchip .health { height:5px; background:#0b1224; }
+  .colchip i { display:block; height:100%; background:#70edb0; }
+  .colchip.hit i { background:#ff8865; }
+  :is(#shop,#shop2) .panel .uico.powerIcon {
+    background: url('Images/BridgeUpgrades.png') var(--u-x) var(--u-y)/600% 400% no-repeat;
+    border:0; border-radius:0; width:28px; height:28px; flex-basis:28px;
+  }
 
   /* ---- two-player split screen ---- */
   #hud2 { position: fixed; top: 0; left: 50%; right: 0; padding: calc(10px + env(safe-area-inset-top)) 12px 0 108px; pointer-events: none; z-index: 4; display: flex; justify-content: flex-end; }
@@ -330,12 +333,14 @@
   .preview { display:flex; align-items:center; justify-content:space-evenly; margin:.4cqw 0;
     background:radial-gradient(closest-side,color-mix(in srgb,var(--fleet) 16%,transparent),transparent); }
   .preview .carrier { width:min(16cqw,29vh); aspect-ratio:1; background:url('Images/Motherships.png') no-repeat; background-size:300% 200%; }
-  #bridge button { border-radius:0; cursor:pointer; font-family:inherit; }
-  .preview button { font-size:clamp(22px,3cqw,40px); line-height:1; padding:0 0 .1em; color:var(--fleet);
-    background:#0a1c33; border:1px solid #8bc4e965; border-radius:0; width:clamp(32px,4cqw,48px); aspect-ratio:1; }
-  #bridge button:hover,#bridge button:focus-visible { outline:2px solid white; outline-offset:2px; filter:brightness(1.14); }
-  #startSolo { padding: .8em 2em; background:#ffb348; border:1px solid #ffe3a6; border-radius:0;
-    box-shadow:0 3px #91400c,0 4px 20px #000a; font-size:clamp(12px,1.5cqw,19px); letter-spacing:.13em; color:#151326; font-weight:900; }
+  #bridge button { appearance:none; border:0; border-radius:0; background:#000; color:#ffb348;
+    box-shadow:none; text-shadow:none; cursor:pointer; font-family:inherit; }
+  .preview button { display:grid; place-items:center; padding:0; width:clamp(32px,4cqw,48px); aspect-ratio:1; }
+  .preview button::before { content:""; width:30%; height:50%; background:currentColor; pointer-events:none;
+    clip-path:polygon(100% 0,100% 25%,50% 50%,100% 75%,100% 100%,0 50%); }
+  .preview button:last-child::before { transform:scaleX(-1); }
+  #bridge button:hover,#bridge button:focus-visible { outline:2px solid #ffb348; outline-offset:2px; }
+  #startSolo { padding:.8em 2em; font-size:clamp(12px,1.5cqw,19px); letter-spacing:.13em; font-weight:900; }
   @media(max-aspect-ratio: 6/5) {
     #bridge .slots { width:96%; }
     .slots .slot { width:48%; padding:3cqw 0; }
@@ -359,7 +364,9 @@
     backdrop-filter: none;
   }
   [data-room="mother"]:is(#shop,#shop2) { --room:url('Images/Engineering_Bay.png'); }
-  [data-room="colony"]:is(#shop,#shop2) { --room:url('Images/Planetary_Comission.png'); }
+  [data-room="colony"]:is(#shop,#shop2) { --room:var(--planet-sheet,url('Images/Planetary_Comission.png')); }
+  [data-room="colony"] [data-planet] { cursor:pointer; }
+  [data-room="colony"] [data-planet] button:disabled { pointer-events:none; }
   [data-room="diplomacy"]:is(#shop,#shop2) { --room:url('Images/Dipomat_Quarters.png'); }
   [data-room="trade"]:is(#shop,#shop2) { --room:url('Images/Trader_Lounge.png'); }
   :is(#shop,#shop2) .panel {
@@ -369,7 +376,7 @@
   }
   :is(#shop,#shop2) .urow { border-radius:0; }
   :is(#shop,#shop2) .sub { color:#b8cce4; }
-  button, [role="button"] { border-radius:0 !important; }
+  button:not(#fireBtn), [role="button"]:not(#fireBtn) { border-radius:0 !important; }
 </style>
 </head>
 <body>
@@ -393,7 +400,7 @@
   </div>
 </div>
 
-<button id="fireBtn" aria-label="Fire">◎</button>
+<button id="fireBtn">fire!</button>
 <button class="btn primary hidden" id="dockBtn">⇪ Bridge Command</button>
 <button class="btn primary hidden" id="colonizeBtn">✦ Colonize <span id="colonizeName"></span></button>
 
@@ -1367,17 +1374,17 @@
     { name: 'Ember',   orb: 1440, size: 35,  col: '#e0a878', col2: '#7a4630', speed: 0.85, phase: 1.1, atmo: 'rgba(255,150,80,0.55)' },
     { name: 'Cinder',  orb: 1980, size: 62,  col: '#b9bfcc', col2: '#565d6e', speed: 0.60, phase: 2.7, atmo: null },
     { name: 'Verdant', orb: 2760, size: 89,  col: '#8fd6a8', col2: '#2c6349', speed: 0.42, phase: 4.3, atmo: 'rgba(126,240,196,0.5)',
-      moon: { d: 157, size: 18, sp: 1.5, col: '#cfd9ff' } },
+      moon: { d: 157, size: 18, sp: 1.5, row: 0, tilt: -0.24, flatten: 0.31, phase: 0, spin: 7 } },
     { name: 'Juno',    orb: 3640, size: 122,  col: '#e8c78a', col2: '#8a663a', speed: 0.29, phase: 0.4, atmo: 'rgba(255,210,150,0.45)',
       ring: { r0: 167, r1: 277, tilt: 0.32, col: 'rgba(235,205,160,0.5)' } },
     { name: 'Metropolis', orb: 4300, size: 125, col: '#f2c87a', col2: '#4a3a6e', speed: 0.245, phase: 2.1, atmo: 'rgba(255,205,130,0.55)',
-      moon: { d: 196, size: 17, sp: 1.3, col: '#ffe6b8' } },
+      moon: { d: 196, size: 17, sp: 1.3, row: 1, tilt: 0.32, flatten: 0.38, phase: 0.8, spin: 9 } },
     { name: 'Frost',   orb: 5600, size: 100,  col: '#a9d8f0', col2: '#36647e', speed: 0.20, phase: 5.5, atmo: 'rgba(140,210,255,0.5)' },
     // Vast and Drift share an orbital speed and a locked angular offset, so they travel
     // together as a pair. The 0.105 rad gap leaves them ~1358 units apart, just inside
     // Drift's default drain range (driftRange 1400): Drift is Vast's support world.
     { name: 'Vast',    orb: 6780, size: 157, col: '#c9a0e8', col2: '#54346e', speed: 0.09, phase: 2.095, atmo: 'rgba(185,143,255,0.45)',
-      moon: { d: 227, size: 23, sp: 1.0, col: '#e6d9ff' } },
+      moon: { d: 227, size: 23, sp: 1.0, row: 2, tilt: -0.48, flatten: 0.4, phase: 2.4, spin: 5 } },
     { name: 'Drift',   orb: 7900, size: 51,  col: '#949cab', col2: '#414857', speed: 0.09, phase: 2.2, atmo: null }
   ];
   BODIES.forEach(b => { b.x = 0; b.y = 0; b.colony = null; });
@@ -2375,11 +2382,12 @@
           rv.en -= rs.shotCost;
           rv.turret = rs.interval;
           const tt = pd / 340;
-          rv.taim = Math.atan2(pick.y - rv.y, pick.x - rv.x);
+          rv.firedAt = G.t;
+          rv.taim = Math.atan2(pick.y + (pick.vy || 0) * tt * 0.65 - rv.y, pick.x + (pick.vx || 0) * tt * 0.65 - rv.x);
           const n = rs.shots;
           for (let i = 0; i < n; i++) {
             const off = n === 1 ? 0 : (i - (n - 1) / 2) * 0.09;
-            const a0 = Math.atan2(pick.y + (pick.vy || 0) * tt * 0.65 - rv.y, pick.x + (pick.vx || 0) * tt * 0.65 - rv.x) + off;
+            const a0 = rv.taim + off;
             const sx = rv.x + Math.cos(a0) * 24, sy = rv.y + Math.sin(a0) * 24;
             foeShot(sx, sy, sx + Math.cos(a0) * 100, sy + Math.sin(a0) * 100, 340, rs.dmg, rv.rgb, 0.05, rv.f ? rv.f.id : 'rival');
           }
@@ -2538,10 +2546,12 @@
         const tt = td / 430;
         const px = tgt.x + (tgt.vx || 0) * tt * 0.75;
         const py = tgt.y + (tgt.vy || 0) * tt * 0.75;
+        f.firedAt = G.t;
+        f.taim = Math.atan2(py - f.y, px - f.x);
         const n = fs.shots;
         for (let j = 0; j < n; j++) {
           const off = n === 1 ? 0 : (j - (n - 1) / 2) * 0.1;
-          const a0 = Math.atan2(py - f.y, px - f.x) + off;
+          const a0 = f.taim + off;
           const sx = f.x + Math.cos(a0) * 15, sy = f.y + Math.sin(a0) * 15;
           foeShot(sx, sy, sx + Math.cos(a0) * 100, sy + Math.sin(a0) * 100, 430, fs.dmg, f.rgb, 0.06, f.fid);
         }
@@ -2626,6 +2636,7 @@
       m.en -= dd.argoShotCost;
       m.turret = dd.argoInterval;
       const a = Math.atan2(best.y - m.y, best.x - m.x);
+      m.firedAt = G.t;
       m.taim = a;
       const n = dd.argoShots;
       for (let i = 0; i < n; i++) {
@@ -3016,6 +3027,7 @@
     const s = G.ship;
     if (!s || s.hp <= 0) return false;
     if (s.en < d.shotCost) { G.dryFire = 0.5; return false; }
+    s.firedAt = G.t;
     s.en -= d.shotCost;
     const spread = 0.09;
     const total = d.shots;
@@ -3386,7 +3398,6 @@
       b.x = Math.cos(a) * b.orb;
       b.y = Math.sin(a) * b.orb;
       b.ang = a;
-      if (b.moon) b.moon.ang = G.t * b.moon.sp;
     }
   }
 
@@ -4427,6 +4438,48 @@
 
   /* ---------- draw: sky ---------- */
   let skyGrad = null, skyGW = 0, skyGH = 0;
+  // All nebulae move at the same parallax speed. Bake them together once.
+  let nebulaLayer;
+  function buildNebulaLayer() {
+    const layer = document.createElement('canvas');
+    layer.width = layer.height = 1200;
+    const g = layer.getContext('2d');
+    g.setTransform(0.25, 0, 0, 0.25, 600, 600);
+    const nebs = [
+      { x: 0.0, y: 0.0, r: 2200, c: '80,60,180', a: 0.10 },
+      { x: -2600, y: 900, r: 1700, c: '30,120,150', a: 0.085 },
+      { x: 2400, y: -1400, r: 2000, c: '150,60,140', a: 0.07 }
+    ];
+    for (const n of nebs) {
+      const x = n.x * 0.06, y = n.y * 0.06;
+      const grad = g.createRadialGradient(x, y, 0, x, y, n.r);
+      grad.addColorStop(0, 'rgba(' + n.c + ',' + n.a + ')');
+      grad.addColorStop(1, 'rgba(' + n.c + ',0)');
+      g.fillStyle = grad;
+      g.fillRect(x - n.r, y - n.r, 2*n.r, 2*n.r);
+    }
+    return layer;
+  }
+
+  // Reuse a small texture for each faction and field type, independent of zoom.
+  const fieldSprites = new Map();
+  function drawField(x, y, radius, rgb, colony = false) {
+    const key = (colony ? 'halo:' : 'tractor:') + rgb;
+    let layer = fieldSprites.get(key);
+    if (!layer) {
+      layer = document.createElement('canvas');
+      layer.width = layer.height = 256;
+      const g = layer.getContext('2d');
+      const grad = g.createRadialGradient(128, 128, colony ? 128*0.9/1.55 : 7, 128, 128, 128);
+      grad.addColorStop(0, 'rgba(' + rgb + (colony ? ',0.30)' : ',0.10)'));
+      grad.addColorStop(1, 'rgba(' + rgb + ',0)');
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 256, 256);
+      fieldSprites.set(key, layer);
+    }
+    ctx.drawImage(layer, x-radius, y-radius, radius*2, radius*2);
+  }
+
   function drawSky() {
     if (!skyGrad || skyGW !== W || skyGH !== H) {
       skyGrad = ctx.createLinearGradient(0, 0, W, H);
@@ -4439,22 +4492,8 @@
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, W, H);
 
-    // distant nebulae, very slow parallax
-    const nebs = [
-      { x: 0.0, y: 0.0, r: 2200, c: '80,60,180', a: 0.10 },
-      { x: -2600, y: 900, r: 1700, c: '30,120,150', a: 0.085 },
-      { x: 2400, y: -1400, r: 2000, c: '150,60,140', a: 0.07 }
-    ];
-    for (const n of nebs) {
-      const sx = W / 2 + (n.x - cam.x) * 0.06;
-      const sy = H / 2 + (n.y - cam.y) * 0.06;
-      if (sx < -n.r || sx > W + n.r || sy < -n.r || sy > H + n.r) continue;
-      const rg = ctx.createRadialGradient(sx, sy, 0, sx, sy, n.r);
-      rg.addColorStop(0, 'rgba(' + n.c + ',' + n.a + ')');
-      rg.addColorStop(1, 'rgba(' + n.c + ',0)');
-      ctx.fillStyle = rg;
-      ctx.fillRect(sx - n.r, sy - n.r, n.r * 2, n.r * 2);
-    }
+    if (!nebulaLayer) nebulaLayer = buildNebulaLayer();
+    ctx.drawImage(nebulaLayer, W/2 - cam.x*0.06 - 2400, H/2 - cam.y*0.06 - 2400, 4800, 4800);
 
     // stars: each layer is a pre-rendered tile, stamped a few times (cheap per frame)
     const tile = 1000;
@@ -4483,10 +4522,12 @@
   }
 
   /* ---------- draw: sun ---------- */
+  const sunAtlas = new Image();
+  sunAtlas.src = 'Images/Sun.png';
   let sunSprite = null;
   const SUN_EXT = 3.6;                 // how far the corona reaches, in sun radii
   function buildSunSprite() {
-    // the star is drawn once into an off-screen canvas; only the heat shimmer moves
+    // Cache only the diffuse glow so it stays smooth behind the pixel art.
     const RR = SUN_R * SUN_EXT, S = 1024;
     const c = document.createElement('canvas'); c.width = c.height = S;
     const g = c.getContext('2d');
@@ -4508,66 +4549,28 @@
     glow.addColorStop(1, 'rgba(255,160,80,0)');
     g.fillStyle = glow;
     g.beginPath(); g.arc(0, 0, R * 1.65, 0, TAU); g.fill();
-    // body
-    const core = g.createRadialGradient(-R * 0.12, -R * 0.12, R * 0.05, 0, 0, R);
-    core.addColorStop(0, '#ffffff');
-    core.addColorStop(0.35, '#fff6d6');
-    core.addColorStop(0.68, '#ffe08f');
-    core.addColorStop(0.9, '#ffb054');
-    core.addColorStop(1, '#ff8a2e');
-    g.fillStyle = core;
-    g.beginPath(); g.arc(0, 0, R, 0, TAU); g.fill();
-    // bright rim
-    g.strokeStyle = 'rgba(255,240,200,0.85)';
-    g.lineWidth = R * 0.035;
-    g.beginPath(); g.arc(0, 0, R * 0.985, 0, TAU); g.stroke();
-    // surface bands
-    g.save();
-    g.beginPath(); g.arc(0, 0, R, 0, TAU); g.clip();
-    for (let i = 0; i < 6; i++) {
-      g.globalAlpha = 0.10 + (i % 2 ? 0.05 : 0);
-      g.strokeStyle = i % 2 ? '#ff8f30' : '#fffbe8';
-      g.lineWidth = R * 0.09;
-      g.beginPath();
-      g.arc(Math.sin(i * 1.7) * R * 0.12, Math.cos(i * 1.3) * R * 0.12, R * (0.22 + i * 0.14), 0, TAU);
-      g.stroke();
-    }
-    g.restore();
     sunSprite = c;
   }
 
   function drawSunOn(c, t) {
     if (!sunSprite) buildSunSprite();
-    const RR = SUN_R * SUN_EXT;
-    const pulse = 1 + Math.sin(t * 1.7) * 0.015;
-    const Rp = RR * pulse;
+    const extent = SUN_R * SUN_EXT * (0.97 + 0.03 * Math.sin(t * 1.7));
     c.save();
-    // the star itself (cached sprite)
-    c.drawImage(sunSprite, -Rp, -Rp, Rp * 2, Rp * 2);
-
-    // ---- heat: slow tongues of flame licking outward
-    const R = SUN_R * pulse;
-    const tongues = 18;
-    c.globalCompositeOperation = 'lighter';
-    for (let i = 0; i < tongues; i++) {
-      const a = (i / tongues) * TAU + t * 0.045;
-      const w = 0.055 + 0.02 * Math.sin(t * 1.3 + i * 2.1);
-      const len = R * (1.09 + 0.085 * Math.sin(t * 2.1 + i * 1.7) + 0.05 * Math.sin(t * 3.7 + i));
-      const grd = c.createLinearGradient(Math.cos(a) * R * 0.95, Math.sin(a) * R * 0.95, Math.cos(a) * len, Math.sin(a) * len);
-      grd.addColorStop(0, 'rgba(255,210,130,0.22)');
-      grd.addColorStop(1, 'rgba(255,120,50,0)');
-      c.fillStyle = grd;
-      c.beginPath();
-      c.moveTo(Math.cos(a - w) * R * 0.95, Math.sin(a - w) * R * 0.95);
-      c.lineTo(Math.cos(a) * len, Math.sin(a) * len);
-      c.lineTo(Math.cos(a + w) * R * 0.95, Math.sin(a + w) * R * 0.95);
-      c.closePath(); c.fill();
+    c.globalAlpha = 0.9 + 0.09 * Math.sin(t * 1.7);
+    c.drawImage(sunSprite, -extent, -extent, extent * 2, extent * 2);
+    c.globalAlpha = 1;
+    if (sunAtlas.naturalWidth) {
+      // 8 x 8 frames with a 116 px photosphere and space for prominences.
+      const frame = Math.floor(t * 14) % 64;
+      const half = SUN_R * 160 / 116;
+      c.rotate(t * 0.038);
+      c.imageSmoothingEnabled = false;
+      c.drawImage(sunAtlas, (frame % 8) * 320, (frame >> 3) * 320,
+                  320, 320, -half, -half, half * 2, half * 2);
+    } else {
+      c.fillStyle = '#ffbd36';
+      c.beginPath(); c.arc(0, 0, SUN_R, 0, TAU); c.fill();
     }
-    // pulsing heat ring just off the photosphere
-    const ring = R * (1.045 + 0.02 * Math.sin(t * 2.4));
-    c.strokeStyle = 'rgba(255,190,110,0.28)';
-    c.lineWidth = R * 0.028;
-    c.beginPath(); c.arc(0, 0, ring, 0, TAU); c.stroke();
     c.restore();
   }
   function drawSun() { drawSunOn(ctx, G.t); }
@@ -4615,56 +4618,88 @@
   // Inline metadata so the animation also works when opened via file://.
   const planetLoops = {
     "Ember": {
-      "row": 0,
       "radius": 111,
       "seconds": 4
     },
     "Cinder": {
-      "row": 2,
       "radius": 111,
       "seconds": 6
     },
     "Verdant": {
-      "row": 4,
       "radius": 111,
       "seconds": 8
     },
     "Juno": {
-      "row": 6,
       "radius": 83,
       "seconds": 6
     },
     "Metropolis": {
-      "row": 8,
       "radius": 111,
       "seconds": 5
     },
     "Frost": {
-      "row": 10,
       "radius": 111,
       "seconds": 6
     },
     "Vast": {
-      "row": 12,
       "radius": 111,
       "seconds": 5
     },
     "Drift": {
-      "row": 14,
       "radius": 111,
       "seconds": 6
     }
   };
-  const animatedPlanets = new Image();
-  animatedPlanets.src = 'Images/Planets_Animated.png';
+  // Decode only nearby worlds. Each 8 x 4 sheet holds all 32 original frames.
+  function preparePlanetLoop(name) {
+    const loop = planetLoops[name];
+    if (!loop || loop.image) return;
+    const image = loop.image = new Image();
+    image.decoding = 'async';
+    image.src = 'Images/PlanetLoops/' + name + '.png';
+    if (typeof image.decode === 'function') image.decode().catch(() => {
+      // drawPlanet uses the static sprite if the animated asset is unavailable.
+    });
+  }
   function drawPlanetLoop(p, t) {
     const loop = planetLoops[p.name];
-    if (!loop || !animatedPlanets.complete || !animatedPlanets.naturalWidth) return false;
+    if (!loop || !loop.image || !loop.image.complete || !loop.image.naturalWidth) return false;
     const frame = Math.floor(t * 32 / loop.seconds) % 32;
     const half = p.size * 120 / loop.radius;
-    ctx.drawImage(animatedPlanets, frame % 16 * 240, (loop.row + (frame >> 4)) * 240,
+    ctx.drawImage(loop.image, frame % 8 * 240, (frame >> 3) * 240,
                   240, 240, -half, -half, half * 2, half * 2);
     return true;
+  }
+
+  // Three rows of 48 rotating, top-left-lit pixel moons.
+  const moonAtlas = new Image();
+  moonAtlas.src = 'Images/Moons.png';
+  function drawMoon(p, t) {
+    if (!moonAtlas.naturalWidth) return;
+    const m = p.moon;
+    const a = t * m.sp + m.phase;
+    const depth = Math.sin(a);
+    const x = Math.cos(a) * m.d, y = depth * m.d * m.flatten;
+    const radius = m.size * (1 + depth * 0.09);
+    const back = depth < 0;
+    const dist = Math.hypot(x, y);
+    if (back && dist + radius <= p.size) return;
+    ctx.save();
+    // Free planets are translucent, so drawing behind them alone leaks light.
+    if (back && dist - radius < p.size) {
+      ctx.beginPath();
+      ctx.rect(-2*m.d, -2*m.d, 4*m.d, 4*m.d);
+      ctx.arc(0, 0, p.size, 0, TAU);
+      ctx.clip('evenodd');
+    }
+    ctx.rotate(m.tilt);
+    ctx.translate(x, y);
+    ctx.rotate(-m.tilt);
+    ctx.imageSmoothingEnabled = false;
+    const frame = Math.floor(t * 48 / m.spin) % 48;
+    ctx.drawImage(moonAtlas, frame*48, m.row*48, 48, 48,
+                  -radius, -radius, radius*2, radius*2);
+    ctx.restore();
   }
 
   function drawPlanet(p, t, alpha) {
@@ -4757,15 +4792,7 @@
       ctx.globalAlpha = 1;
     }
 
-    // moon
-    if (p.moon) {
-      const a = p.moon.ang || 0;
-      const mx = Math.cos(a) * p.moon.d, my = Math.sin(a) * p.moon.d * 0.45;
-      ctx.fillStyle = p.moon.col;
-      ctx.beginPath(); ctx.arc(mx, my, p.moon.size, 0, TAU); ctx.fill();
-      ctx.fillStyle = 'rgba(0,0,0,0.45)';
-      ctx.beginPath(); ctx.arc(mx + p.moon.size * 0.35, my + p.moon.size * 0.2, p.moon.size * 0.9, 0, TAU); ctx.fill();
-    }
+    if (p.moon) drawMoon(p, t);
     ctx.restore();
 
     // label is queued and drawn later in screen space
@@ -4779,11 +4806,7 @@
     drawPlanet(p, t, 1);
     ctx.save();
     // ownership halo
-    const hg = ctx.createRadialGradient(p.x, p.y, p.size * 0.9, p.x, p.y, p.size * 1.55);
-    hg.addColorStop(0, 'rgba(' + c.rgb + ',0.30)');
-    hg.addColorStop(1, 'rgba(' + c.rgb + ',0)');
-    ctx.fillStyle = hg;
-    ctx.beginPath(); ctx.arc(p.x, p.y, p.size * 1.55, 0, TAU); ctx.fill();
+    drawField(p.x, p.y, p.size * 1.55, c.rgb, true);
 
     // settlement lights on the surface
     ctx.save();
@@ -4994,23 +5017,21 @@
       ctx.restore();
     }
 
-    // life bar: shown while hit or repairing
+    // The planet's shield remains visible as its orbital ring.
     if (c.hpShow > 0) {
-      const fa = clamp(c.hpShow / 0.6, 0, 1);
-      const bw = 110, bx = p.x - bw / 2, by = p.y - p.size - 26;
-      ctx.globalAlpha = 0.9 * fa;
-      ctx.fillStyle = 'rgba(8,10,20,0.75)';
-      ctx.fillRect(bx - 1, by - 1, bw + 2, 13);
-      ctx.fillStyle = c.col;
-      ctx.fillRect(bx, by, bw * clamp(c.hp / c.maxHp, 0, 1), 5);
-      ctx.fillStyle = 'rgba(' + c.rgb + ',0.85)';
-      ctx.fillRect(bx, by + 6, bw * clamp(c.sh / (c.shMax || 1), 0, 1), 4);
-      ctx.globalAlpha = 0.75 * fa;
-      ctx.fillStyle = '#e6e8f8';
+      const by = p.y - p.size - 23;
+      ctx.globalAlpha = clamp(c.hpShow / 0.6, 0, 1);
+      drawPlanetGlyph(p.name, p.x - 55, by - 3, 21);
       ctx.font = '12px ' + sans;
-      ctx.textAlign = 'center';
-      ctx.fillText(p.name.toUpperCase() + ' · ' + Math.round(c.hp) + '/' + Math.round(c.maxHp), p.x, by - 5);
-      ctx.globalAlpha = 1;
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#fff';
+      ctx.shadowColor = '#040814'; ctx.shadowBlur = 3;
+      ctx.fillText(p.name.toUpperCase(), p.x - 40, by - 3);
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#080e1f';
+      ctx.fillRect(p.x - 40, by+1, 100, 6);
+      ctx.fillStyle = c.col;
+      ctx.fillRect(p.x - 40, by+1, 100 * clamp(c.hp / c.maxHp, 0, 1), 6);
     }
     ctx.restore();
   }
@@ -5042,7 +5063,7 @@
     green: [512, 0, 256, 251], // C07 Bulldog
     kestrel: [1024, 0, 239, 253], // C09 Kestrel
     crimson: [0, 512, 274, 242], // A07 Tharos
-    vulture: [512, 512, 257, 242], // A03 Vrak
+    vulture: [512, 512, 256, 256], // A01 Nerith
     hornet: [1024, 512, 238, 243], // A09 Kelix
   };
   const carrierSheet = new Image();
@@ -5064,7 +5085,7 @@
   // Pixel coordinates relative to each 512px atlas cell, before rotation.
   const carrierPorts = {
     argo: [274,472], green: [256,474], kestrel: [239,472],
-    crimson: [274,464], vulture: [257,464], hornet: [238,468]
+    crimson: [274,464], vulture: [256,472], hornet: [238,468]
   };
   const carrierSize = 216, fighterSize = 72;
   function drawCarrierExhaust(ship, t) {
@@ -5125,15 +5146,107 @@
     ctx.restore();
   }
 
+  // Panel bounds exclude transparent padding. Hinges point down in the atlas.
+  const solarFrames = {
+    argo:    [86,68,350,380, 54,21],
+    green:   [578,56,380,392, 65,20],
+    kestrel: [1093,58,346,390, 66,22],
+    crimson: [34,521,455,456, 68,19],
+    vulture: [529,527,477,447, 76,23],
+    hornet:  [1050,526,450,452, 69,21]
+  };
+  const solarSheet = new Image();
+  solarSheet.src = 'Images/SolarPanels.png';
+  function drawSolarPanels(ship, fid, carrier, level) {
+    if (!level || !solarFrames[fid] || !solarSheet.complete || !solarSheet.naturalWidth) return;
+    const [x,y,w,h,largeMount,smallMount] = solarFrames[fid];
+    const mount = carrier ? largeMount : smallMount;
+    const tier = carrier ? 2 : 3;
+    const count = Math.ceil(level / tier);
+    const pitch = carrier ? 20 : 6.8;
+    const span = (count - 1) * pitch;
+    const light = clamp(sunFactor(ship.x, ship.y), 0, 1);
+    const strut = carrier ? 4 : 1.4;
+    ctx.save();
+    ctx.imageSmoothingEnabled = true;
+    for (const side of [-1,1]) {
+      ctx.save();
+      ctx.scale(1,side);
+      // The central spar and cross rail sit behind the hull.
+      ctx.fillStyle = '#172038';
+      ctx.fillRect(-strut, -mount, strut*2, mount);
+      ctx.fillRect(-span/2-strut, -mount-strut, span+strut*2, strut*2);
+      ctx.fillStyle = FLEETS[fid].col;
+      ctx.fillRect(-strut*.25, -mount, strut*.5, mount);
+      ctx.fillRect(-span/2, -mount, span, strut*.4);
+      for (let i=0; i<count; i++) {
+        const px = i*pitch - span/2;
+        const width = pitch * (.87 + .06*((level-1)%tier));
+        const height = width * h/w * (1 + level*.024);
+        const py = -mount + strut - height;
+        ctx.drawImage(solarSheet,x,y,w,h,px-width/2,py,width,height);
+        const glint = Math.max(0, Math.cos(G.t*2.7 + i*.8 + ship.a + side)) ** 8;
+        if (glint > .03 && light > 0) {
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          drawGlow(px,py+height*.42,width*.62,'202,244,255',light*glint*.65*ctx.globalAlpha);
+          ctx.restore();
+        }
+      }
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  // Turret cells face up. Split each at the barrel collar for multi-shot upgrades.
+  const turretCells = { argo:0, green:1, kestrel:2, crimson:3, vulture:4, hornet:5 };
+  const turretSheet = new Image();
+  turretSheet.src = 'Images/Turrets.png';
+  function drawShipTurret(ship, fid, carrier, shots, damage, rate) {
+    const cell = turretCells[fid];
+    if (cell === undefined || !turretSheet.complete || !turretSheet.naturalWidth) return;
+    const sx = (cell % 3) * 512, sy = Math.floor(cell / 3) * 512;
+    const aim = ship.taim ?? ship.aim ?? ship.a;
+    const count = clamp(shots || 1, 1, 6);
+    const age = G.t - (ship.firedAt ?? -1);
+    const kick = clamp(1 - age / 0.15, 0, 1);
+    const power = clamp((damage || 0) / 12, 0, 1);
+    const scale = carrier ? 0.154 : 0.052;
+    const spacing = Math.min(60, 220 / count);
+    const width = Math.min(52 + power * 10, spacing - 2);
+    const reach = 304 + power * 78 - kick * 34;
+    ctx.save();
+    // Mount above the carrier's docking strip, or on the fighter's dorsal hardpoint.
+    ctx.translate(carrier ? 31 : 3, 0);
+    ctx.rotate(aim - ship.a + Math.PI / 2);
+    ctx.scale(scale, scale);
+    ctx.imageSmoothingEnabled = true;
+    for (let i=0; i<count; i++) {
+      const offset = (i - (count - 1) / 2) * spacing;
+      const tip = -reach + Math.abs(offset) * 0.36;
+      ctx.drawImage(turretSheet, sx+235, sy+48, 42, 166,
+                    offset-width/2, tip, width, -tip-12);
+      ctx.fillStyle = FLEETS[fid].col;
+      for (let j=0; j<Math.min(rate || 0, 4); j++) {
+        ctx.fillRect(offset-width*0.39, tip+65+j*17, width*0.78, 7);
+      }
+      if (kick > 0) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        drawGlow(offset, tip, 76, FLEETS[fid].rgb, kick);
+        ctx.fillStyle = 'rgba(255,255,255,' + kick + ')';
+        ctx.fillRect(offset-width/4, tip-19*kick, width/2, 22*kick);
+        ctx.restore();
+      }
+    }
+    ctx.drawImage(turretSheet, sx+100, sy+214, 312, 260, -156, -126, 312, 260);
+    ctx.restore();
+  }
+
   function drawRival(rv) {
     const t = G.t;
     // her tractor field
-    const fg = ctx.createRadialGradient(rv.x, rv.y, 40, rv.x, rv.y, 620);
-    fg.addColorStop(0, 'rgba(' + rv.rgb + ',0.10)');
-    fg.addColorStop(0.6, 'rgba(' + rv.rgb + ',0.04)');
-    fg.addColorStop(1, 'rgba(' + rv.rgb + ',0)');
-    ctx.fillStyle = fg;
-    ctx.beginPath(); ctx.arc(rv.x, rv.y, 620, 0, TAU); ctx.fill();
+    drawField(rv.x, rv.y, 620, rv.rgb);
     ctx.strokeStyle = 'rgba(' + rv.rgb + ',0.12)';
     ctx.lineWidth = 1.2; ctx.setLineDash([14, 22]);
     ctx.beginPath(); ctx.arc(rv.x, rv.y, 620, 0, TAU); ctx.stroke();
@@ -5152,27 +5265,7 @@
 
     drawCarrierExhaust(rv, t);
 
-    // ---- solar array: one wing panel per level, folded out along both flanks
-    const panels = Math.min(L.solar, 7);
-    for (let i = 0; i < panels; i++) {
-      const px = -54 + i * 24, pw = 19, ph = 26;
-      for (const sy of [-1, 1]) {
-        const py = sy * (40 + i * 6);
-        ctx.fillStyle = 'rgba(40,70,130,0.85)';
-        ctx.strokeStyle = 'rgba(' + tint + ',0.55)';
-        ctx.lineWidth = 1.2;
-        ctx.beginPath(); ctx.rect(px, py - ph / 2, pw, ph); ctx.fill(); ctx.stroke();
-        ctx.strokeStyle = 'rgba(140,190,255,0.35)';
-        ctx.lineWidth = 0.8;
-        for (let k = 1; k < 3; k++) {
-          ctx.beginPath(); ctx.moveTo(px + k * pw / 3, py - ph / 2); ctx.lineTo(px + k * pw / 3, py + ph / 2); ctx.stroke();
-        }
-        ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px + pw, py); ctx.stroke();
-        // panel catch-light when she is out in the sun
-        ctx.fillStyle = 'rgba(180,225,255,' + (0.10 + 0.22 * sunFactor(rv.x, rv.y)).toFixed(2) + ')';
-        ctx.fillRect(px, py - ph / 2, pw, ph);
-      }
-    }
+    drawSolarPanels(rv, rv.f.id, true, L.solar);
 
     const carrierReady = drawCarrierSprite(rv.f.id, rv.flash);
     if (!carrierReady) {
@@ -5291,29 +5384,7 @@
       ctx.beginPath(); ctx.ellipse(34, 0, 26, 18, 0, 0, TAU); ctx.stroke();
     }
 
-    // ---- main gun: one barrel per cannon level, longer with damage, coiled with rate
-    const s = G.ship;
-    const ga = (rv.taim === undefined ? rv.a : rv.taim) - rv.a;
-    ctx.save();
-    ctx.rotate(ga);
-    const blen = 34 + L.dmg * 3.4;
-    const bwid = Math.min(9, 4.4 + L.dmg * 0.35);
-    for (let i = 0; i < Math.min(L.cannons, 6); i++) {
-      const off = (i - (Math.min(L.cannons, 6) - 1) / 2) * (bwid + 2.6);
-      ctx.fillStyle = '#1a1428';
-      ctx.strokeStyle = rv.edge;
-      ctx.lineWidth = 1.3;
-      ctx.beginPath(); ctx.rect(16, off - bwid / 2, blen, bwid); ctx.fill(); ctx.stroke();
-      // loading-gear coils wrapped round the breech
-      const coils = Math.min(L.rate, 4);
-      for (let c = 0; c < coils; c++) {
-        ctx.fillStyle = 'rgba(' + tint + ',0.85)';
-        ctx.fillRect(22 + c * 7, off - bwid / 2 - 1.4, 2, bwid + 2.8);
-      }
-      ctx.fillStyle = rv.flash > 0 ? '#fff' : 'rgba(' + tint + ',0.9)';
-      ctx.beginPath(); ctx.arc(16 + blen, off, bwid * 0.55 + 1, 0, TAU); ctx.fill();
-    }
-    ctx.restore();
+    drawShipTurret(rv, rv.f.id, true, L.cannons, L.dmg, L.rate);
     ctx.restore();
 
     // ---- doctrine insignia beside the bridge
@@ -5397,7 +5468,8 @@
     ctx.textAlign = 'left';
     ctx.font = '13px ' + sans;
     ctx.fillStyle = c.col;
-    ctx.fillText('🌍 ' + p.name + ' — ' + (c.owner ? c.owner.name : c.name), lx, ly);
+    drawPlanetGlyph(p.name, lx + 8, ly - 5, 18);
+    ctx.fillText(p.name + ' — ' + (c.owner ? c.owner.name : c.name), lx + 21, ly);
     ctx.font = '12px ' + sans;
     ctx.fillStyle = '#d8f3ff';
     ctx.fillText('hull ' + Math.round(c.hp) + '/' + Math.round(c.maxHp) + '  shield ' + Math.round(c.sh) + '/' + Math.round(c.shMax), lx, ly + 16);
@@ -5508,7 +5580,7 @@
     for (const p of BODIES) {
       const c = p.colony;
       if (!c) continue;
-      tag(p.x, p.y - p.size - 14, colonyLevel(c.up), c.col);
+      if (!(c.hpShow > 0)) tag(p.x, p.y - p.size - 14, colonyLevel(c.up), c.col);
     }
     ctx.restore();
   }
@@ -5519,7 +5591,7 @@
     argo: [0, 0, 270, 232], // F03 Valkyrie
     green: [512, 0, 258, 230], // F07 Bulldog
     kestrel: [1024, 0, 250, 234], // F05 Interceptor
-    vulture: [512, 512, 256, 218], // A03 Vrak
+    vulture: [512, 512, 256, 256], // A01 Nerith
     hornet: [1024, 512, 249, 222], // A09 Kelix
     crimson: [0, 512, 273, 216], // A07 Tharos
   };
@@ -5530,7 +5602,7 @@
   // into the flame, so retain the central tip when masking the atlas.
   const exhaustPorts = {
     argo: [[233,309],394], green: [[215,301],384], kestrel: [[210,291],394],
-    crimson: [[273],342], vulture: [[256],348], hornet: [[249],342]
+    crimson: [[273],342], vulture: [[256],396], hornet: [[249],342]
   };
   const fighterCells = new Map();
   function fighterCell(fid) {
@@ -5540,6 +5612,8 @@
     const g = cell.getContext('2d');
     const [x,y] = fighterFrames[fid];
     g.drawImage(fighterSheet, x,y,512,512, 0,0,512,512);
+    // Nerith has a bare nozzle and no painted exhaust to mask.
+    if (fid === 'vulture') { fighterCells.set(fid, cell); return cell; }
     const [ports, top] = exhaustPorts[fid];
     g.globalCompositeOperation = 'destination-out';
     for (const port of ports) {
@@ -5596,7 +5670,6 @@
     const home = f.home || {};
     const up = home.argo ? storeOfHome(home).up : (home.up || {});
     const g = id => up[id] || 0;
-    const tint = home.rgb || f.rgb;
     const dmg = g('damage'), rate = g('rate'), multi = g('multi'),
           hullLv = g('hull'), eng = g('engine'), solar = g('solar'), scan = g('luck');
 
@@ -5607,16 +5680,7 @@
 
     drawFighterExhaust(f, f.fid, eng, escortSpeed(eng));
 
-    // solar panels: tiny folded wings, one per level
-    for (let i = 0; i < Math.min(solar, 7); i++) {
-      const px = -5 + i * 5.5;
-      for (const sy of [-1, 1]) {
-        ctx.fillStyle = 'rgba(50,85,150,0.9)';
-        ctx.strokeStyle = 'rgba(' + tint + ',0.5)';
-        ctx.lineWidth = 0.7;
-        ctx.beginPath(); ctx.rect(px, sy * (7 + (i > 1 ? 4 : 0)), 4.2, 5.5); ctx.fill(); ctx.stroke();
-      }
-    }
+    drawSolarPanels(f, f.fid, false, solar);
 
     if (!drawFighterSprite(f.fid, f.flash)) {
       // hull plating: each level thickens and brightens the shell
@@ -5629,21 +5693,7 @@
       ctx.closePath(); ctx.fill(); ctx.stroke();
     }
 
-    // gun barrels: one per Multishot level, longer with damage, coiled with fire rate
-    const shots = 1 + multi;
-    const bl = 7 + Math.min(dmg, 12) * 0.8;
-    for (let i = 0; i < Math.min(shots, 6); i++) {
-      const off = (i - (Math.min(shots, 6) - 1) / 2) * 1.9;
-      ctx.fillStyle = 'rgba(215,238,255,0.95)';
-      ctx.strokeStyle = 'rgba(' + tint + ',0.8)';
-      ctx.lineWidth = 0.6;
-      ctx.fillRect(9, off - 0.75, bl, 1.5);
-      // fire-rate coils
-      for (let c = 0; c < Math.min(rate, 4); c++) {
-        ctx.fillStyle = 'rgba(' + tint + ',0.9)';
-        ctx.fillRect(11 + c * 2.2, off - 1.3, 0.9, 2.6);
-      }
-    }
+    drawShipTurret(f, f.fid, false, 1 + multi, dmg, rate);
 
     // deep scanner: a small dish on the dorsal fin
     if (scan > 0) {
@@ -5694,11 +5744,6 @@
   }
 
   /* ---------- mothership ---------- */
-  function argoTurretRel(a) {
-    // the turret points wherever her guns last fired
-    const m = G.mother;
-    return (m.taim === undefined ? a : m.taim) - a;
-  }
   function drawMothership() {
     const m = G.mother;
     const d = derived();
@@ -5708,12 +5753,7 @@
     const g = id => mu[id] || 0;
 
     // tractor field
-    const fg = ctx.createRadialGradient(m.x, m.y, 30, m.x, m.y, TR);
-    fg.addColorStop(0, 'rgba(' + m.rgb + ',0.10)');
-    fg.addColorStop(0.55, 'rgba(' + m.rgb + ',0.045)');
-    fg.addColorStop(1, 'rgba(' + m.rgb + ',0)');
-    ctx.fillStyle = fg;
-    ctx.beginPath(); ctx.arc(m.x, m.y, TR, 0, TAU); ctx.fill();
+    drawField(m.x, m.y, TR, m.rgb);
     ctx.strokeStyle = 'rgba(' + m.rgb + ',0.13)';
     ctx.lineWidth = 1.2;
     ctx.setLineDash([16, 20]);
@@ -5749,22 +5789,7 @@
 
     drawCarrierExhaust(m, t);
 
-    // ---- solar array: one panel wing per Solar Array level, folded along both flanks
-    for (let i = 0; i < Math.min(g('msolar'), 13); i++) {
-      const px = -62 + i * 13;
-      for (const sy of [-1, 1]) {
-        const py = sy * (44 + (i > 3 ? 12 : 0));
-        ctx.fillStyle = 'rgba(40,70,130,0.85)';
-        ctx.strokeStyle = 'rgba(140,200,255,0.5)';
-        ctx.lineWidth = 1.1;
-        ctx.beginPath(); ctx.rect(px, py - 12, 11, 24); ctx.fill(); ctx.stroke();
-        ctx.strokeStyle = 'rgba(140,190,255,0.3)';
-        ctx.lineWidth = 0.8;
-        ctx.beginPath(); ctx.moveTo(px + 5.5, py - 12); ctx.lineTo(px + 5.5, py + 12); ctx.stroke();
-        ctx.fillStyle = 'rgba(180,225,255,' + (0.10 + 0.22 * sunFactor(m.x, m.y)).toFixed(2) + ')';
-        ctx.fillRect(px, py - 12, 11, 24);
-      }
-    }
+    drawSolarPanels(m, m.fid, true, g('msolar'));
 
     // outrigger arms with a tractor emitter pod; every Tractor Array level adds a pod
     const pods = Math.min(2 + g('mtractor'), 8);
@@ -5840,28 +5865,6 @@
       ctx.strokeRect(rx - rr - 3, -rr - 3, rr * 2 + 6, rr * 2 + 6);
     }
 
-    // ---- main cannons: a turret with one barrel per Extra Cannons level,
-    //      longer and thicker with Main Cannons, coiled with Loading Gears
-    const cannons = Math.min(d.argoShots, 6);
-    const blen = 30 + g('mdamage') * 3.2;
-    const bwid = Math.min(8, 4.2 + g('mdamage') * 0.32);
-    ctx.save();
-    ctx.rotate(argoTurretRel(m.a));
-    for (let i = 0; i < cannons; i++) {
-      const off = (i - (cannons - 1) / 2) * (bwid + 2.4);
-      ctx.fillStyle = '#182238';
-      ctx.strokeStyle = 'rgba(160,200,255,0.5)';
-      ctx.lineWidth = 1.3;
-      ctx.beginPath(); ctx.rect(20, off - bwid / 2, blen, bwid); ctx.fill(); ctx.stroke();
-      for (let c = 0; c < Math.min(g('mrate'), 4); c++) {
-        ctx.fillStyle = 'rgba(' + m.rgb + ',0.85)';
-        ctx.fillRect(26 + c * 6.5, off - bwid / 2 - 1.3, 1.9, bwid + 2.6);
-      }
-      ctx.fillStyle = 'rgba(' + m.rgb + ',0.9)';
-      ctx.beginPath(); ctx.arc(20 + blen, off, bwid * 0.55 + 1, 0, TAU); ctx.fill();
-    }
-    ctx.restore();
-
     if (!carrierReady) {
       // bridge
       ctx.fillStyle = '#2f3d5d';
@@ -5884,6 +5887,8 @@
       ctx.fillRect(-30 + i * 11, -11, 3, 22);
     }
     ctx.globalAlpha = 1;
+
+    drawShipTurret(m, m.fid, true, d.argoShots, g('mdamage'), g('mrate'));
 
     // running lights
     for (const [lx, ly] of [[92, 0], [-74, -20], [-74, 20], [58, -22], [58, 22]]) {
@@ -5909,6 +5914,81 @@
       ctx.fillText(m.name || CP.style.name, m.x, by - 6);
       ctx.globalAlpha = 1;
     }
+  }
+
+  // Stable per-ship timing keeps the same discharge visible in both views.
+  const emberPhases = new WeakMap();
+  let emberSequence = 0;
+  function drawEmberCore(ship, r) {
+    if (!emberPhases.has(ship)) emberPhases.set(ship, (++emberSequence * 0.618034) % 1);
+    const phase = emberPhases.get(ship);
+    const clock = G.t * 0.86 + phase;
+    const t = clock % 1;
+    const pulse = Math.exp(-5 * t) + 0.55 * Math.pow(t, 5);
+    const flash = Math.max(0, 1 - t * 10);
+    const large = r > 20;
+    const core = (large ? 5 : 2.4) * (1 + pulse * 0.65);
+    const angle = TAU * phase + Math.floor(clock) * 2.4;
+    ctx.save();
+    ctx.translate(ship.x, ship.y);
+    ctx.globalCompositeOperation = 'source-over';
+    drawGlow(0, 0, r * (0.8 + pulse), '255,0,18', 0.55 + pulse * 0.4);
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = '#ff102b';
+    ctx.globalAlpha = 0.85 * Math.max(0, 1 - t * 1.8);
+    ctx.lineWidth = large ? 3 : 1.6;
+    ctx.beginPath();
+    ctx.arc(0, 0, r * (0.3 + 0.95 * (1 - Math.exp(-4*t))), 0, TAU);
+    ctx.stroke();
+
+    // Branching cracks jump to a new shape every 55 ms.
+    if (t < 0.32 || t > 0.91) {
+      const tick = Math.floor(clock * 21);
+      ctx.globalAlpha = t > 0.91 ? 0.55 : 1 - t * 2.8;
+      ctx.beginPath();
+      for (let i = 0; i < (large ? 5 : 3); i++) {
+        const a = angle + i * 2.4 + tick * 0.17;
+        const x = Math.cos(a), y = Math.sin(a);
+        ctx.moveTo(0, 0);
+        for (let j = 1; j <= 5; j++) {
+          const d = j * r * (0.15 + 0.05 * Math.sin(i + tick));
+          const bend = r * 0.13 * Math.sin(tick + i * 7 + j * 2.6);
+          const u = x*d - y*bend, v = y*d + x*bend;
+          ctx.lineTo(u, v);
+          if (large && j === 3) {
+            ctx.lineTo(u + (x-y)*r*0.18, v + (x+y)*r*0.18);
+            ctx.moveTo(u, v);
+          }
+        }
+      }
+      ctx.lineWidth = large ? 3.5 : 2;
+      ctx.stroke();
+      ctx.strokeStyle = '#ffb2a1';
+      ctx.lineWidth = large ? 1.2 : 0.8;
+      ctx.stroke();
+    }
+    ctx.globalCompositeOperation = 'lighter';
+    drawGlow(0, 0, core * 4, '255,8,12', 0.85);
+    ctx.fillStyle = '#ff2534';
+    ctx.beginPath(); ctx.arc(0, 0, core, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#fff2dd';
+    ctx.beginPath(); ctx.arc(0, 0, core * (0.33 + flash * 0.42), 0, TAU); ctx.fill();
+    if (flash > 0) drawGlow(0, 0, r * 0.84, '255,138,112', flash);
+
+    // Short ballistic streaks without spending gameplay particle slots.
+    for (let i = 0; i < (large ? 16 : 7); i++) {
+      const age = (t - (i % 5) * 0.024) * (2 + (i % 3) * 0.5);
+      if (age < 0 || age >= 1) continue;
+      const a = angle + i * 2.4;
+      const d = r * (0.35 + age * (0.75 + 0.38 * Math.sin(i*7)));
+      const tail = d - r * 0.16 * (1 - age);
+      const x = Math.cos(a), y = Math.sin(a);
+      ctx.globalAlpha = 1 - age;
+      ctx.strokeStyle = i % 3 ? '#ff3225' : '#ffba83';
+      ctx.lineWidth = large ? 2 : 1.3;
+      ctx.beginPath(); ctx.moveTo(x*tail,y*tail); ctx.lineTo(x*d,y*d); ctx.stroke();
+    }
+    ctx.restore();
   }
 
   /* ---------- draw ---------- */
@@ -5939,6 +6019,7 @@
     // planets: free ones sit in the background, colonised ones are drawn in the foreground
     labelQueue.length = 0;
     for (const p of BODIES) {
+      if (onScreen(p.x, p.y, 1600)) preparePlanetLoop(p.name);
       if (p.colony) continue;
       if (onScreen(p.x, p.y, p.size * 3 + 200)) drawPlanet(p, G.t);
     }
@@ -6058,18 +6139,11 @@
 
     // Ember reactor core: every ship of the owning fleet pulses with reactor light
     if (PL.some(pp => emberFor(pp.fid)) || G.rivals.some(rv => !rv.dead && emberFor(rv.f.id))) {
-      ctx.save(); ctx.globalCompositeOperation = 'lighter';
-      const pulse = (o, r) => {
-        const k = 0.55 + 0.45 * Math.sin(G.t * 5 + (o.x + o.y) * 0.01);
-        ctx.strokeStyle = 'rgba(255,150,80,' + (0.25 + 0.35 * k).toFixed(2) + ')';
-        ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.arc(o.x, o.y, r + 4 + k * 4, 0, TAU); ctx.stroke();
-        ctx.fillStyle = 'rgba(255,190,120,' + (0.5 + 0.4 * k).toFixed(2) + ')';
-        ctx.beginPath(); ctx.arc(o.x, o.y, 2.5 + k * 1.5, 0, TAU); ctx.fill();
+      const pulse = (ship, radius) => {
+        if (onScreen(ship.x, ship.y, radius * 2)) drawEmberCore(ship, radius);
       };
       for (const pp of PL) {
         if (!emberFor(pp.fid)) continue;
-        if (pp.ship && pp.ship.hp > 0) pulse(pp.ship, 14);
         if (pp.mother && pp.mother.hp > 0) pulse(pp.mother, 54);
         for (const f of G.foes) if (f.hp > 0 && f.fid === pp.fid) pulse(f, 14);
       }
@@ -6078,7 +6152,6 @@
         pulse(rv, 58);
         for (const f of G.foes) if (f.hp > 0 && f.fid === rv.f.id) pulse(f, 14);
       }
-      ctx.restore();
     }
 
     // bullets: two additive strokes instead of shadowBlur (cheaper)
@@ -6143,29 +6216,7 @@
 
       drawFighterExhaust(s, pp.fid, up.engine, dd.topSpeed);
 
-      // ---- weapon pods: drawn under the hull, pivoting with the aim angle
-      const aimRel = s.aim - s.a;
-      const shots = dd.shots;
-      const dmgLvl = Math.min(up.damage, 12);
-      const bl = 8 + dmgLvl * 0.8;
-      const bw = 1.0 + dmgLvl * 0.07;
-      ctx.save();
-      ctx.rotate(aimRel);
-      for (let i = 0; i < shots; i++) {
-        const off = (i - (shots - 1) / 2) * 5.4;
-        ctx.strokeStyle = 'rgba(120,175,235,0.9)';
-        ctx.fillStyle = 'rgba(215,238,255,0.95)';
-        ctx.lineWidth = 0.8;
-        ctx.beginPath();
-        ctx.rect(2, off - bw, bl, bw * 2);
-        ctx.fill(); ctx.stroke();
-        ctx.fillStyle = 'rgba(' + pp.style.rgb + ',' + (G.cool < 0.05 ? 1 : 0.55) + ')';
-        ctx.beginPath(); ctx.arc(2 + bl, off, bw + 0.9, 0, TAU); ctx.fill();
-        const coils = Math.min(up.rate, 3);
-        ctx.fillStyle = 'rgba(' + pp.style.rgb + ',0.9)';
-        for (let c = 0; c < coils; c++) ctx.fillRect(4.5 + c * 2.4, off - bw - 0.6, 1.1, (bw + 0.6) * 2);
-      }
-      ctx.restore();
+      drawSolarPanels(s, pp.fid, false, up.solar);
 
       // ---- hull
       ctx.save(); ctx.globalCompositeOperation = 'lighter';
@@ -6204,21 +6255,6 @@
         }
       }
 
-      // ---- solar panels: blue wing panels either side of the hull, one pair per level
-      const solarLv = Math.min(up.solar || 0, 15);
-      for (let i = 0; i < Math.min(solarLv, 8); i++) {
-        const px = 8 - i * 5.2, ph = 5.5, pw = 3.8;
-        for (const sy of [-1, 1]) {
-          const py = sy * (11 + (i > 2 ? 2.5 : 0));
-          ctx.fillStyle = 'rgba(50,85,150,0.9)';
-          ctx.strokeStyle = 'rgba(140,200,255,0.6)';
-          ctx.lineWidth = 0.6;
-          ctx.beginPath(); ctx.rect(px, py - ph / 2, pw, ph); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = 'rgba(180,225,255,' + (0.12 + 0.3 * sunFactor(s.x, s.y)).toFixed(2) + ')';
-          ctx.fillRect(px, py - ph / 2, pw, ph);
-        }
-      }
-
       // ---- deep scanner mast with a blinking beacon
       if (up.luck > 0) {
         const blink = 0.5 + 0.5 * Math.sin(G.t * 6);
@@ -6232,7 +6268,10 @@
         ctx.beginPath(); ctx.arc(-6, -13 - Math.min(up.luck, 4), 3.4, -0.6, 0.9); ctx.stroke();
       }
 
+      drawShipTurret(s, pp.fid, false, dd.shots, up.damage, up.rate);
       ctx.restore();
+
+      if (emberFor(pp.fid)) drawEmberCore(s, 14);
 
       // ---- aiming reticle when the second stick is held
       if (s.aiming) {
@@ -6295,11 +6334,15 @@
     ctx.textAlign = 'center';
     for (const p of labelQueue) {
       const sx = clamp((p.x - cam.x) * sc + W / 2, 84, W - 84);
-      const sy = clamp((p.y - cam.y) * sc + H / 2 + (p.size + 20) * sc, 96, H - 70);
+      if (p.colony && p.colony.hpShow > 0) continue;
+      const top = (p.y - p.size - cam.y) * sc + H / 2;
+      const sy = clamp(top - 26 - (p.colony ? 24 * sc : 0), 96, H - 70);
       ctx.globalAlpha = 0.8;
       ctx.fillStyle = '#dbe5ff';
       ctx.font = '14px ' + sans;
-      ctx.fillText(p.name.toUpperCase(), sx, sy);
+      const title = p.name.toUpperCase();
+      drawPlanetGlyph(p.name, sx - ctx.measureText(title).width / 2 - 2, sy - 5, 20);
+      ctx.fillText(title, sx + 12, sy);
       ctx.globalAlpha = 0.42;
       ctx.font = '12px ' + sans;
       ctx.fillText((p.orb / 1000).toFixed(1) + ' AU from the sun', sx, sy + 14);
@@ -6357,52 +6400,46 @@
     drawMinimap('edge');
   }
 
-  /* ---------- planet glyphs: one simple mark per world (minimap + edge markers) ---------- */
-  // drawn in a 64-unit box; px is the stroke width on screen
-  function drawPlanetGlyph(name, x, y, size, color, px, outline) {
-    const k = size / 64, lw = px / k;
-    const paint = (stroke, w, fill) => {
-      ctx.strokeStyle = stroke; ctx.fillStyle = fill; ctx.lineWidth = w;
-      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-      const ring = (cx, cy, r) => { ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.stroke(); };
-      const dot = (cx, cy, r) => { ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.fill(); if (w > lw) ctx.stroke(); };
-      const line = (x0, y0, x1, y1) => { ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); };
-      switch (name) {
-        case 'Ember': ring(32, 42, 13); line(32, 22, 32, 8); break;
-        case 'Cinder':
-          ring(32, 32, 18);
-          ctx.beginPath(); ctx.arc(32, 32, 18, -Math.PI / 2, Math.PI / 2, true); ctx.closePath(); ctx.fill();
-          break;
-        case 'Verdant': ring(30, 34, 17); dot(52, 12, 5); break;
-        case 'Juno': ring(32, 32, 13); line(5, 32, 59, 32); break;
-        case 'Metropolis': { // three-pointed star
-          const R = 26, r = R * 0.44, cx = 32, cy = 33;
-          ctx.beginPath();
-          for (let i = 0; i < 6; i++) {
-            const a = -Math.PI / 2 + i * Math.PI / 3, rr = i % 2 ? r : R;
-            const px2 = cx + Math.cos(a) * rr, py2 = cy + Math.sin(a) * rr;
-            if (i) ctx.lineTo(px2, py2); else ctx.moveTo(px2, py2);
-          }
-          ctx.closePath(); ctx.stroke();
-          dot(cx, cy, 4);
-          break;
-        }
-        case 'Frost':
-          ctx.beginPath(); ctx.moveTo(32, 6); ctx.lineTo(58, 32); ctx.lineTo(32, 58); ctx.lineTo(6, 32); ctx.closePath(); ctx.stroke();
-          break;
-        case 'Vast': ring(32, 32, 25); ring(32, 32, 11); break;
-        case 'Drift': // a solid disc with a halo ring: reads as a big drifting body
-          dot(32, 32, 17);
-          ring(32, 32, 27);
-          break;
-      }
-    };
+  // Shared 32-unit insignias traced from the planet dossiers.
+  const planetMarks = {
+    Ember: 'M3 10 L3 20 16 31 29 20 29 10 25 6 25 18 16 25 7 18 7 6Z M16 1 Q23 10 18 13 L23 10 Q25 16 18 21 Q20 17 15 13 Q13 18 14 21 Q6 17 11 9 L13 12Z',
+    Cinder: 'M13 16 A3 3 0 1 0 19 16 A3 3 0 1 0 13 16 M12 13 Q11 1 26 5 Q16 6 12 13 M17 11 Q28 6 31 19 Q26 11 17 11 M21 15 Q30 23 18 30 Q24 22 21 15 M19 20 Q15 32 4 24 Q14 26 19 20 M13 20 Q1 21 2 9 Q5 17 13 20 M11 16 Q1 8 15 1 Q8 8 11 16',
+    Verdant: 'M16 1 Q6 11 16 20 Q26 11 16 1 M2 9 Q3 22 13 23 Q13 14 2 9 M30 9 Q29 22 19 23 Q19 14 30 9 M4 22 L13 25 13 29 Q7 28 4 22 M28 22 L19 25 19 29 Q25 28 28 22 M14.5 18 H17.5 V31 H14.5Z',
+    Juno: 'M16 2 Q5 14 16 25 Q27 14 16 2 M16 9 Q12 14 16 19 Q20 14 16 9 M5 7 Q4 22 14 25 Q9 18 10 12Z M27 7 Q28 22 18 25 Q23 18 22 12Z M1 16 Q2 27 15 29 Q7 24 1 16 M31 16 Q30 27 17 29 Q25 24 31 16',
+    Metropolis: 'M13 7 L16 1 19 7 V23 H13Z M7 12 L11 9 V22 H7Z M21 9 L25 12 V22 H21Z M5 16 C-2 29 34 29 27 16 C42 35 -10 35 5 16',
+    Frost: 'M16 1 L22 10 16 29 10 10Z M16 6 L14 11 16 17 18 11Z M3 9 L9 15 13 29 2 19Z M29 9 L23 15 19 29 30 19Z',
+    Vast: 'M30 14 C27 -3 2 -1 2 16 C2 35 30 34 30 18 C30 5 9 4 9 16 C9 26 23 25 23 17 Q22 11 15 15 Q20 15 19 18 C18 22 12 20 13 16 C14 9 26 11 26 18 C26 29 6 29 6 16 C6 3 22 2 30 14',
+    Drift: 'M2 14 L9 6 12 9 7 15 16 24 25 15 20 9 23 6 30 14 30 18 16 31 2 18Z M10 3 H22 L20 6 H12Z M10 13 L16 17 22 13 16 22Z'
+  };
+  function planetIcon(name) {
+    return '<svg class="planetIcon" viewBox="0 0 32 32" aria-hidden="true"><path fill="white" fill-rule="evenodd" d="' + planetMarks[name] + '"/></svg>';
+  }
+  const glyphPaths = new Map();
+  // Deck insignias simplified for small, upright edge markers.
+  const carrierMarks = {
+    argo: 'M16 8L18 11L17 14L19 19L16 28L13 19L15 14L14 11Z M0 5L12 11L13 15L3 11Z M3 13L12 17L11 20L6 18Z M7 20L12 22L13 25Z M32 5L20 11L19 15L29 11Z M29 13L20 17L21 20L26 18Z M25 20L20 22L19 25Z',
+    green: 'M16 0L30 7V24L16 32L2 24V7Z M16 4L8 8L16 12L24 8Z M5 11V22L14 27V16Z M27 11L18 16V27L27 22Z M16 6L19 8L16 10L13 8Z',
+    kestrel: 'M4 10Q19 -1 28 9L32 14L25 13L29 16L19 25L12 28L18 21L3 28L13 17L0 16L8 12L17 13L13 10Z M21 8L24 11L26 8Z',
+    crimson: 'M10 4L16 1L22 4L19 11L14 13Z M14 5L17 8L19 5Z M4 7L8 6L11 13L5 14L2 11Z M23 6L29 8L26 13L22 12Z M24 15L30 14L32 20L26 22L21 19Z M18 22L23 27L17 31L11 29L12 24Z M1 18L7 16L11 20L6 25L1 23Z M14 16L17 14L19 18L15 20Z',
+    vulture: 'M0 10Q3 19 10 16Q3 4 19 2L27 5Q10 3 12 14Q22 -1 32 14Q25 9 21 15Q29 23 19 28Q23 19 17 19Q13 30 1 24Q10 25 12 21Q0 24 0 10Z M4 27Q13 31 18 23Q17 35 4 27Z',
+    hornet: 'M0 3Q10 3 14 12L10 15L2 9L8 10Z M32 3Q22 3 18 12L22 15L30 9L24 10Z M11 5L16 9L21 5L16 13Z M16 13L19 16L18 23L16 26L14 23L13 16Z M11 15L11 20L8 23L9 31L5 25L6 20Z M21 15L21 20L24 23L23 31L27 25L26 20Z'
+  };
+  function drawPlanetGlyph(name, x, y, size, owner) {
+    drawMapGlyph(name, x, y, size, '#fff', owner);
+  }
+  function drawMapGlyph(name, x, y, size, tint, owner) {
+    if (!glyphPaths.has(name)) glyphPaths.set(name, new Path2D(planetMarks[name] || carrierMarks[name]));
     ctx.save();
-    ctx.translate(x - size / 2, y - size / 2);
-    ctx.scale(k, k);
-    // a dark rim behind the mark keeps it readable on any background
-    if (outline) paint(outline, lw + 3.2 / k, outline);
-    paint(color, lw, color);
+    ctx.translate(x-size/2,y-size/2);
+    ctx.scale(size/32,size/32);
+    ctx.shadowColor = '#020619';
+    ctx.shadowBlur = 3;
+    ctx.fillStyle = tint;
+    ctx.fill(glyphPaths.get(name), 'evenodd');
+    if (owner) {
+      ctx.fillStyle = owner;
+      ctx.fillRect(6,32,20,3);
+    }
     ctx.restore();
   }
 
@@ -6422,8 +6459,8 @@
 
     // ---- every ship in the system: motherships and their escorts ----
     const ships = [];
-    for (const pl of PL) if (pl.mother) ships.push({ x: pl.mother.x, y: pl.mother.y, col: pl.mother.hp <= 0 ? '#ff8f8f' : pl.style.col, big: true });
-    for (const rv of G.rivals) if (!rv.dead && rv.hp > 0) ships.push({ x: rv.x, y: rv.y, col: rv.col, big: true });
+    for (const pl of PL) if (pl.mother) ships.push({ x: pl.mother.x, y: pl.mother.y, fid: pl.fid, col: pl.style.col, big: true });
+    for (const rv of G.rivals) if (!rv.dead && rv.hp > 0) ships.push({ x: rv.x, y: rv.y, fid: rv.f.id, col: rv.col, big: true });
     for (const f of G.foes) {
       if (f.hp <= 0) continue;
       ships.push({ x: f.x, y: f.y, col: fleetColor(f.fid), big: false });
@@ -6477,11 +6514,11 @@
       ctx.fillStyle = v.col;
       ctx.beginPath(); ctx.arc(px, py, v.big ? 2.8 : 1.5, 0, TAU); ctx.fill();
     }
-    // planets: their glyph, white while free and in the fleet colour once colonised
+    // White insignias with a short ownership stripe.
     for (const v of cols) {
       const [px, py] = toMap(v.x, v.y);
-      ctx.globalAlpha = v.owned ? 0.95 : 0.6;
-      drawPlanetGlyph(v.name, px, py, v.mine ? 13 : 12, v.col, v.owned ? 1.5 : 1.2, 'rgba(8,12,24,.75)');
+      ctx.globalAlpha = 1;
+      drawPlanetGlyph(v.name, px, py, v.mine ? 16 : 14, v.owned ? v.col : null);
     }
     ctx.globalAlpha = 0.85;
     // the players' ships (player 1 white, player 2 pale green)
@@ -6523,7 +6560,7 @@
       }
     }
 
-    // ---- directional dots at the screen edge for every off-screen ship ----
+    // ---- upright carrier insignias and escort dots ----
     for (const m of ships) {
       const dx = (m.x - cam.x) * sc, dy = (m.y - cam.y) * sc;
       const px0 = dx + cxp, py0 = dy + cyp;
@@ -6534,18 +6571,16 @@
       const rx = W / 2 - pad, ry = H / 2 - pad;
       const k = Math.min(Math.abs(rx / (Math.cos(ang) || 1e-6)), Math.abs(ry / (Math.sin(ang) || 1e-6)));
       const px = cxp + Math.cos(ang) * k, py = cyp + Math.sin(ang) * k;
-      const sizeD = (m.big ? 3.2 : 1.9) + a * (m.big ? 2.2 : 1.2);
       ctx.save();
-      ctx.globalAlpha = a;
-      ctx.translate(px, py);
-      ctx.rotate(ang);
-      ctx.fillStyle = m.col;
-      ctx.beginPath();
       if (m.big) {
-        ctx.moveTo(sizeD * 1.5, 0); ctx.lineTo(-sizeD, -sizeD * 0.8); ctx.lineTo(-sizeD * 0.35, 0); ctx.lineTo(-sizeD, sizeD * 0.8);
-        ctx.closePath(); ctx.fill();
+        ctx.globalAlpha = 0.75 + a * 0.25;
+        drawMapGlyph(m.fid, px, py, 23 + a * 5, m.col);
       } else {
-        ctx.arc(0, 0, sizeD, 0, TAU); ctx.fill();
+        ctx.globalAlpha = a;
+        ctx.fillStyle = m.col;
+        ctx.beginPath();
+        ctx.arc(px, py, 1.9 + a * 1.2, 0, TAU);
+        ctx.fill();
       }
       ctx.restore();
     }
@@ -6562,8 +6597,8 @@
       const k = Math.min(Math.abs(rx / (Math.cos(ang) || 1e-6)), Math.abs(ry / (Math.sin(ang) || 1e-6)));
       const px = cxp + Math.cos(ang) * k, py = cyp + Math.sin(ang) * k;
       ctx.save();
-      ctx.globalAlpha = v.owned ? a * 0.95 : Math.max(0.25, a * 0.75);
-      drawPlanetGlyph(v.name, px, py, 17 + a * 5, v.col, 1.9, 'rgba(8,12,24,.8)');
+      ctx.globalAlpha = 0.65 + a * 0.35;
+      drawMapGlyph(v.name, px, py, 19 + a * 5, v.col);
       ctx.restore();
     }
   }
@@ -6690,10 +6725,9 @@
         if (!p.colony || p.colony.fleet !== CP.fid) continue;
         const c = p.colony;
         const hf = Math.round(100 * c.hp / Math.max(1, c.maxHp));
-        const sf = Math.round(100 * c.sh / Math.max(1, c.shMax));
-        chipHtml += '<span class="colchip' + (c.hpShow > 0 || c.hitT > 0 ? ' hit' : '') + '"><b>🌍 ' + p.name + '</b>' +
-          '<i style="width:' + hf + '%"></i>' + (c.shMax > 0 ? '<u style="width:' + sf + '%"></u>' : '') +
-          '<em>' + hf + '%</em></span>';
+        chipHtml += '<span class="colchip' + (c.hpShow > 0 || c.hitT > 0 ? ' hit' : '') + '">' +
+          planetIcon(p.name) + '<b>' + p.name + '</b><span class="health" aria-label="Hull ' + hf + '%">' +
+          '<i style="width:' + clamp(hf,0,100) + '%"></i></span></span>';
       }
       if (chipHtml !== pp.lastChips) { pp.lastChips = chipHtml; cl.innerHTML = chipHtml; }
     }
@@ -6759,8 +6793,49 @@
   function show(id) { document.getElementById(id).classList.remove('hidden'); }
   function hide(id) { document.getElementById(id).classList.add('hidden'); }
 
+  // Row-major positions on the six-column Bridge Command sheet.
+  const powerIds = [
+    'damage','rate','multi','hull','engine','luck',
+    'capacitor','solar','escort','mdamage','mrate','mcannon',
+    'msolar','marmor','mtractor','mrepair','mcapacitor','colonizer',
+    'bsolar','bshield','bdmg','brate','brepair','bcapacitor'
+  ];
+  function powerIcon(id) {
+    const n = powerIds.indexOf(id);
+    return '<div class="uico powerIcon" aria-hidden="true" style="--u-x:' +
+      (n % 6 * 20) + '%;--u-y:' + (Math.floor(n/6)*100/3) + '%"></div>';
+  }
+
+  function showColonySheet(player, name, upgrade) {
+    const style = shopElOf(player).style;
+    if (!name) {
+      player.colonyFocus = null;
+      style.removeProperty('--planet-sheet');
+      return;
+    }
+    player.colonyFocus = {name, upgrade};
+    style.setProperty('--planet-sheet', 'url("Images/Planet_Sheet_' + name + '.png")');
+  }
+
   function renderColonyShop(list) {
+    const player = CP;
+    function bindPlanet(item, planet, upgrade) {
+      item.dataset.planet = planet.name;
+      if (upgrade) item.dataset.upgrade = upgrade;
+      // Capture before the purchase handler rebuilds the menu. Scrolling does not select.
+      item.addEventListener('click', () => {
+        showColonySheet(player, planet.name, upgrade);
+        const rows = shopRows(player);
+        const index = rows.indexOf(item);
+        if (index >= 0) player.shopSel = index;
+        rows.forEach(row => row.classList.toggle('sel', row === item));
+      }, true);
+    }
     const mine = BODIES.filter(p => p.colony && p.colony.fleet === CP.fid);
+    if (player.colonyFocus && !mine.some(body => body.name === player.colonyFocus.name)) {
+      showColonySheet(player, null);
+      player.shopSel = 0;
+    }
     const note = document.createElement('div');
     note.className = 'udesc sub';
     note.style.cssText = 'margin:0 2px 10px;font-size:11.5px;line-height:1.5';
@@ -6779,7 +6854,8 @@
       const head = document.createElement('div');
       head.className = 'uname';
       head.style.cssText = 'margin:10px 2px 6px;color:' + c.col;
-      head.innerHTML = '🌍 ' + p.name + ' <span style="opacity:.55;font-weight:600;font-size:11px">' + Math.round(c.hp) + '/' + Math.round(c.maxHp) + ' hull · ' + Math.round(c.sh) + '/' + Math.round(c.shMax) + ' shield · ⚡' + Math.round(c.en) + '/' + Math.round(c.enMax) + (inRange ? '' : ' · bring ' + CP.style.name + ' closer to upgrade') + '</span>';
+      head.innerHTML = planetIcon(p.name) + p.name + ' <span style="opacity:.55;font-weight:600;font-size:11px">' + Math.round(c.hp) + '/' + Math.round(c.maxHp) + ' hull · ' + Math.round(c.sh) + '/' + Math.round(c.shMax) + ' shield · ⚡' + Math.round(c.en) + '/' + Math.round(c.enMax) + (inRange ? '' : ' · bring ' + CP.style.name + ' closer to upgrade') + '</span>';
+      bindPlanet(head, p);
       list.appendChild(head);
       const pk = PERK_INFO[p.name];
       if (pk) {
@@ -6787,7 +6863,8 @@
         perk.className = 'udesc';
         perk.style.cssText = 'margin:0 2px 8px;padding:6px 9px;border-radius:9px;font-size:11.5px;line-height:1.45;' +
           'background:rgba(' + c.rgb + ',0.10);border:1px solid rgba(' + c.rgb + ',0.35);color:rgba(' + c.rgb + ',0.95)';
-        perk.innerHTML = '<b style="letter-spacing:.4px">' + pk[0] + ' — planet perk</b><br><span style="color:rgba(235,245,255,0.8)">' + pk[1] + '</span>';
+        perk.innerHTML = '<b style="letter-spacing:.4px">' + planetIcon(p.name) + pk[0].replace(/^\S+\s+/, '') + ' — planet perk</b><br><span style="color:rgba(235,245,255,0.8)">' + pk[1] + '</span>';
+        bindPlanet(perk, p);
         list.appendChild(perk);
       }
       if (p.name === 'Verdant' || p.name === 'Frost') {
@@ -6803,6 +6880,7 @@
         st2.innerHTML = (cry ? '❖' : '◈') + ' pool <b>' + poolNow + '</b> · releases <b>' +
           Math.min(poolNow, mx) + '</b> every <b>' + ivl + ' s</b> to the planet\'s ring — ' +
           (near ? 'MS in range, next release ' + (poolNow > 0 ? 'in ' + Math.max(0, relT).toFixed(1) + ' s' : 'when the pool has something') : 'MS out of range');
+        bindPlanet(st2, p);
         list.appendChild(st2);
       }
       BASE_UPGRADES.forEach(u => {
@@ -6815,7 +6893,7 @@
         let pips = '';
         for (let i = 0; i < u.max; i++) pips += '<i class="' + (i < lvl ? 'on' : '') + '"></i>';
         row.innerHTML =
-          '<div class="uico">' + u.icon + '</div>' +
+          powerIcon(u.id) +
           '<div class="umeta"><div class="uname">' + u.name + ' <span style="opacity:.45;font-weight:600;font-size:11px">' + lvl + '/' + u.max + '</span></div>' +
           '<div class="udesc">' + u.desc + '</div><div class="pips">' + pips + '</div></div>';
         if (cry > 0) {
@@ -6846,9 +6924,18 @@
           renderAllShops();
         });
         row.appendChild(btn);
+        bindPlanet(row, p, u.id);
         list.appendChild(row);
       });
     }
+    // Restore the same upgrade after purchases without moving the scroll position.
+    const focus = player.colonyFocus;
+    if (focus?.upgrade) shopRows(player).forEach((row,i) => {
+      if (row.dataset.planet === focus.name && row.dataset.upgrade === focus.upgrade) {
+        row.classList.add('sel');
+        player.shopSel = i;
+      }
+    });
   }
 
   const shopElOf = p => document.getElementById(p.id ? 'shop2' : 'shop');
@@ -7168,6 +7255,7 @@
     const tradeOk = canTrade(p);
     let tab = G.shopTab || 'escort';
     if (tab === 'trade' && !tradeOk) tab = 'escort';
+    if (tab !== 'colony' && p.colonyFocus) showColonySheet(p, null);
     el('shop').setAttribute('data-room', tab);
     el('tabEscort').classList.toggle('on', tab === 'escort');
     el('tabMother').classList.toggle('on', tab === 'mother');
@@ -7202,7 +7290,7 @@
       const colRow = document.createElement('div');
       colRow.className = 'urow';
       colRow.innerHTML =
-        '<div class="uico">✦</div>' +
+        powerIcon('colonizer') +
         '<div class="umeta"><div class="uname">Colonizer <span style="opacity:.45;font-weight:600;font-size:11px">' + (colOwned ? 'held' : 'one-time use') + '</span></div>' +
         '<div class="udesc">Fly ' + CP.style.name + ' close to a free planet and press Colonize</div></div>';
       const colBtn = document.createElement('button');
@@ -7227,7 +7315,7 @@
       const row = document.createElement('div');
       row.className = 'urow';
       row.innerHTML =
-        '<div class="uico">🛰</div>' +
+        powerIcon('escort') +
         '<div class="umeta"><div class="uname">Recruit Escort <span style="opacity:.45;font-weight:600;font-size:11px">' + owned + '/4</span></div>' +
         '<div class="udesc">An NPC escort that fights beside you and docks at your mothership for refits</div></div>';
       const btn = document.createElement('button');
@@ -7257,7 +7345,7 @@
       let pips = '';
       for (let i = 0; i < u.max; i++) pips += '<i class="' + (i < lvl ? 'on' : '') + '"></i>';
       row.innerHTML =
-        '<div class="uico">' + u.icon + '</div>' +
+        powerIcon(u.id) +
         '<div class="umeta"><div class="uname">' + u.name + ' <span style="opacity:.45;font-weight:600;font-size:11px">' + lvl + '/' + u.max + '</span></div>' +
         '<div class="udesc">' + u.desc + '</div><div class="pips">' + pips + '</div></div>';
       const cry = crystalFor(lvl);
@@ -7318,17 +7406,27 @@
     if (p.shopSel >= rows.length) p.shopSel = rows.length - 1;
     rows.forEach((r, i) => r.classList.toggle('sel', i === p.shopSel));
     const r = rows[p.shopSel];
+    if (r?.dataset?.planet) showColonySheet(p, r.dataset.planet, r.dataset.upgrade);
     if (r && r.scrollIntoView) r.scrollIntoView({ block: 'nearest' });
   }
   function moveShopSel(p, dir) {
     const rows = shopRows(p);
     if (!rows.length) return;
-    p.shopSel = Math.max(0, Math.min(rows.length - 1, (p.shopSel || 0) + dir));
+    if (rows[0].dataset.planet && !p.colonyFocus?.upgrade) {
+      const first = rows.findIndex(row => row.dataset.planet === p.colonyFocus?.name);
+      p.shopSel = Math.max(0, first);
+    } else {
+      p.shopSel = Math.max(0, Math.min(rows.length - 1, (p.shopSel || 0) + dir));
+    }
     applyShopSel(p);
   }
   function buyShopSel(p) {
     const rows = shopRows(p);
     if (!rows.length) return;
+    if (rows[0].dataset.planet && !p.colonyFocus?.upgrade) {
+      moveShopSel(p, 1);
+      return;
+    }
     const r = rows[p.shopSel || 0];
     if (!r) return;
     const b = r.querySelector('.buy');
@@ -7646,6 +7744,7 @@
   });
 
   function openShopPanel(p) {
+    showColonySheet(p, null);
     const el = shopElOf(p);
     el.classList.toggle('half-l', PL.length > 1 && p.id === 0);
     el.classList.toggle('half-r', PL.length > 1 && p.id === 1);
@@ -7973,7 +8072,7 @@
     const card = document.getElementById('slot' + k);
     const preview = document.createElement('div');
     preview.className = 'preview';
-    preview.innerHTML = '<button aria-label="Previous fleet">‹</button><div class="carrier"></div><button aria-label="Next fleet">›</button>';
+    preview.innerHTML = '<button aria-label="Previous fleet"></button><div class="carrier"></div><button aria-label="Next fleet"></button>';
     card.insertBefore(preview, card.querySelector('.ms'));
     preview.querySelectorAll('button').forEach((el,i) => el.onclick = () => cycleFleet(k, i ? 1 : -1));
     return card;
