@@ -241,6 +241,19 @@
   .goStat b { font-size: 17px; font-variant-numeric: tabular-nums; }
 
   .toastWrap { position: fixed; left: 0; right: 0; bottom: calc(110px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; z-index: 15; }
+  body:has(:is(#shop,#shop2)[data-room="diplomacy"]:not(.hidden)) .toastWrap { z-index:30; }
+  .dipratings { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(120px,100%),1fr)); gap:6px; margin:6px 0 12px; }
+  .diprating { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:4px;
+    background:#06142be0; border:1px solid #456181; border-top:2px solid currentColor; padding:7px; }
+  .fleetMark, .dipMark { width:17px; height:17px; vertical-align:middle; flex:none; }
+  [data-room="diplomacy"] .uico svg { width:20px; height:20px; }
+  [data-room="diplomacy"] .uname .dipMark { margin-left:5px; }
+  .dipLegend { display:flex; flex-wrap:wrap; gap:12px; color:#d5e5f7; font-size:11px; margin-top:6px; }
+  .diprating strong { display:flex; align-items:center; gap:5px; width:100%; font-size:13px; letter-spacing:.04em; }
+  .diprating b { font-size:18px; font-variant-numeric:tabular-nums; }
+  .diprating small { font-size:12px; font-weight:700; }
+  .diptitle { display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px; font-weight:700; color:#d5ecff; font-size:14px; }
+  .diptitle small { color:#ffd58b; font-size:12px; }
   .toast {
     font-size: 12.5px; font-weight: 700; padding: 7px 13px; border-radius: 99px;
     background: rgba(10, 16, 32, .82); border: 1px solid rgba(126,240,196,.3); color: #7ef0c4;
@@ -325,6 +338,40 @@
     overflow:hidden;
     container-type:inline-size;
   }
+  .orbitView { position:absolute; inset:0; width:100%; height:100%; z-index:-2; pointer-events:none; }
+  .orbitView .drift { animation:orbitAcross 43s -21.5s ease-in-out infinite alternate; }
+  .orbitView .swell { animation:orbitRise 25s -10.5s ease-in-out infinite alternate; }
+  .orbitView .fleetDepth {
+    transform-box:view-box;
+    transform-origin:50% 36%;
+    animation:orbitDepth 32s -16s ease-in-out infinite alternate;
+  }
+  @keyframes orbitDepth {
+    from { transform:scale(var(--minScale)); }
+    to { transform:scale(var(--maxScale)); }
+  }
+  @keyframes orbitAcross { from { transform:translateX(var(--left)); } to { transform:translateX(var(--right)); } }
+  @keyframes orbitRise { from { transform:translateY(var(--up)); } to { transform:translateY(var(--down)); } }
+  @media (prefers-reduced-motion:reduce) { .orbitView { display:none; } }
+  .bridgeLights { position:absolute; inset:0; width:100%; height:100%; z-index:-1; pointer-events:none; }
+  .bridgeLights .indicator { animation:bridgeBlink var(--period) ease-in-out var(--phase) infinite; }
+  @keyframes bridgeBlink {
+    0%, 62%, 78%, 100% { opacity:0; }
+    66%, 73% { opacity:.9; }
+  }
+  .bridgeLights .reflection { animation:screenSweep var(--period) ease-in-out var(--phase) infinite; }
+  @keyframes screenSweep {
+    0% { opacity:0; transform:translateX(-55px); }
+    4% { opacity:.7; }
+    14% { opacity:.42; }
+    19%, 100% { opacity:0; transform:translateX(var(--travel)); }
+  }
+  .bridgeLights .glint { animation:screenGlint var(--period) ease-in-out var(--phase) infinite; }
+  @keyframes screenGlint {
+    0%, 11%, 20%, 100% { opacity:0; transform:scale(.3); }
+    15% { opacity:.95; transform:scale(1); }
+  }
+  @media (prefers-reduced-motion:reduce) { .bridgeLights { display:none; } }
   #bridge::before { content:''; position:absolute; inset:0; z-index:-1;
     background:linear-gradient(#02091ddb,transparent 33%,transparent 65%,#02091dee); }
   #bridge h1 { margin:0; font-size:min(6cqw,10vh); line-height:1; letter-spacing:.045em;
@@ -384,6 +431,8 @@
   #bridge #modeSelect button { font-size:inherit; padding:.6em; color:#c6d9f6; }
   #bridge #modeSelect [aria-pressed="true"] { background:#ffb348; color:#101526; }
   .preview .carrier.fighter { background-image:url('Images/Fighters.png'); }
+  #bridge .soloAction .tag { margin:0 0 .55em; }
+  #bridge.mobile .soloAction .tag { display:none; }
   #startSolo { padding:.8em 2em; font-size:clamp(12px,1.5cqw,19px); letter-spacing:.13em; font-weight:900; }
   @media(max-aspect-ratio: 6/5) {
     #bridge .slots { width:96%; }
@@ -403,6 +452,31 @@
     #startSolo { padding:.55em 1.5em; }
     .slot .st { margin:0; }
   }
+  [data-room="library"]:is(#shop,#shop2) {
+    --room:url('Images/Library.png');
+    background-position: right center;
+  }
+  @media (min-width:760px) {
+    :is(#shop,#shop2):not(.half-l,.half-r) {
+      justify-content:flex-start; padding-left:9vw;
+    }
+  }
+  [data-room="library"] .panel { touch-action:pan-y; }
+  .libraryList { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .libraryList h3 { margin:4px 0 7px; color:#ffc16a; font-size:12px; letter-spacing:.12em; text-transform:uppercase; }
+  .libraryList button {
+    display:flex; align-items:center; gap:7px; width:100%; min-height:32px; margin:0 0 4px;
+    background:#0b203b99; border:1px solid #6487ad80; color:#dbecff; font:inherit;
+    font-size:12px; font-weight:700; cursor:pointer; padding:5px 7px;
+  }
+  .libraryList svg { width:17px; height:17px; flex:none; }
+  .libraryList button:is(.sel,:hover,:focus-visible):enabled { border-color:#70dbff; background:#124164df; color:white; }
+  .libraryList button:disabled { filter:grayscale(1); opacity:.49; cursor:default; }
+  #libraryViewer { background:#02050e; border:0; padding:0; margin:0; width:100%; height:100%; max-width:none; max-height:none; }
+  #libraryViewer[open] { display:flex; flex-direction:column; align-items:center; }
+  #libraryViewer::backdrop { background:#02050e; }
+  #libraryViewer img { width:100%; min-height:0; flex:1; object-fit:contain; }
+  #libraryReturn { margin:max(3px,env(safe-area-inset-top)) 0 3px; padding:6px 20px; color:#ffcc80; }
   /* Keep the room artwork stationary while each player's menu scrolls. */
   #shop, #shop2 {
     --room: url('Images/Shipyard.png');
@@ -416,11 +490,14 @@
   [data-room="diplomacy"]:is(#shop,#shop2) { --room:url('Images/Dipomat_Quarters.png'); }
   [data-room="trade"]:is(#shop,#shop2) { --room:url('Images/Trader_Lounge.png'); }
   :is(#shop,#shop2) .panel {
-    background:linear-gradient(160deg,#091328ed,#040b1bde);
+    background:linear-gradient(160deg,#07152dd0,#030d20be);
+    text-shadow:0 1px 3px #010613;
     border:1px solid #79cfff80;
     border-radius:0;
   }
+  :is(#shop,#shop2) .tab:not(.on) { background:#04142d66; color:#d2e3fa; }
   :is(#shop,#shop2) .urow { border-radius:0; }
+  :is(#shop,#shop2) .urow.sel { background:#0c3856a6; }
   :is(#shop,#shop2) .sub { color:#b8cce4; }
   button:not(#fireBtn), [role="button"]:not(#fireBtn) { border-radius:0 !important; }
 </style>
@@ -461,6 +538,107 @@
 
 <div class="overlay" id="startScreen">
   <section id="bridge" aria-label="Fleet selection">
+    <!-- Atlas-space masks keep the crew and window fixed while the view drifts. -->
+    <svg class="orbitView" viewBox="0 0 1671 941" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <image id="orbitPlate" href="Images/BridgeOrbit.png" width="1672" height="941"/>
+        <image id="bridgeArt" href="Images/Intro_Screens.png" width="1671" height="941"/>
+        <clipPath id="viewportGlass">
+          <path d="M24 261L65 195 97 167 410 166 476 111 604 111 614 115 1053 115 1064 111 1203 111 1266 163 1575 163 1601 184 1647 258 1647 282 1600 364 1584 406 1586 428 1547 538 1505 563 1424 563Q1422 542 1412 539C1401 504 1340 507 1337 563H922L906 549 884 544 877 538 859 533Q876 478 835 477Q795 478 810 532L787 539 782 545 767 548 754 563H280L289 539Q307 502 276 499L249 492Q219 468 208 501Q207 516 223 520Q221 542 237 552L224 555 221 563H169L125 537 84 427 85 406 70 363 24 283Z"/>
+        </clipPath>
+        <clipPath id="planetLimb">
+          <path d="M30 941L128 740Q209 605 316 516Q495 336 727 239Q1070 80 1672 115V941Z"/>
+        </clipPath>
+        <clipPath id="distantFleet">
+          <path d="M482 194L526 183 552 185 549 195 484 202Z
+            M629 214L645 210 654 205 668 210 684 211 685 223 653 233 630 228Z
+            M805 159L824 154 833 149 844 153 863 156 864 166 825 177 806 171Z
+            M356 396L370 386 404 378 416 380 441 377 450 383 447 396 380 413 356 406Z
+            M727 355L741 349 752 342 760 350 781 350 792 355 792 366 752 377 727 369Z
+            M877 358L893 352 901 346 909 350 940 345 950 349 950 362 896 380 877 373Z
+            M1219 208L1240 203 1245 185 1251 202 1270 200 1273 213 1241 224 1218 218Z
+            M1486 208L1494 193 1518 174 1538 177 1557 194 1559 215 1534 235 1515 233 1491 218Z"/>
+          <circle cx="97" cy="268" r="27"/><circle cx="134" cy="253" r="10"/>
+          <circle cx="141" cy="286" r="7"/><circle cx="580" cy="180" r="8"/>
+        </clipPath>
+        <clipPath id="nearFleet">
+          <path d="M177 288L235 265 246 246 261 242 301 237 304 214 330 208 349 215 382 211 391 221 426 220 435 226 463 224 499 231 506 241 504 263 480 282 378 311 362 327 303 338 279 325 229 333 251 318 169 326 236 294Z
+            M489 506L497 488 522 482 536 477 550 478 586 474 601 478 600 494 519 522 489 519Z
+            M925 440L929 418 957 409 965 396 981 392 1018 402 1020 419 1029 422 1029 435 997 450 953 461 924 454Z
+            M1096 488L1097 470 1117 463 1119 456 1144 450 1151 440 1157 447 1180 441 1207 451 1211 467 1191 477 1204 481 1198 490 1142 513 1096 501Z
+            M1455 444L1457 429 1481 419 1486 411 1513 401 1517 391 1521 402 1561 414 1563 436 1543 445 1552 451 1549 462 1502 471 1472 464 1474 452Z
+            M121 447L131 410 147 399 162 406 170 383 188 370 209 371 235 398 240 431 222 458 209 460 197 479 167 484 131 466Z"/>
+          <circle cx="109" cy="389" r="17"/><circle cx="257" cy="449" r="10"/>
+        </clipPath>
+      </defs>
+      <g clip-path="url(#viewportGlass)">
+        <g class="drift" style="--left:-3px;--right:3px;--up:-2px;--down:2px">
+          <use class="swell" href="#orbitPlate"/>
+        </g>
+        <g class="drift" style="--left:-10px;--right:10px;--up:-5px;--down:5px">
+          <g class="swell"><use href="#orbitPlate" clip-path="url(#planetLimb)"/></g>
+        </g>
+        <g class="drift" style="--left:-21px;--right:21px;--up:-9px;--down:9px">
+          <g class="swell"><g class="fleetDepth" style="--minScale:0.986;--maxScale:1.014"><use href="#bridgeArt" clip-path="url(#distantFleet)"/></g></g>
+        </g>
+        <g class="drift" style="--left:-39px;--right:39px;--up:-16px;--down:16px">
+          <g class="swell"><g class="fleetDepth" style="--minScale:0.965;--maxScale:1.035"><use href="#bridgeArt" clip-path="url(#nearFleet)"/></g></g>
+        </g>
+      </g>
+    </svg>
+  <svg class="bridgeLights" viewBox="0 0 1671 941" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <radialGradient id="lampHalo">
+        <stop stop-color="#fff"/><stop offset=".32" stop-color="#7ffaff" stop-opacity=".85"/>
+        <stop offset="1" stop-color="#00baff" stop-opacity="0"/>
+      </radialGradient>
+      <g id="litSwitch">
+        <ellipse rx="55" ry="17" fill="url(#lampHalo)"/>
+        <rect x="-32" y="-3" width="64" height="6" rx="3" fill="white"/>
+      </g>
+      <linearGradient id="glassShine">
+        <stop stop-color="#acffff" stop-opacity="0"/><stop offset=".6" stop-color="#eaffff" stop-opacity=".66"/>
+        <stop offset=".64" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#75edff" stop-opacity="0"/>
+      </linearGradient>
+      <g id="glassStar">
+        <circle r="16" fill="url(#lampHalo)"/>
+        <path fill="white" d="M0 -10L2 -2 17 0 2 2 0 10 -2 2 -17 0 -2 -2Z"/>
+      </g>
+      <clipPath id="consoleGlass0"><path d="M583 598H705L688 647H557Z"/></clipPath>
+      <clipPath id="consoleGlass1"><path d="M950 598H1088L1104 647H967Z"/></clipPath>
+      <clipPath id="consoleGlass2"><path d="M690 731H980L1027 870H643Z"/></clipPath>
+      <clipPath id="consoleGlass3"><path d="M162 777H287L275 851H142Z"/></clipPath>
+      <clipPath id="consoleGlass4"><path d="M1353 832H1481L1508 896H1370Z"/></clipPath>
+    </defs>
+    <use class="indicator" href="#litSwitch" transform="translate(159 111) scale(1 1)" style="--period:3.8s;--phase:-2.4s"/>
+    <use class="indicator" href="#litSwitch" transform="translate(1511 111) scale(1 1)" style="--period:4.7s;--phase:-0.9s"/>
+    <use class="indicator" href="#litSwitch" transform="translate(648 85) scale(0.52 1)" style="--period:3.2s;--phase:-1s"/>
+    <use class="indicator" href="#litSwitch" transform="translate(1022 85) scale(0.52 1)" style="--period:3.2s;--phase:-1.35s"/>
+    <use class="indicator" href="#litSwitch" transform="translate(366 624) scale(0.31 1)" style="--period:2.4s;--phase:-1.7s"/>
+    <use class="indicator" href="#litSwitch" transform="translate(1164 624) scale(0.32 1)" style="--period:3.1s;--phase:-0.4s"/>
+    <use class="indicator" href="#litSwitch" transform="translate(431 706) scale(0.5 1)" style="--period:4.2s;--phase:-2.1s"/>
+    <use class="indicator" href="#litSwitch" transform="translate(1072 706) scale(0.42 1)" style="--period:3.6s;--phase:-0.5s"/>
+    <g clip-path="url(#consoleGlass0)" style="--period:9s;--phase:-0.6s;--travel:215px">
+      <g transform="translate(570 598)"><g class="reflection"><rect width="46" height="49" transform="skewX(-24)" fill="url(#glassShine)"/></g></g>
+      <g transform="translate(681 610)"><use class="glint" href="#glassStar"/></g>
+    </g>
+    <g clip-path="url(#consoleGlass1)" style="--period:10.8s;--phase:-6s;--travel:234px">
+      <g transform="translate(950 598)"><g class="reflection"><rect width="46" height="49" transform="skewX(-24)" fill="url(#glassShine)"/></g></g>
+      <g transform="translate(1063 607)"><use class="glint" href="#glassStar"/></g>
+    </g>
+    <g clip-path="url(#consoleGlass2)" style="--period:13s;--phase:-10s;--travel:450px">
+      <g transform="translate(657 731)"><g class="reflection"><rect width="85" height="139" transform="skewX(-24)" fill="url(#glassShine)"/></g></g>
+      <g transform="translate(955 766)"><use class="glint" href="#glassStar"/></g>
+    </g>
+    <g clip-path="url(#consoleGlass3)" style="--period:12s;--phase:-4s;--travel:230px">
+      <g transform="translate(137 777)"><g class="reflection"><rect width="46" height="74" transform="skewX(-24)" fill="url(#glassShine)"/></g></g>
+      <g transform="translate(266 791)"><use class="glint" href="#glassStar"/></g>
+    </g>
+    <g clip-path="url(#consoleGlass4)" style="--period:14s;--phase:-7s;--travel:235px">
+      <g transform="translate(1353 832)"><g class="reflection"><rect width="46" height="64" transform="skewX(-24)" fill="url(#glassShine)"/></g></g>
+      <g transform="translate(1461 844)"><use class="glint" href="#glassStar"/></g>
+    </g>
+  </svg>
   <header>
     <h1 aria-label="Solar Smackdown">SOLAR<svg viewBox="0 0 15 15" shape-rendering="crispEdges" aria-hidden="true">
       <path fill="#fff8ca" d="M7 6h1v1H7ZM6 7h3v1H6ZM7 8h1v1H7Z"/>
@@ -478,10 +656,18 @@
     <span>LB</span><button id="classicMode" aria-pressed="true">Classic</button>
     <button id="coopMode" aria-pressed="false">Async Coop</button><span>RB</span>
   </div>
-  <button id="startSolo">SINGLE PLAYER MOBILE</button>
+  <div class="soloAction">
+    <p class="tag">or press for:</p>
+    <button id="startSolo">SINGLE PLAYER MOBILE</button>
+  </div>
   <button id="mobileBack" hidden>BACK</button>
   </section>
 </div>
+
+<dialog id="libraryViewer" aria-label="Library sheet">
+  <button type="button" class="btn" id="libraryReturn" autofocus>B - to return</button>
+  <img alt="">
+</dialog>
 
 <div class="overlay hidden" id="shop">
   <div class="panel">
@@ -493,6 +679,7 @@
       <button class="tab" id="tabColony">Planetary Commission</button>
       <button class="tab" id="tabDiplomacy">Diplomats Quarters</button>
       <button class="tab" id="tabTrade">Trader Lounge</button>
+      <button class="tab" id="tabLibrary">Library</button>
     </div>
     <div id="upList"></div>
     <div class="footrow">
@@ -511,6 +698,7 @@
       <button class="tab" id="tabColony2">Planetary Commission</button>
       <button class="tab" id="tabDiplomacy2">Diplomats Quarters</button>
       <button class="tab" id="tabTrade2">Trader Lounge</button>
+      <button class="tab" id="tabLibrary2">Library</button>
     </div>
     <div id="upList2"></div>
     <div class="footrow">
@@ -523,7 +711,16 @@
   <div class="panel">
     <h2>Tweak stats <span id="tweakDirty" class="big" style="color:#7ef0c4;font-size:13px"></span></h2>
     <button class="btn primary" id="tweakResources" style="width:100%">+99,999 ore &amp; +99,999 crystal</button>
-    <button class="btn" id="tweakWhale" style="width:100%;margin-top:8px">Spawn Lumini whale</button>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0">
+      <select class="btn" id="tweakAnomalyType" aria-label="Vast anomaly" style="flex:1 1 155px;color-scheme:dark">
+        <option value="5">Lumini whale</option>
+        <option value="1">Renegade escort</option>
+        <option value="2">Renegade fleet</option>
+        <option value="3">Blast (3 seconds)</option>
+        <option value="4">AI chip</option>
+      </select>
+      <button class="btn" id="tweakAnomaly" style="flex:1 1 auto">Trigger anomaly</button>
+    </div>
     <p class="sub">Live numbers — changes apply at once and are saved with your profile. Press <b>Save</b> to keep them permanently.</p>
     <div id="tweakList"></div>
     <div class="footrow">
@@ -852,7 +1049,7 @@
     { id: 'msolar',   name: 'Solar Array',    desc: 'Hull recharge &amp; gun energy from sunlight', icon: '☀️', base: 14, max: 13 },
     { id: 'marmor',   name: 'Armour Plating', desc: 'Maximum hull',                icon: '🛡', base: 18, max: 8 },
     { id: 'mtractor', name: 'Tractor Array',  desc: 'Ore collection reach',        icon: '🧲', base: 15, max: 8 },
-    { id: 'mrepair',  name: 'Repair Bay',     desc: 'Repairs your ship faster',    icon: '🔧', base: 12, max: 8 },
+    { id: 'mrepair',  name: 'Repair Bay',     desc: 'Faster ship, escort and allied hull repairs',    icon: '🔧', base: 12, max: 8 },
     { id: 'mcapacitor', name: 'Capacitor Bank', desc: 'Energy storage capacity',     icon: '🔋', base: 15, max: 12 }
   ];
   const mcostOf = (u, lvl) => Math.round(u.base * PRICE * TUNE.price * Math.pow(1.7, lvl));
@@ -1006,12 +1203,35 @@
   const hostile = (a, b) => !!a && !!b && a !== b && !allied(a, b);
   const canTarget = (a, b) => !!a && !!b && a !== b && relation(a, b) === 'war';
   const allied = (a, b) => relation(a, b) === 'ally';
+  // A broken alliance grants both sides the same period of peace.
+  function escalateRival(rv, id) {
+    const me = rv.f.id, rel = relation(me,id);
+    if (rel === 'war' || G.dipGrace[dipKey(me,id)] > 0) return;
+    if (rel === 'ally') {
+      setRelation(me,id,'peace');
+      G.dipGrace[dipKey(me,id)] = 60;
+      if (isPlayerFid(id)) toast(rv.name + ' ends the alliance with ' + DIP_FLEET(id).name + ' - at peace');
+    } else {
+      setRelation(me,id,'war');
+      addRating(me,id,-TUNE.dipDeclareWar);
+      if (isPlayerFid(id)) toast(rv.name + ' declares war on ' + DIP_FLEET(id).name);
+    }
+  }
   function setRelation(a, b, rel) {
     if (!a || !b || a === b) return;
+    const previous = relation(a,b);
     if (!G.dip) G.dip = {};
+    if (rel !== 'peace') delete G.dipGrace[dipKey(a,b)];
     if (rel === (TUNE.dipDefaultStatus || 'war')) delete G.dip[dipKey(a, b)]; else G.dip[dipKey(a, b)] = rel;
     if (G.offers) G.offers = G.offers.filter(o => !((o.from === a && o.to === b) || (o.from === b && o.to === a)));
     if (PL[0]) PL[0].store.dip = G.dip;
+    if (previous !== rel && !isPlayerFid(a) && !isPlayerFid(b)) {
+      const first = DIP_FLEET(a)?.name || a, second = DIP_FLEET(b)?.name || b;
+      if (rel === 'war') diplomacyToast(first + ' declares war on ' + second, 3200);
+      else if (rel === 'ally') diplomacyToast(first + ' and ' + second + ' form an alliance', 3200);
+      else if (previous === 'ally') diplomacyToast(first + ' ends the alliance with ' + second + ' - at peace', 3200);
+      else diplomacyToast(first + ' and ' + second + ' make peace', 3200);
+    }
   }
   /* ---------- diplomacy rating ----------
      Every pair of fleets has a rating from -100 (blood feud) to +100 (trusted
@@ -1074,6 +1294,10 @@
         o.waitT = (o.waitT === undefined ? rnd(2, 5) : o.waitT - dt);
         if (o.waitT > 0) continue;
         const rel = relation(o.from, rv.f.id);
+        if (!factionAlive(o.from) || rating(o.from,rv.f.id) <= -TUNE.dipWarBelow) {
+          clearOffers(o.from,rv.f.id);
+          continue;
+        }
         const C = G.coalition;
         const pack = !!(C && C.leader && C.leader !== o.from && C.leader !== rv.f.id);
         const willing = pack && rating(o.from, rv.f.id) >= TUNE.coalitionMin;
@@ -1088,27 +1312,6 @@
         }
         clearOffers(o.from, rv.f.id);
       }
-    }
-    rv.offerT = (rv.offerT === undefined ? rnd(12, 30) : rv.offerT - dt);
-    if (rv.offerT > 0) return;
-    rv.offerT = rnd(22, 40);
-    // a peace that sours below the threshold turns into a war
-    for (const id of DIP_IDS) {
-      if (id === rv.f.id || !factionAlive(id)) continue;
-      if (relation(rv.f.id, id) !== 'peace') continue;
-      if (rating(rv.f.id, id) <= -TUNE.dipWarBelow) {
-        setRelation(rv.f.id, id, 'war');
-        clearOffers(rv.f.id, id); clearOffers(id, rv.f.id);
-        const df = DIP_FLEET(id);
-        if (df && df.player !== undefined) toast(DIP_FLEET(rv.f.id).name + ' declares war on ' + df.name);
-      }
-    }
-    for (const p of playerFleets()) {
-      if (!p.fid || p.fid === rv.f.id) continue;
-      const r = rating(rv.f.id, p.fid), rel = relation(rv.f.id, p.fid);
-      if (rel === 'war' && r >= TUNE.dipSendTruceAt) pushOffer(rv.f.id, p.fid, 'peace');
-      else if (rel === 'peace' && r >= TUNE.dipSendAllyAt) pushOffer(rv.f.id, p.fid, 'ally');
-      else if (rel === 'ally' && r <= -TUNE.dipDropAllyAt) { setRelation(rv.f.id, p.fid, 'war'); clearOffers(rv.f.id, p.fid); }
     }
   }
   /* ---------- the pack: bonding against a fleet with the upper hand ----------
@@ -1157,7 +1360,8 @@
     for (const rv of G.rivals) {
       if (!rv.f || rv.dead || rv.f.id === leader) continue;
       // no compact with the fleet on top
-      if (atPeace(rv.f.id, leader)) { setRelation(rv.f.id, leader, 'war'); clearOffers(rv.f.id, leader); clearOffers(leader, rv.f.id); }
+      escalateRival(rv,leader);
+      if (!canTarget(rv.f.id,leader)) continue;
       // the miner mothership sticks to her trade: she keeps mining, not attacking
       if (docName(rv) === 'miner') {
         if (rv.balanceT) { rv.balanceT = null; rv.balanceOwner = null; if (rv.colMode === 'attack') { rv.colMode = null; rv.colPlan = null; } }
@@ -1167,55 +1371,110 @@
       rv.balanceT = tp; rv.balanceOwner = leader; rv.colMode = 'attack'; rv.colPlan = tp;
     }
   }
-  // one rival, while the pack is forming: pay its best-rated friend, then ask
-  function coalitionSeek(rv, dt) {
-    const C = G.coalition, leader = C && C.leader;
-    if (!leader || leader === rv.f.id) return;
-    rv.coalT = (rv.coalT === undefined ? rnd(3, 8) : rv.coalT - dt);
-    if (rv.coalT > 0) return;
-    rv.coalT = rnd(6, 12);
-    const me = rv.f.id;
-    const others = DIP_IDS
-      .filter(id => id !== me && id !== leader && factionAlive(id));
-    if (!others.length) return;
-    let best = null, br = -1e9;
-    for (const id of others) {
-      if (relation(me, id) === 'ally') continue;
-      const r = rating(me, id);
-      if (r > br) { br = r; best = id; }
-    }
-    if (!best) return;
-    const rel = relation(me, best);
-    const need = rel === 'war' ? TUNE.dipSendTruceAt : TUNE.dipSendAllyAt;
-    let r = rating(me, best);
-    // pay to lift the rating up to the threshold: ore first, then crystal
-    if (r < need) {
-      const dest = storeOfFleet(best) || rivalOfFleet(best);
-      if (dest && TUNE.dipOrePer > 0) {
-        const want = Math.min(Math.ceil((need - r) * TUNE.dipOrePer), Math.floor(rv.ore || 0));
-        if (want > 0) {
-          rv.ore -= want; dest.ore += want;
-          addRating(me, best, Math.min(TUNE.dipOreGain, want / TUNE.dipOrePer));
-          r = rating(me, best);
-        }
-      }
-      if (r < need && dest && TUNE.dipCrystalPer > 0) {
-        const want = Math.min(Math.ceil((need - r) * TUNE.dipCrystalPer), Math.floor(rv.crystal || 0));
-        if (want > 0) {
-          rv.crystal = (rv.crystal || 0) - want; dest.crystal = (dest.crystal || 0) + want;
-          addRating(me, best, Math.min(TUNE.dipCrystalGain, want / TUNE.dipCrystalPer));
-        }
-      }
-    }
-    if (relation(me, best) === 'war') pushOffer(me, best, 'peace');
-    else if (relation(me, best) === 'peace') pushOffer(me, best, 'ally');
+  // Split new earnings once. Carry fractions so small pickups also count.
+  function reserveDiplomacy(rv, kind, amount) {
+    const pct = clamp(TUNE.dipReservePct, 0, 100);
+    if (!pct || amount <= 0) return amount;
+    const fund = rv.dipFund;
+    const credit = rv.dipCarry[kind] + amount * pct / 100;
+    const reserved = Math.floor(credit + 1e-9);
+    rv.dipCarry[kind] = Math.max(0,credit-reserved);
+    fund[kind] += reserved;
+    return amount - reserved;
   }
+
+  function rivalGift(rv, id, kind, slots) {
+    const dest = storeOfFleet(id) || rivalOfFleet(id);
+    const per = kind === 'ore' ? TUNE.dipOrePer : TUNE.dipCrystalPer;
+    const cap = kind === 'ore' ? TUNE.dipOreGain : TUNE.dipCrystalGain;
+    if (!dest || per <= 0 || cap <= 0) return;
+    const mult = giftMultiplier(rv.f.id);
+    const room = (100 - rating(rv.f.id,id)) / mult;
+    const amount = Math.min(Math.floor(rv.dipFund[kind]/slots), Math.ceil(Math.min(room,cap)*per));
+    // Keep tiny deposits until the transfer moves the one-decimal rating.
+    if (amount <= 0 || Math.min(cap,amount/per)*mult < .05) return;
+    rv.dipFund[kind] = Math.max(0,rv.dipFund[kind]-amount);
+    dest[kind] = (dest[kind] || 0) + amount;
+    rewardGift(rv.f.id,id,kind,amount);
+  }
+
+  function rivalDiplomacy(rv, dt) {
+    const me = rv.f.id;
+    rv.offerT -= dt;
+    rv.dipT -= dt;
+    if (rv.dipT > 0) return;
+    rv.dipT = rnd(6,12);
+    const leader = G.coalition?.leader;
+    const pack = leader && leader !== me;
+    const candidates = [];
+    for (const id of DIP_IDS) {
+      if (id === me || !factionAlive(id)) continue;
+      const rel = relation(me,id), r = rating(me,id);
+      const limit = rel === 'ally' ? -TUNE.dipDropAllyAt : -TUNE.dipWarBelow;
+      if (rel !== 'war' && r <= limit) {
+        escalateRival(rv,id);
+        continue;
+      }
+      if (leader && (id === leader || me === leader)) continue;
+      if (r <= -TUNE.dipWarBelow || (rel === 'ally' && r >= 75)) continue;
+      // Retain partners when scores are close, randomise ties at neutral starts.
+      const score = r + (rv.dipPartners.includes(id) ? 10 : 0) + Math.random();
+      candidates.push({id,score});
+    }
+    candidates.sort((a,b) => b.score-a.score);
+    rv.dipPartners = candidates.slice(0,2).map(c => c.id);
+    for (const kind of ['ore','crystal']) {
+      if (!rv.dipPartners.length || !TUNE.dipReservePct) {
+        rv[kind] += rv.dipFund[kind];
+        rv.dipFund[kind] = 0;
+      } else {
+        rv.dipPartners.forEach((id,i) => rivalGift(rv,id,kind,rv.dipPartners.length-i));
+      }
+    }
+
+    // Player offers keep their longer cooldown. NPCs can negotiate directly.
+    const askPlayer = rv.offerT <= 0;
+    if (askPlayer) rv.offerT = rnd(22,40);
+    for (const {id} of candidates) {
+      if (isPlayerFid(id) && !askPlayer) continue;
+      const rel = relation(me,id), r = rating(me,id);
+      if (rel === 'ally' || offerPending(id,me,rel === 'war' ? 'peace' : 'ally')) continue;
+      const threshold = rel === 'war' ? TUNE.dipSendTruceAt : TUNE.dipSendAllyAt;
+      if (r >= threshold || (pack && rv.dipPartners.includes(id) && r >= TUNE.coalitionMin)) {
+        pushOffer(me,id,rel === 'war' ? 'peace' : 'ally');
+      }
+    }
+  }
+
   function updateCoalition(dt) {
     G.coalT = (G.coalT === undefined ? 3 : G.coalT - dt);
     if (G.coalT <= 0) { G.coalT = 4; coalitionTick(); }
-    if (G.coalition) for (const rv of G.rivals) if (rv.f && !rv.dead) coalitionSeek(rv, dt);
   }
-  const fmtRating = r => (r > 0 ? '+' : '') + Math.round(r);
+  function fmtRating(value) {
+    const n = Math.round(value * 10) / 10;
+    return (n > 0 ? '+' : '') + n;
+  }
+  function standing(r) {
+    if (r <= -75) return 'Hated';
+    if (r <= -40) return 'Hostile';
+    if (r <= -10) return 'Uneasy';
+    if (r < 10) return 'Neutral';
+    if (r < 40) return 'Liked';
+    if (r < 75) return 'Respected';
+    return 'Loved';
+  }
+  function giftMultiplier(sender) {
+    return sender === metropolisOwnerFid() ? 1 + Math.max(0,TUNE.metroGiftBonus) / 100 : 1;
+  }
+  function rewardGift(sender, target, resource, amount) {
+    const ore = resource === 'ore';
+    const cap = ore ? TUNE.dipOreGain : TUNE.dipCrystalGain;
+    const per = ore ? TUNE.dipOrePer : TUNE.dipCrystalPer;
+    const before = rating(sender,target);
+    addRating(sender,target, Math.min(cap, amount / per) * giftMultiplier(sender));
+    const total = rating(sender,target);
+    return {gain: Math.round((total-before)*10)/10, total};
+  }
   // ids of every fleet this one is allied with (itself included)
   function allyFleets(fid) {
     const out = [fid];
@@ -1314,6 +1573,7 @@
   }
   function saveNow() {
     clearTimeout(saveTimer);
+    if (PL[0]) PL[0].store.dipGrace = G.dipGrace;
     for (const p of PL) {
       if (coop && p.id) continue; // Shared progress belongs to the host.
       const key = p.id ? 'asteroid-miner-save-p2' : 'asteroid-miner-save';
@@ -1375,7 +1635,7 @@
     // diplomacy: allied motherships repair allied ships within this range
     allyHeal: 0.12, allyHealRange: 1800, allyRepairBeams: true,
     // diplomacy ratings (-100 .. +100): what every act is worth
-    dipDefaultStatus: 'peace', dipDefaultRating: 0,
+    dipDefaultStatus: 'peace', dipDefaultRating: 0, dipReservePct: 20,
     dipHitBase: 0.04, dipHitPerDmg: 0.012, dipHitMax: 2,
     dipKill: 8,
     dipOreGain: 12, dipOrePer: 80,
@@ -1393,7 +1653,7 @@
     rivalMinerShare: 0.7,
     argoCrystalHp: 0.5, argoCrystalSpeed: 1400, argoCrystalRange: 3000, argoCrystalRivalRange: 2600,
     // Metropolis: Trader Lounge exchange rates and its diplomatic weight
-    tradeOreForCrystal: 15, tradeCrystalForOre: 5, metroRatingBonus: 25,
+    tradeOreForCrystal: 15, tradeCrystalForOre: 5, metroRatingBonus: 25, metroGiftBonus: 30,
     // colonies & colonizer
     colonizerOre: 1500, colonizerCrystal: 150,
     colonizeRange: 260, baseUpgradeRange: 420,
@@ -1486,7 +1746,7 @@
     Verdant: ['◈ Ore', 'The colony gathers ore into a pool at all times and fires ore cannon shots at hostile ships. When its mothership comes near, the whole pool is released around the planet to collect.'],
     Frost:   ['❖ Crystal', 'The colony gathers crystal into a pool at all times and fires crystal shard shots at hostile ships. When its mothership comes near, the whole pool is released around the planet to collect.'],
     Juno:    ['✚ Repair station', 'Heals friendly ships within 2 AU, paid from the base\u2019s energy.'],
-    Metropolis: ['💱 Trade hub', 'A densely populated trade world. Its owner (and their allies) can trade ore for crystal and crystal for ore in the Trader Lounge in Bridge Command, and the owner enjoys +25 diplomacy rating with every rival.'],
+    get Metropolis() { return ['💱 Trade hub', 'A densely populated trade world. Its owner (and their allies) can trade ore for crystal and crystal for ore in the Trader Lounge in Bridge Command, and the owner gains ' + fmtRating(TUNE.metroRatingBonus) + ' rating with every rival and ' + TUNE.metroGiftBonus + '% extra rating for ore and crystal gifts.']; },
     Vast:    ['🌀 Wormhole', 'Always releases asteroids and may spawn anomalies. Crystal chance is boosted while unclaimed or with a friendly mothership nearby and colony energy above 50%.'],
     Drift:   ['⇠ Vampiric ray', 'Drains energy from hostile ships in range into the base\u2019s pool.'],
     Cinder:  ['⊙ Gravity well', 'Slows nearby ships. Pulls lower-level or weaker ships inward and repels stronger ships. At 20% shield or less, repels all non-allies.']
@@ -1652,7 +1912,7 @@
     t: 0, wave: 1,
     rivals: [], foes: [], ebullets: [],
     rocks: [], bullets: [], pickups: [], parts: [], pops: [],
-    waveGap: 0, warWarn: 0, shopOwner: null, dip: {}, dipR: {}, offers: []
+    waveGap: 0, warWarn: 0, shopOwner: null, dip: {}, dipR: {}, dipGrace: {}, offers: []
   };
   // everything that belongs to one player reads and writes through the current player (CP)
   for (const k of ['cool', 'invuln', 'shake', 'sunWarn', 'docked', 'canDock', 'motherHold', 'dryFire', 'sunPower',
@@ -1788,6 +2048,7 @@
     // for crystal, and rams any rival mothership that is after crystals herself
     m.crystAggro = false; m.crystFoe = null; m.crystMine = null;
     const hpFrac = m.maxHp > 0 ? m.hp / m.maxHp : 0;
+    if (pursueChip(m,dt,Math.max(340,TUNE.argoCrystalSpeed))) return;
     if (hpFrac > TUNE.argoCrystalHp) {
       let foe = null, fd = TUNE.argoCrystalRivalRange;
       for (const rv of G.rivals) {
@@ -1863,7 +2124,7 @@
   function makeRival(f, i) {
     const a = (i / (FACTIONS.length - playerFleets().length)) * TAU + rnd(-0.6, 0.6);
     const orb = rnd(4300, 6150);
-    return {
+    const rv = {
       f, name: f.name, rgb: f.rgb, col: f.col, hull1: f.hull1, hull2: f.hull2, edge: f.edge,
       x: Math.cos(a) * orb, y: Math.sin(a) * orb, vx: 0, vy: 0, a: a + Math.PI,
       hp: TUNE.rivalMax, maxHp: TUNE.rivalMax, hpShow: 0,
@@ -1871,12 +2132,16 @@
       flash: 0, dead: false, deadT: 0, foeTimer: 1.5, turret: 2.5, taim: 0, phase: Math.random() * TAU,
       // the fleet's own economy: ore her tractor scoops buys random fittings,
       // the same catalogue the player has (escort + mothership)
-      ore: TUNE.rivalOre, crystal: 0, up: {}, mup: {}, escortCap: 1,
+      dipFund: {ore:0, crystal:0}, dipCarry: {ore:0, crystal:0}, dipPartners: [],
+      dipT: rnd(3,8), offerT: rnd(12,30),
+      ore: 0, crystal: 0, up: {}, mup: {}, escortCap: 1,
       doc: DOCTRINES[Math.floor(Math.random() * DOCTRINES.length)],
       doom: null, en: 100, enMax: 100,
       colonizer: 0, colPlan: null, colMode: null,
       colOre: 0, colCry: 0, buyT: rnd(0.5, 2.5)
     };
+    rv.ore = reserveDiplomacy(rv,'ore',TUNE.rivalOre);
+    return rv;
   }
 
   function makeFoe(home) {
@@ -1902,6 +2167,11 @@
     return emberFor(fid) ? Math.min(15, base + TUNE.emberBonus) : base;
   }
   const escortSpeed = level => (255 + level * 13) * TUNE.rivalSpeed;
+  function repairBayFactor(home) {
+    const upgrades = storeOfHome(home)?.mup || home?.mup;
+    return 1 + .1 * (upgrades?.mrepair || 0);
+  }
+
   function foeStats(home) {
     // a player escort is refitted with that player's own escort fittings
     const up = (home && home.argo) ? storeOfHome(home).up : ((home && home.up) || {});
@@ -1914,7 +2184,7 @@
       shots: 1 + g('multi'),
       maxHp: (TUNE.foeHp + g('hull') * 22) * kh,
       speed: escortSpeed(g('engine')),
-      heal: 12 + g('hull') * 3,
+      heal: (12 + g('hull') * 3) * repairBayFactor(home),
       // escorts draw from their own solar panels too (Ember reactor core adds levels)
       enMax: TUNE.foeEnergy + g('capacitor') * TUNE.foeCapLvl + effSolar(home, 'solar') * 10,
       enRegen: 6 + effSolar(home, 'solar') * 1.8,
@@ -1953,7 +2223,7 @@
   function rivalBalanceCheck(rv) {
     // a pack is forming against a fleet on top: every rival joins it
     const C = G.coalition;
-    if (C && C.leader && C.target && C.leader !== fitness(rv) && docName(rv) !== 'miner') {
+    if (C && C.leader && C.target && canTarget(fitness(rv), C.leader) && docName(rv) !== 'miner') {
       const tp = bodyByName(C.target);
       if (tp && tp.colony && tp.colony.fleet === C.leader) { rv.balanceT = tp; rv.balanceOwner = C.leader; rv.colMode = 'attack'; rv.colPlan = tp; return; }
     }
@@ -1986,7 +2256,7 @@
 
   function rivalPlanColony(rv) {
     const C = G.coalition;
-    if (C && C.leader && C.target && C.leader !== fitness(rv) && docName(rv) !== 'miner') {
+    if (C && C.leader && C.target && canTarget(fitness(rv), C.leader) && docName(rv) !== 'miner') {
       const tp = bodyByName(C.target);
       if (tp && tp.colony && tp.colony.fleet === C.leader) { rv.balanceT = tp; rv.balanceOwner = C.leader; rv.colMode = 'attack'; rv.colPlan = tp; return; }
     }
@@ -2035,7 +2305,7 @@
   function rivalAddOre(rv, amt) {
     amt = Math.round(amt);
     if (!(amt > 0)) return;
-    amt = rivalMinerShare(rv, 'ore', amt);
+    amt = reserveDiplomacy(rv, 'ore', rivalMinerShare(rv, 'ore', amt));
     if (!(amt > 0)) return;
     if (!rv.colonizer && rivalWantsColony(rv)) {
       const room = Math.max(0, TUNE.colonizerOre - (rv.colOre || 0));
@@ -2047,7 +2317,7 @@
   function rivalAddCrystal(rv, amt) {
     amt = Math.round(amt);
     if (!(amt > 0)) return;
-    amt = rivalMinerShare(rv, 'crystal', amt);
+    amt = reserveDiplomacy(rv, 'crystal', rivalMinerShare(rv, 'crystal', amt));
     if (!(amt > 0)) return;
     if (!rv.colonizer && rivalWantsColony(rv)) {
       const room = Math.max(0, TUNE.colonizerCrystal - (rv.colCry || 0));
@@ -2234,10 +2504,7 @@
     sparks(x || m.x, y || m.y, 6, '255,180,140', 190);
     if (m.hp <= 0) {
       m.hp = 0; m.deadT = 0;
-      for (let i = 0; i < 70; i++) {
-        const a = Math.random() * TAU, s = rnd(60, 420);
-        partEmit(m.x, m.y, Math.cos(a) * s, Math.sin(a) * s, rnd(.5, 1.4), rnd(1.5, 4.5), i % 3 ? '255,170,110' : '150,225,255');
-      }
+      implodeShip(m,m.fid,true);
       G.shake = 16;
       snd('bigboom', 1);
       // everything unspent in the fleet's hold spills out at the wreck
@@ -2269,8 +2536,8 @@
   }
 
   function killFoe(f) {
+    implodeShip(f,f.fid,!!f.raiderMS);
     if (isPlayerFid(f.fid)) {
-      sparks(f.x, f.y, 16, f.rgb || '140,240,255', 240);
       G.shake = Math.min(G.shake + 1.2, 5);
       const st = storeOfHome(f.home);
       if (st) st.escorts = Math.max(0, (st.escorts || 0) - 1);
@@ -2279,8 +2546,7 @@
       return;
     }
     G.kills++;
-    sparks(f.x, f.y, 16, '255,160,110', 240);
-    snd('boom', 0.45);
+    if (f.raiderMS) snd('bigboom', 1); else snd('boom', 0.45);
     G.shake = Math.min(G.shake + 1.6, 5);
     if (Math.random() < 0.55) spawnPickup(f.x, f.y, 3, 'ore');
     if (Math.random() < 0.10) spawnPickup(f.x, f.y, 2, 'crystal');
@@ -2290,17 +2556,14 @@
     rv.hp = 0; rv.dead = true; rv.deadT = 0; rv.respawn = 80;
     G.shake = 18;
     snd('bigboom', 1);
-    for (let i = 0; i < 110; i++) {
-      const a = Math.random() * TAU, s = rnd(60, 500);
-      partEmit(rv.x, rv.y, Math.cos(a) * s, Math.sin(a) * s, rnd(.5, 1.6), rnd(1.5, 5), i % 3 ? rv.rgb : '255,235,190');
-    }
+    implodeShip(rv,rv.f.id,true);
     for (let i = 0; i < 16; i++) spawnPickup(rv.x + rnd(-70, 70), rv.y + rnd(-70, 70), 4, 'ore');
     for (let i = 0; i < 3; i++) spawnPickup(rv.x + rnd(-60, 60), rv.y + rnd(-60, 60), 2, 'crystal');
     // her whole escort wing goes down with her
     for (const f of G.foes) {
       if (f.home !== rv && f.fid !== (rv.f ? rv.f.id : '')) continue;
+      if (f.hp > 0) implodeShip(f,f.fid);
       f.hp = 0;
-      sparks(f.x, f.y, 14, rv.rgb, 240);
     }
     {
       const fo = G.foes; let keep = 0;
@@ -2308,7 +2571,8 @@
       fo.length = keep;
     }
     // and everything still in her hold spills out at the wreck
-    const held = Math.round(rv.ore || 0);
+    const held = Math.round((rv.ore || 0) + rv.dipFund.ore);
+    rv.dipFund.ore = rv.dipFund.crystal = 0;
     rv.ore = 0;
     if (held > 0) spillOre(rv.x, rv.y, held);
     G.pops.push({ x: rv.x, y: rv.y, t: 0, txt: rv.name + ' DESTROYED', c: '255,190,120' });
@@ -2321,6 +2585,7 @@
     const kept = { ore: 0, crystal: 0, up: rv.up || {}, mup: rv.mup || {}, escortCap: rv.escortCap || 1, doc: rv.doc, colonizer: 0, colPlan: null, colMode: null };
     const fresh = makeRival(rv.f, Math.random() * (FACTIONS.length - playerFleets().length));
     Object.assign(rv, fresh, kept);
+    rv.dipFund.ore = rv.dipCarry.ore = 0;
     rv.aiChip = false;
     rv.maxHp = rivalStats(rv).maxHp; rv.hp = rv.maxHp;
     toast(rv.name + ' has returned');
@@ -2328,6 +2593,10 @@
 
   function updateRivals(dt) {
     const s = G.ship;
+    for (const key in G.dipGrace) {
+      G.dipGrace[key] -= dt;
+      if (G.dipGrace[key] <= 0) delete G.dipGrace[key];
+    }
     updateCoalition(dt);
     for (const rv of G.rivals) {
       if (rv.dead) {
@@ -2336,6 +2605,7 @@
         continue;
       }
       if (!rv.colonizer) rivalTryColonizer(rv);
+      rivalDiplomacy(rv, dt);
       dipOfferTick(rv, dt);
       // planetary balance check, once a minute (and at first sight)
       if (rv.balT === undefined) rv.balT = TUNE.balanceEvery;
@@ -2423,13 +2693,15 @@
         }
       }
 
-      const dx = tx - rv.x, dy = ty - rv.y, dd = Math.hypot(dx, dy) || 1;
-      rv.vx += (dx / dd * cruise - rv.vx) * Math.min(1, dt * 0.7);
-      rv.vy += (dy / dd * cruise - rv.vy) * Math.min(1, dt * 0.7);
-      rv.x += rv.vx * dt; rv.y += rv.vy * dt;
-      if (Math.hypot(rv.vx, rv.vy) > 5) {
-        const want = Math.atan2(rv.vy, rv.vx);
-        rv.a += (((want - rv.a + Math.PI * 3) % TAU) - Math.PI) * Math.min(1, dt * 0.8);
+      if (!pursueChip(rv,dt,Math.max(230,cruise))) {
+        const dx = tx - rv.x, dy = ty - rv.y, dd = Math.hypot(dx, dy) || 1;
+        rv.vx += (dx / dd * cruise - rv.vx) * Math.min(1, dt * 0.7);
+        rv.vy += (dy / dd * cruise - rv.vy) * Math.min(1, dt * 0.7);
+        rv.x += rv.vx * dt; rv.y += rv.vy * dt;
+        if (Math.hypot(rv.vx, rv.vy) > 5) {
+          const want = Math.atan2(rv.vy, rv.vx);
+          rv.a += (((want - rv.a + Math.PI * 3) % TAU) - Math.PI) * Math.min(1, dt * 0.8);
+        }
       }
       if (rv.flash > 0) rv.flash -= dt;
       const rs = rivalStats(rv);
@@ -2661,15 +2933,17 @@
         gx = home.x + Math.cos(f.orbit + G.t * 0.28) * 320;
         gy = home.y + Math.sin(f.orbit + G.t * 0.28) * 320;
       }
-      const dx = gx - f.x, dy = gy - f.y, dd = Math.hypot(dx, dy) || 1;
-      const spd = hurt ? 250 : fs.speed;
-      f.vx += (dx / dd * spd - f.vx) * Math.min(1, dt * 1.7);
-      f.vy += (dy / dd * spd - f.vy) * Math.min(1, dt * 1.7);
-      f.x += f.vx * dt; f.y += f.vy * dt;
+      if (!pursueChip(f,dt,fs.speed)) {
+        const dx = gx - f.x, dy = gy - f.y, dd = Math.hypot(dx, dy) || 1;
+        const spd = hurt ? 250 : fs.speed;
+        f.vx += (dx / dd * spd - f.vx) * Math.min(1, dt * 1.7);
+        f.vy += (dy / dd * spd - f.vy) * Math.min(1, dt * 1.7);
+        f.x += f.vx * dt; f.y += f.vy * dt;
 
-      const face = (tgt && !hurt) ? Math.atan2(tgt.y - f.y, tgt.x - f.x) : Math.atan2(f.vy, f.vx);
-      f.a += (((face - f.a + Math.PI * 3) % TAU) - Math.PI) * Math.min(1, dt * 4.2);
+        const face = (tgt && !hurt) ? Math.atan2(tgt.y - f.y, tgt.x - f.x) : Math.atan2(f.vy, f.vx);
+        f.a += (((face - f.a + Math.PI * 3) % TAU) - Math.PI) * Math.min(1, dt * 4.2);
 
+      }
       f.cool -= dt;
       if (tgt && !hurt && f.cool <= 0 && td < 720 && f.en >= shotEnergy(f, fs.shotCost)) {
         f.en -= shotEnergy(f, fs.shotCost);
@@ -3189,14 +3463,29 @@
     return true;
   }
 
-  function toast(msg) {
+  // Keep simultaneous declarations readable even when the regular toast stack fills.
+  const dipNotices = [];
+  let dipNoticeTimer;
+  function diplomacyToast(msg, duration) {
+    dipNotices.push({msg,duration});
+    if (dipNoticeTimer) return;
+    function nextNotice() {
+      const item = dipNotices.shift();
+      if (!item) { dipNoticeTimer = null; return; }
+      toast(item.msg,item.duration,true);
+      dipNoticeTimer = setTimeout(nextNotice,item.duration/2);
+    }
+    nextNotice();
+  }
+  function toast(msg, duration = 1700, diplomatic = false) {
     const el = document.createElement('div');
-    el.className = 'toast';
+    el.className = diplomatic ? 'toast diplomatic' : 'toast';
+    if (diplomatic) el.style.animationDuration = duration + 'ms';
     el.textContent = msg;
     const wrapEl = document.getElementById('toasts');
     wrapEl.appendChild(el);
-    setTimeout(() => el.remove(), 1700);
-    if (wrapEl.children.length > 4) wrapEl.firstChild.remove();
+    setTimeout(() => el.remove(), duration);
+    if (wrapEl.children.length > 4) wrapEl.querySelector('.toast:not(.diplomatic)')?.remove();
   }
 
   /* ---------- input ---------- */
@@ -3447,6 +3736,12 @@
     pad.on = true; pad.name = g.id || '';
     const B = g.buttons || [];
     const pr = i => !!(B[i] && (B[i].pressed || B[i].value > 0.5));
+    if (libraryViewer.open) {
+      const back = pr(1) && !pad.prev[1];
+      for (const i of [0,1,2,3,4,5,9]) pad.prev[i] = pr(i);
+      if (back) libraryViewer.close();
+      return;
+    }
     const dz = 0.18;
     const dzv = v => Math.abs(v) < dz ? 0 : (v - Math.sign(v) * dz) / (1 - dz);
     let lx = dzv(g.axes[0] || 0), ly = dzv(g.axes[1] || 0);
@@ -3561,16 +3856,18 @@
       healers.push({ fid: rv.f.id, o: rv, rgb: rv.rgb }); targets.push({ fid: rv.f.id, o: rv });
     }
     for (const f of G.foes) if (f.hp > 0) targets.push({ fid: f.fid, o: f });
-    for (const b of BODIES) if (b.colony && b.colony.hp > 0) targets.push({ fid: b.colony.fleet, o: b.colony });
+    for (const b of BODIES) if (b.colony && b.colony.hp > 0) targets.push({ fid: b.colony.fleet, o: b.colony, colony: true });
     for (const h of healers) {
+      const shipRate = rate * repairBayFactor(h.o);
+      const source = beamSource(h.o, true);
       for (const t of targets) {
         if (t.fid === h.fid || !allied(h.fid, t.fid)) continue;
         const o = t.o, max = o.maxHp || 0;
         if (!(max > 0) || o.hp >= max) continue;
         if (dist(h.o.x, h.o.y, o.x, o.y) > range) continue;
-        o.hp = Math.min(max, o.hp + max * rate);
+        o.hp = Math.min(max, o.hp + max * (t.colony ? rate : shipRate));
         o.healing = Math.max(o.healing || 0, 0.25);
-        G.allyBeams.push({ hx: h.o.x, hy: h.o.y, tx: o.x, ty: o.y, rgb: h.rgb || '150,255,210' });
+        G.allyBeams.push({ hx: source.x, hy: source.y, tx: o.x, ty: o.y, rgb: h.rgb || '150,255,210' });
       }
     }
   }
@@ -3580,6 +3877,7 @@
     const cinder = scanCinder();
     G.t += dt;
     moveBodies(dt);
+    assignChipRuns();
     for (const p of playerFleets()) { setCP(p); moveMother(dt); }
     setCP(P1);
     updateRivals(dt);
@@ -4133,6 +4431,7 @@
   }
   function resetVast() {
     whaleCall.pause();
+    chipRuns.clear();
     G.vast = { elapsed:0, vastFxT:0, chips:[], blasts:[], lumini:null, group:0 };
     rollVastDelay(G.vast, TUNE.vastFreeIntervalMin, TUNE.vastFreeIntervalMax);
   }
@@ -4198,6 +4497,53 @@
     for (const o of G.rivals) if (!o.dead && o.hp > 0) hulls.push({ o, k:'rival', fid:o.f.id, radius:66 });
     for (const o of G.foes) if (o.hp > 0) hulls.push({ o, k:'foe', fid:o.fid, radius:o.raiderMS ? 58 : 15 });
     return hulls;
+  }
+
+  // One pursuer per nearby fleet. If Vast is quiet, its beacon still attracts
+  // the closest eligible NPC. A ship can commit to only one chip at a time.
+  const chipRuns = new Map();
+  function assignChipRuns() {
+    chipRuns.clear();
+    if (!G.vast.chips.length) return;
+    const hulls = allHulls();
+    for (const chip of G.vast.chips) {
+      if (chip.life <= 0) continue;
+      const nearby = new Map();
+      let backup = null, best = Infinity;
+      for (const {o,k,fid} of hulls) {
+        if (o.aiChip || chipRuns.has(o) || k === 'ship' || (k === 'argo' && coop)) continue;
+        if (k === 'foe' && !o.raider && (!o.home || o.home.dead || o.home.hp <= 0)) continue;
+        if (o.hp < o.maxHp * (k === 'rival' ? .32 : .42)) continue;
+        const dx = chip.x-o.x, dy = chip.y-o.y, d2 = dx*dx+dy*dy;
+        // Don't divert ships through the solar core.
+        const t = clamp(-(o.x*dx+o.y*dy)/(d2 || 1),0,1);
+        if (Math.hypot(o.x+t*dx,o.y+t*dy) < SUN_R*TUNE.sunRange+100) continue;
+        if (d2 <= 2400*2400) {
+          const prev = nearby.get(fid);
+          if (!prev || d2 < prev.d2) nearby.set(fid,{o,d2});
+        } else if (d2 < best && !isPlayerFid(fid)) {
+          best = d2;
+          backup = o;
+        }
+      }
+      for (const {o} of nearby.values()) chipRuns.set(o,chip);
+      if (!nearby.size && backup) chipRuns.set(backup,chip);
+    }
+  }
+
+  // Aim for contact instead of the usual combat standoff distance.
+  function pursueChip(o,dt,speed) {
+    const chip = chipRuns.get(o);
+    if (!chip || o.aiChip) return false;
+    const dx = chip.x-o.x, dy = chip.y-o.y;
+    const k = Math.min(3,speed/(Math.hypot(dx,dy) || 1));
+    const turn = 1-Math.exp(-6*dt);
+    o.vx += (dx*k-o.vx)*turn;
+    o.vy += (dy*k-o.vy)*turn;
+    o.x += o.vx*dt; o.y += o.vy*dt;
+    const angle = Math.atan2(dy,dx);
+    o.a += ((angle-o.a+TAU*1.5)%TAU-Math.PI)*turn;
+    return true;
   }
 
   function spawnAnomaly(p, type) {
@@ -4460,13 +4806,33 @@
   const shotEnergy = (o, base) => o.aiChip ? base * 1.5 : base;
   const shotDelay = (o, base) => o.aiChip ? base * 1.35 : base;
 
-  const raiderSheet = new Image();
-  raiderSheet.src = 'Images/Renegades.png';
+  const raiderSheet = new Image(), raiderMotherArt = new Image();
+  raiderSheet.src = 'Images/RenegadeEscorts.png';
+  raiderMotherArt.src = 'Images/RenegadeCarriers.png';
+
+  // Exhaust coordinates are local to each square atlas cell, nose up.
+  const raiderMothers = [
+    { x:0,    ports:[[274,699],[373,710],[472,699]] },
+    { x:724,  ports:[[245,702],[362,710],[476,702]] },
+    { x:1448, ports:[[224,702],[353,710],[484,702]] }
+  ];
+  const raiderEscorts = [
+    { x:0,    y:0,   ports:[[256,489]] },
+    { x:512,  y:0,   ports:[[252,489]] },
+    { x:1024, y:0,   ports:[[249,489]] },
+    { x:0,    y:512, ports:[[256,489]] },
+    { x:512,  y:512, ports:[[242,489]] },
+    { x:1024, y:512, ports:[[211,489]] },
+    { stolen:'argo', rust:'#a84221' },
+    { stolen:'kestrel', rust:'#942a1c' }
+  ];
   function spawnRaider(fid, x, y, raiderMS) {
+    const variants = raiderMS ? raiderMothers : raiderEscorts;
+    const variant = Math.floor(Math.random() * variants.length);
     const level = vastRoll(1, 12, true);
     const hp = raiderMS ? 950 + 140 * level : 65 + 18 * level;
     const en = raiderMS ? 180 : 90;
-    G.foes.push({ raider:true, raiderMS, level, fid, x, y, vx:0, vy:0, a:rnd(0, TAU),
+    G.foes.push({ raider:true, raiderMS, variant, level, fid, x, y, vx:0, vy:0, a:rnd(0, TAU),
       name:raiderMS ? 'Renegade MS' : 'Renegade', rgb:'255,121,42', hp, maxHp:hp,
       en, enMax:en, cool:0.65, flash:0, hpShow:0,
       dmg:(raiderMS ? 14 : 5) + level * 1.2, interval:raiderMS ? 0.85 : 0.65, shots:raiderMS ? 3 : 1 });
@@ -4474,18 +4840,21 @@
   function updateRaider(f, dt) {
     f.en = Math.min(f.enMax, f.en + dt * (f.raiderMS ? 16 : 9));
     f.cool -= dt;
+    const speed = f.raiderMS ? 285 : 360 + 9 * f.level;
+    const collecting = pursueChip(f,dt,speed);
     const target = nearestThreat(f, f.fid, Infinity);
     if (!target) return;
     const dx = target.x-f.x, dy = target.y-f.y, d = Math.hypot(dx, dy) || 1;
-    const speed = f.raiderMS ? 285 : 360 + 9 * f.level;
-    const approach = clamp((d - (f.raiderMS ? 410 : 235))/180, -0.7, 1);
-    const orbit = d < 550 ? (f.level%2 ? 0.5 : -0.5) : 0;
-    const steer = 1 - Math.exp(-dt * 3);
-    f.vx += ((dx*approach-dy*orbit)/d*speed - f.vx)*steer;
-    f.vy += ((dy*approach+dx*orbit)/d*speed - f.vy)*steer;
-    f.x += f.vx*dt; f.y += f.vy*dt;
+    if (!collecting) {
+      const approach = clamp((d - (f.raiderMS ? 410 : 235))/180, -0.7, 1);
+      const orbit = d < 550 ? (f.level%2 ? 0.5 : -0.5) : 0;
+      const steer = 1 - Math.exp(-dt * 3);
+      f.vx += ((dx*approach-dy*orbit)/d*speed - f.vx)*steer;
+      f.vy += ((dy*approach+dx*orbit)/d*speed - f.vy)*steer;
+      f.x += f.vx*dt; f.y += f.vy*dt;
+    }
     const angle = f.aiChip ? leadAngle(f,target,490) : Math.atan2(dy,dx);
-    f.a += ((angle-f.a+TAU*1.5)%TAU-Math.PI)*Math.min(1,dt*7);
+    if (!collecting) f.a += ((angle-f.a+TAU*1.5)%TAU-Math.PI)*Math.min(1,dt*7);
     const cost = shotEnergy(f, f.raiderMS ? 17 : 6);
     if (d > 870 || f.cool > 0 || f.en < cost) return;
     f.en -= cost; f.cool = shotDelay(f, f.interval);
@@ -4751,6 +5120,139 @@
     }
   }
 
+  // Pull pieces of the actual hull into a dark core, then vent the stored energy.
+  // Age advances once per simulation frame, independent of the number of views.
+  const implosions = [];
+  function implodeShip(ship, fid, carrier = false) {
+    const radius = carrier ? (ship.raider ? 76 : 96) : 32;
+    const rgb = ship.rgb || FLEETS[fid]?.rgb || '255,152,75';
+    let art, x = 0, y = 0, cell = 512, cx = 256, cy = 256;
+    let size = carrier ? carrierSize : fighterSize * escortScale;
+    if (ship.raider) {
+      const frames = carrier ? raiderMothers : raiderEscorts;
+      const frame = frames[ship.variant] || frames[0];
+      if (frame.stolen) {
+        art = stolenRaiderArt(frame);
+        [, , cx, cy] = fighterFrames[frame.stolen];
+      } else {
+        art = carrier ? raiderMotherArt : raiderSheet;
+        cell = carrier ? 724 : 512;
+        size = carrier ? 158 : 54 * escortScale;
+        x = frame.x; y = frame.y || 0;
+        cx = cy = cell / 2;
+      }
+    } else if (carrier && carrierSheet.naturalWidth && carrierFrames[fid]) {
+      [x,y,cx,cy] = carrierFrames[fid];
+      art = fid === 'green' ? viridianCell(carrierSheet) : carrierSheet;
+      if (fid === 'green') x = y = 0;
+    } else if (!carrier && fighterSheet.naturalWidth && fighterFrames[fid]) {
+      art = fighterCell(fid);
+      [, , cx, cy] = fighterFrames[fid];
+    }
+    const pull = carrier ? .41 : .22;
+    const life = carrier ? 1.65 : .88;
+    if (implosions.length >= 32) {
+      const small = implosions.findIndex(e => !e.carrier);
+      implosions.splice(Math.max(0,small),1);
+    }
+    implosions.push({x:ship.x,y:ship.y,angle:(ship.a || 0)+Math.PI/2,
+      seed:ship.x*.13+ship.y*.27, radius,rgb,carrier,pull,life,age:0,
+      hull:art?.width ? {art,x,y,cell,cx,cy,size} : null});
+  }
+  function advanceImplosions(dt) {
+    for (let i=implosions.length-1;i>=0;i--) {
+      const e = implosions[i];
+      e.age += dt;
+      if (e.age >= e.life) implosions.splice(i,1);
+    }
+  }
+  function collapsingHull(e,t) {
+    if (!e.hull) return;
+    const {art,x,y,cell,cx,cy,size} = e.hull;
+    const n = e.carrier ? 6 : 4, step = cell/n;
+    const inward = 1-t*t, edge = step*size/cell*(1-t*.75);
+    ctx.save();
+    ctx.rotate(e.angle);
+    ctx.globalAlpha = 1-t*t;
+    for (let i=0;i<n*n;i++) {
+      const u = (i%n)*step, v = Math.floor(i/n)*step;
+      const twist = Math.sin(i*17+e.seed)*t;
+      const k = size/cell*inward*(1+.2*twist);
+      ctx.save();
+      ctx.rotate(t*t*1.6+twist*.18);
+      ctx.translate((u+step/2-cx)*k,(v+step/2-cy)*k);
+      ctx.rotate(twist*2);
+      ctx.drawImage(art,x+u,y+v,step,step,-edge/2,-edge/2,edge,edge);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+  function drawImplosions(onScreen) {
+    for (const e of implosions) {
+      const {radius:r,rgb,age,pull,life,seed,carrier} = e;
+      if (!onScreen(e.x,e.y,r*3.5)) continue;
+      ctx.save();
+      ctx.translate(e.x,e.y);
+      const closing = age < pull;
+      const t = closing ? age/pull : (age-pull)/(life-pull);
+      const fade = (1-t)**2;
+      const wave = 1-(1-t)**3;
+      if (closing) {
+        collapsingHull(e,t);
+        ctx.fillStyle = 'rgba(2,2,14,.94)';
+        ctx.beginPath(); ctx.arc(0,0,r*(.14+.24*Math.sin(t*Math.PI)),0,TAU); ctx.fill();
+      }
+      ctx.globalCompositeOperation = 'lighter';
+      const ring = (radius,width,alpha,color) => {
+        ctx.globalAlpha = alpha;
+        ctx.strokeStyle = 'rgb('+color+')';
+        ctx.lineWidth = width;
+        ctx.beginPath(); ctx.arc(0,0,radius,0,TAU); ctx.stroke();
+      };
+      if (closing) {
+        const rim = r*(1.46*(1-t*t)+.06);
+        ring(rim,2,.4+.55*t,rgb);
+        ring(rim*.97,6,.17,rgb);
+        ring(r*(.14+.24*Math.sin(t*Math.PI)),1.6,.9,'210,245,255');
+        drawGlow(0,0,r*.85,rgb,t*t*.8);
+      } else {
+        const shock = r*(.18+2.55*wave);
+        ring(shock, r*.15*fade+.5, .28*fade,rgb);
+        ring(shock, 1.2+fade, .95*fade,'223,249,255');
+        ring(shock*.72, 2, .55*fade,rgb);
+        drawGlow(0,0,r*(1.5+wave),rgb,fade);
+        drawGlow(0,0,r*(.2+1.25*fade),'255,223,174',fade);
+        // Brief horizontal diffraction flare at peak compression.
+        const flash = Math.max(0,1-t*4);
+        if (flash) {
+          ctx.save(); ctx.scale(1,.054);
+          drawGlow(0,0,r*3.4,'220,245,255',flash);
+          ctx.restore();
+          ctx.globalAlpha = flash;
+          ctx.fillStyle = '#fff';
+          ctx.beginPath(); ctx.arc(0,0,r*.31*flash,0,TAU); ctx.fill();
+        }
+      }
+      // Stable angles and speeds keep the fragments identical in split screen.
+      const count = carrier ? 76 : 32;
+      for (let i=0;i<count;i++) {
+        const q = .5+.5*Math.sin(i*73.57+seed);
+        const angle = i*2.39996+seed+(closing ? t*t*1.6 : 1.6);
+        const c = Math.cos(angle), s = Math.sin(angle);
+        const d = r*(closing ? (1-t*t)*(.4+q*1.38) : wave*(.45+q*2.65));
+        const trail = r*(closing ? .08+.42*t : .03+.52*fade)*(.3+q);
+        const bend = closing ? trail*.62 : trail*.09;
+        ctx.globalAlpha = closing ? .4+.6*t : fade;
+        ctx.lineWidth = (carrier ? 1.4 : .8)+q;
+        ctx.strokeStyle = i%4===0 ? '#fff7dc' : i%3===0 ? '#ff9944' : 'rgb('+rgb+')';
+        ctx.beginPath(); ctx.moveTo(c*d,s*d);
+        const end = d+(closing ? trail : -trail);
+        ctx.lineTo(c*end+s*bend,s*end-c*bend); ctx.stroke();
+      }
+      ctx.restore();
+    }
+  }
+
   function updateFx(dt) {
     const items = FX.items;
     for (let i = 0; i < items.length; i++) {
@@ -4801,7 +5303,12 @@
     const burn = (o, kind, p, rate) => {
       if (!o || o.hp <= 0 || o.dead) return;
       if (dist(0, 0, o.x, o.y) >= br) return;
-      o.hp -= Math.max(0, rate) * dt;
+      const damage = Math.max(0, rate) * dt;
+      if (kind === 'argo' && damage >= o.hp) {
+        withCP(p, () => hitArgo(damage, o.x, o.y));
+        return;
+      }
+      o.hp -= damage;
       o.flash = Math.max(o.flash || 0, 0.12); o.hpShow = 2.2;
       if (kind === 'ship') {
         withCP(p, () => {
@@ -4810,7 +5317,7 @@
           if (o.hp <= 0) { o.hp = 0; die(); }
         });
       } else if (kind === 'argo') {
-        if (o.hp <= 0) { o.hp = 0; withCP(p, () => hitArgo(0.0001, o.x, o.y)); }
+        return;
       } else if (kind === 'rival') {
         if (o.hp <= 0) killRival(o);
       } else {
@@ -4946,17 +5453,14 @@
   }
 
   function die() {
+    if (G.over || CP.over) return;
     G.deathX = G.ship.x; G.deathY = G.ship.y;
     for (const pl of playerFleets()) if (G.wave > pl.store.best) pl.store.best = G.wave;
     persist();
-    for (let i = 0; i < 60; i++) {
-      const a = Math.random() * TAU, spd = rnd(60, 380);
-      partEmit(G.ship.x, G.ship.y, Math.cos(a) * spd, Math.sin(a) * spd, rnd(.4, 1.1), rnd(1.5, 4), i % 3 ? '255,180,120' : CP.style.rgb);
-    }
+    implodeShip(G.ship,CP.fid);
     G.shake = 14;
     // two players: only this pilot is out; the rescue ship arrives after a few seconds
     if (PL.length > 1) {
-      if (CP.over) return;
       CP.over = true; CP.respT = 4;
       snd('bigboom', 0.8);
       toast('☠ Player ' + (CP.id + 1) + ' hull breached — rescue inbound');
@@ -5339,18 +5843,57 @@
   }
 
   /* ---------- a colonised planet: foreground art, shield ring and life bar ---------- */
+  function stolenRaiderArt(frame) {
+    if (frame.art) return frame.art;
+    if (!fighterSheet.naturalWidth) return null;
+    const hull = fighterCell(frame.stolen);
+    const art = document.createElement('canvas');
+    art.width = art.height = 512;
+    const g = art.getContext('2d');
+    g.drawImage(hull,0,0);
+    // Keep panel shading and cut the rust paint to the original silhouette.
+    g.globalCompositeOperation = 'color';
+    g.fillStyle = frame.rust;
+    g.fillRect(0,0,512,512);
+    g.globalCompositeOperation = 'multiply';
+    g.globalAlpha = .38;
+    g.fillRect(0,0,512,512);
+    g.globalAlpha = 1;
+    g.globalCompositeOperation = 'destination-in';
+    g.drawImage(hull,0,0);
+    frame.art = art;
+    return art;
+  }
+
   function drawRaider(f) {
     if (f.hp <= 0) return;
-    const size = f.raiderMS ? 158 : 54;
+    const variants = f.raiderMS ? raiderMothers : raiderEscorts;
+    const frame = variants[f.variant] || variants[0];
+    const {x=0,y=0,stolen} = frame;
+    const size = f.raiderMS ? 158 : 54 * escortScale;
+    const cell = f.raiderMS ? 724 : 512;
+    const art = stolen ? stolenRaiderArt(frame) : (f.raiderMS ? raiderMotherArt : raiderSheet);
+    const scale = stolen ? fighterSize * escortScale / 512 : size / cell;
+    const cx = stolen ? fighterFrames[stolen][2] : cell/2;
+    const cy = stolen ? fighterFrames[stolen][3] : cell/2;
+    const power = Math.min(1,Math.hypot(f.vx,f.vy)/250);
     ctx.save();
     ctx.translate(f.x, f.y); ctx.rotate(f.a);
-    drawJet(-size*.46, 0, f.rgb, G.t, f.level, Math.min(1,Math.hypot(f.vx,f.vy)/250), f.raiderMS ? 1 : .45);
+    if (stolen) {
+      const [ports,tail] = exhaustPorts[stolen];
+      for (const port of ports) {
+        drawJet((cy-tail+3)*scale, (port-cx)*scale, f.rgb, G.t, f.level+port*.031, power, .42);
+      }
+    } else {
+      for (const [port,tail] of frame.ports) {
+        drawJet((cy-tail)*scale, (port-cx)*scale, f.rgb, G.t,
+                f.level + port*.031, power, f.raiderMS ? .98 : .48);
+      }
+    }
     ctx.rotate(Math.PI/2);
-    if (raiderSheet.naturalWidth) {
-      const cell = raiderSheet.naturalWidth/2;
+    if (stolen ? art : art.naturalWidth) {
       if (f.flash > 0) ctx.filter = 'brightness(2)';
-      ctx.drawImage(raiderSheet, f.raiderMS ? cell : 0, 0, cell, raiderSheet.naturalHeight,
-                    -size/2, -size/2, size, size);
+      ctx.drawImage(art, x,y,cell,cell, -cx*scale,-cy*scale,cell*scale,cell*scale);
     } else {
       ctx.fillStyle = '#f98332';
       ctx.beginPath(); ctx.moveTo(0,-size/2); ctx.lineTo(size*.38,size*.4);
@@ -5698,6 +6241,123 @@
   };
   const carrierSheet = new Image();
   carrierSheet.src = 'Images/Motherships.png';
+  // Left-side outlines in atlas coordinates. Mirror each around its hull.
+  // Each row gives the pivot, swing in radians, and outline vertices.
+  const carrierParts = {
+    crimson: [
+      [127,763,.045,[108,753,127,737,146,748,146,789,108,789]],
+      [135,838,.035,[104,809,135,790,162,807,162,861,141,887,104,887]],
+      [180,894,.05,[152,885,174,847,189,847,202,879,202,947,152,947]],
+      [213,935,.04,[202,911,222,911,224,963,202,963]]
+    ],
+    vulture: [
+      [697,709,.053,[699,699,693,729,673,730,658,704,643,697,624,698,609,730,586,730,586,665,643,665]],
+      [682,747,.048,[684,730,684,752,658,778,611,778,580,796,563,827,574,866,533,866,533,735,625,735]],
+      [683,824,.049,[678,797,695,829,687,846,649,871,642,900,676,962,668,992,602,992,602,870,626,831]]
+    ],
+    hornet: [
+      [1181,643,.065,[1167,635,1167,563,1220,563,1220,584,1198,611,1195,641,1185,653]],
+      [1154,698,.044,[1161,672,1156,712,1117,766,1101,808,1104,865,1070,875,1070,674]],
+      [1159,811,.046,[1150,788,1162,792,1166,826,1140,870,1141,915,1155,952,1108,952,1108,816]]
+    ]
+  };
+  const carrierLayers = new Map();
+  function buildCarrierLayers(fid, x, y, cx) {
+    const hull = document.createElement('canvas');
+    hull.width = hull.height = 512;
+    const base = hull.getContext('2d');
+    base.drawImage(carrierSheet,x,y,512,512,0,0,512,512);
+    base.globalCompositeOperation = 'destination-out';
+    const parts = [];
+    for (const [px,py,swing,points] of carrierParts[fid]) {
+      for (const side of [1,-1]) {
+        const mirror = u => cx + side * (u - x - cx);
+        const xs = [], ys = [];
+        for (let i=0; i<points.length; i+=2) {
+          xs.push(mirror(points[i]));
+          ys.push(points[i+1]-y);
+        }
+        const left = Math.min(...xs), top = Math.min(...ys);
+        const layer = document.createElement('canvas');
+        layer.width = Math.max(...xs)-left;
+        layer.height = Math.max(...ys)-top;
+        const g = layer.getContext('2d');
+        g.translate(-left,-top);
+        const path = new Path2D();
+        xs.forEach((u,i) => path.lineTo(u,ys[i]));
+        path.closePath();
+        g.clip(path);
+        g.drawImage(hull,0,0);
+        base.fill(path);
+        parts.push({layer,left,top,u:mirror(px),v:py-y,swing:side*swing});
+      }
+    }
+    const layers = {hull,parts};
+    carrierLayers.set(fid,layers);
+    return layers;
+  }
+
+  function drawCarrierIdle(ctx,fid,time) {
+    const [x,y,cx] = carrierFrames[fid];
+    const {hull,parts} = carrierLayers.get(fid) || buildCarrierLayers(fid,x,y,cx);
+    ctx.drawImage(hull,0,0);
+    parts.forEach(({layer,left,top,u,v,swing},i) => {
+      const phase = time * (1.22 + .079*i) + i*2.35;
+      ctx.save();
+      ctx.translate(u,v);
+      if (fid === 'crimson') ctx.translate(2*Math.cos(phase),5*Math.sin(phase));
+      ctx.rotate(swing*Math.sin(phase));
+      ctx.drawImage(layer,left-u,top-v);
+      ctx.restore();
+    });
+  }
+
+  // Cache Viridian's livery for both the hangar and flight. Clip the hue
+  // shift to the painted panels so the engine glow and glass stay blue.
+  const viridianCells = new Map();
+  function viridianCell(sheet) {
+    if (viridianCells.has(sheet)) return viridianCells.get(sheet);
+    const fighter = sheet === fighterSheet;
+    const turret = sheet === turretSheet;
+    const [x,y] = turret ? [turretCells.green * 512,0] : (fighter ? fighterFrames : carrierFrames).green;
+    const cell = document.createElement('canvas');
+    cell.width = cell.height = 512;
+    const g = cell.getContext('2d');
+    // Turret barrel, shoulder plates and side stripes, excluding the green lamps.
+    const paint = new Path2D(turret
+      ? 'M242 76H270V91H242Z M252 98H260V179H252Z M241 195H271V220H241Z M210 220H302V284H210Z M236 248H276V284H236Z M173 252H206V315H173Z M306 252H339V315H306Z M118 316H191V402H118Z M321 316H394V402H321Z M191 359H224V411H191Z M288 359H321V411H288Z'
+      : fighter
+      ? 'M73 40H444V365H73Z M238 141H277V165H238Z'
+      : 'M73 33H439V480H73Z M231 431H281V463H231Z M225 88H289V108H225Z M234 123H280V139H234Z M110 174H157V184H110Z M353 174H405V184H353Z');
+    g.save();
+    g.clip(paint,'evenodd');
+    if ('filter' in g) g.filter = 'hue-rotate(86deg)';
+    g.drawImage(sheet,x,y,512,512,0,0,512,512);
+    if (!('filter' in g)) {
+      g.globalCompositeOperation = 'hue';
+      g.fillStyle = '#42ff78';
+      g.fillRect(0,0,512,512);
+      g.globalCompositeOperation = 'destination-in';
+      g.drawImage(sheet,x,y,512,512,0,0,512,512);
+    }
+    g.restore();
+    paint.rect(0,0,512,512);
+    g.save();
+    g.clip(paint,'evenodd');
+    g.drawImage(sheet,x,y,512,512,0,0,512,512);
+    g.restore();
+    if (sheet === carrierSheet) {
+      // Continue the flight deck across the old badge.
+      g.drawImage(cell,220,251,11,40,237,251,19,40);
+      g.drawImage(cell,281,251,11,40,256,251,19,40);
+      g.translate(235,250);
+      g.scale(42/32,42/32);
+      g.fillStyle = '#fff';
+      g.fill(new Path2D(carrierMarks.green));
+    }
+    viridianCells.set(sheet,cell);
+    return cell;
+  }
   function drawCarrierSprite(fid, flash) {
     const frame = carrierFrames[fid];
     if (!frame || !carrierSheet.complete || !carrierSheet.naturalWidth) return false;
@@ -5707,7 +6367,13 @@
     ctx.rotate(Math.PI / 2);
     ctx.filter = flash > 0 ? 'brightness(2)' : 'none';
     ctx.imageSmoothingEnabled = true;
-    ctx.drawImage(carrierSheet, x, y, 512, 512, -cx * scale, -cy * scale, carrierSize, carrierSize);
+    if (carrierParts[fid]) {
+      ctx.scale(scale,scale);
+      ctx.translate(-cx,-cy);
+      drawCarrierIdle(ctx,fid,G.t);
+    }
+    else if (fid === 'green') ctx.drawImage(viridianCell(carrierSheet), -cx * scale, -cy * scale, carrierSize, carrierSize);
+    else ctx.drawImage(carrierSheet, x, y, 512, 512, -cx * scale, -cy * scale, carrierSize, carrierSize);
     ctx.restore();
     return true;
   }
@@ -5718,6 +6384,7 @@
     crimson: [274,464], vulture: [256,472], hornet: [238,468]
   };
   const carrierSize = 216, fighterSize = 72;
+  const escortScale = 1.1;
   function drawCarrierExhaust(ship, t) {
     const fid = ship.fid || ship.f.id;
     const [, , cx, cy] = carrierFrames[fid];
@@ -5829,13 +6496,78 @@
   }
 
   // Turret cells face up. Split each at the barrel collar for multi-shot upgrades.
+  // Three silhouettes per fitting. Bounds exclude the other rows' glow.
+  const humanParts = new Image(), alienParts = new Image();
+  humanParts.src = 'Images/HumanAttachments.png';
+  alienParts.src = 'Images/AlienAttachments.png';
+  const humanFittings = {
+    fins: [[378,340,102,81],[660,329,153,95],[957,313,210,112]],
+    coils: [[370,459,119,76],[653,448,167,94],[940,439,244,104]],
+    tractor: [[381,568,95,80],[670,557,132,97],[983,550,158,106]],
+    repair: [[382,677,95,87],[672,670,129,104],[983,659,158,115]],
+    bank: [[378,797,102,93],[657,789,159,103],[947,777,230,116]],
+    plate: [[367,928,120,70],[639,922,192,81],[947,905,230,110]]
+  };
+  const alienFittings = {
+    fins: [[441,320,113,84],[649,309,165,97],[876,302,213,106]],
+    coils: [[439,437,119,81],[645,430,173,89],[866,421,239,98]],
+    tractor: [[445,548,106,77],[645,540,174,88],[864,533,243,101]],
+    repair: [[444,650,108,86],[641,649,178,90],[864,644,243,101]],
+    bank: [[451,774,95,93],[643,764,168,109],[864,754,243,124]],
+    plate: [[439,903,118,89],[633,896,184,103],[862,890,248,114]]
+  };
+
+  function drawFitting(fid, part, level, max, x, y, width, height) {
+    if (!(level > 0)) return;
+    const alien = !!carrierParts[fid];
+    const sheet = alien ? alienParts : humanParts;
+    if (!sheet.complete || !sheet.naturalWidth) return;
+    const progress = clamp(level / max, 0, 1);
+    const tier = Math.ceil(progress * 3) - 1;
+    const [sx,sy,sw,sh] = (alien ? alienFittings : humanFittings)[part][tier];
+    // Fit within a fixed mount. Higher tiers get wider without covering neighbours.
+    const scale = Math.min(width/sw, height/sh) * (.73 + .27*progress);
+    const w = sw*scale, h = sh*scale;
+    ctx.drawImage(sheet,sx,sy,sw,sh,x-w/2,y-h/2,w,h);
+  }
+
+  // Distances from each centreline to the armour and aft cooling mounts.
+  const hardpoints = {
+    argo:    [43,32,17], green:   [43,31,16], kestrel: [43,28,17],
+    crimson: [36,29,17], vulture: [36,27,15], hornet:  [33,27,15]
+  };
+  function drawFittings(fid, carrier, up) {
+    const [shoulder,stern,wing] = hardpoints[fid];
+    ctx.save();
+    ctx.rotate(Math.PI/2);
+    if (carrier) {
+      // Keep the landing strip insignia clear between the paired fittings.
+      for (const side of [-1,1]) {
+        drawFitting(fid,'plate',up.marmor,8,side*shoulder,1,29,18);
+        drawFitting(fid,'fins',up.mrate,12,side*stern,44,26,16);
+      }
+      drawFitting(fid,'tractor',up.mtractor,8,-12,31,21,15);
+      drawFitting(fid,'repair',up.mrepair,8,12,31,21,15);
+      drawFitting(fid,'bank',up.mcapacitor,12,0,66,29,16);
+    } else {
+      for (const side of [-1,1]) {
+        drawFitting(fid,'plate',up.hull,12,side*wing,carrierParts[fid] ? -2 : 5,11,7);
+      }
+      drawFitting(fid,'fins',up.rate,12,0,8,14,7);
+      drawFitting(fid,'bank',up.capacitor,12,0,16,13,7);
+    }
+    ctx.restore();
+  }
+
   const turretCells = { argo:0, green:1, kestrel:2, crimson:3, vulture:4, hornet:5 };
   const turretSheet = new Image();
   turretSheet.src = 'Images/Turrets.png';
   function drawShipTurret(ship, fid, carrier, shots, damage, rate) {
     const cell = turretCells[fid];
     if (cell === undefined || !turretSheet.complete || !turretSheet.naturalWidth) return;
-    const sx = (cell % 3) * 512, sy = Math.floor(cell / 3) * 512;
+    const art = fid === 'green' ? viridianCell(turretSheet) : turretSheet;
+    const sx = art === turretSheet ? (cell % 3) * 512 : 0;
+    const sy = art === turretSheet ? Math.floor(cell / 3) * 512 : 0;
     const aim = ship.taim ?? ship.aim ?? ship.a;
     const count = clamp(shots || 1, 1, 6);
     const age = G.t - (ship.firedAt ?? -1);
@@ -5854,7 +6586,7 @@
     for (let i=0; i<count; i++) {
       const offset = (i - (count - 1) / 2) * spacing;
       const tip = -reach + Math.abs(offset) * 0.36;
-      ctx.drawImage(turretSheet, sx+235, sy+48, 42, 166,
+      ctx.drawImage(art, sx+235, sy+48, 42, 166,
                     offset-width/2, tip, width, -tip-12);
       ctx.fillStyle = FLEETS[fid].col;
       for (let j=0; j<Math.min(rate || 0, 4); j++) {
@@ -5869,7 +6601,8 @@
         ctx.restore();
       }
     }
-    ctx.drawImage(turretSheet, sx+100, sy+214, 312, 260, -156, -126, 312, 260);
+    ctx.drawImage(art, sx+100, sy+214, 312, 260, -156, -126, 312, 260);
+    drawFitting(fid,'coils',damage,12,0,-12,184,96);
     ctx.restore();
   }
 
@@ -5894,6 +6627,7 @@
                 dmg: g('mdamage'), rate: g('mrate') };
 
     drawCarrierExhaust(rv, t);
+    drawSolarPanels(rv, rv.f.id, true, mup.msolar);
 
     const carrierReady = drawCarrierSprite(rv.f.id, rv.flash);
     if (!carrierReady) {
@@ -5990,6 +6724,7 @@
       ctx.beginPath(); ctx.ellipse(34, 0, 26, 18, 0, 0, TAU); ctx.stroke();
     }
 
+    drawFittings(rv.f.id, true, mup);
     drawShipTurret(rv, rv.f.id, true, L.cannons, L.dmg, L.rate);
     ctx.restore();
 
@@ -6096,6 +6831,14 @@
     for (let i = 0; i < items.length; i += 2) rows.push(items.slice(i, i + 2).join(' · '));
     if (!rows.length) rows.push('no fittings');
     return rows;
+  }
+
+  // Match the two aft emitters in drawFittings, in world space.
+  function beamSource(ship, repair) {
+    const up = storeOfHome(ship)?.mup || ship.mup;
+    if (!(repair ? up?.mrepair : up?.mtractor)) return ship;
+    const c = Math.cos(ship.a), s = Math.sin(ship.a), side = repair ? 12 : -12;
+    return { x:ship.x - 31*c - side*s, y:ship.y - 31*s + side*c };
   }
 
   // flickering repair ray, shared by escorts, the player ship and the mothership
@@ -6205,7 +6948,8 @@
     cell.width = cell.height = 512;
     const g = cell.getContext('2d');
     const [x,y] = fighterFrames[fid];
-    g.drawImage(fighterSheet, x,y,512,512, 0,0,512,512);
+    if (fid === 'green') g.drawImage(viridianCell(fighterSheet),0,0);
+    else g.drawImage(fighterSheet, x,y,512,512, 0,0,512,512);
     // Nerith has a bare nozzle and no painted exhaust to mask.
     if (fid === 'vulture') { fighterCells.set(fid, cell); return cell; }
     const [ports, top] = exhaustPorts[fid];
@@ -6272,6 +7016,7 @@
     ctx.rotate(f.a);
     const rgb = f.home ? f.home.rgb : '255,150,120';
 
+    ctx.scale(escortScale, escortScale);
     drawFighterExhaust(f, f.fid, eng, escortSpeed(eng));
 
     drawSolarPanels(f, f.fid, false, solar);
@@ -6287,6 +7032,7 @@
       ctx.closePath(); ctx.fill(); ctx.stroke();
     }
 
+    drawFittings(f.fid, false, up);
     drawShipTurret(f, f.fid, false, 1 + multi, dmg, rate);
 
     // deep scanner: a small dish on the dorsal fin
@@ -6322,7 +7068,8 @@
     // repair beam from her mother while she is being patched up
     const mship = f.home;
     if (f.docked && f.healing > 0.05 && mship && mship.hp !== 0 && f.hp < f.maxHp) {
-      repairBeam(mship.x, mship.y, f.x, f.y, rgb, f.healing);
+      const source = beamSource(mship, true);
+      repairBeam(source.x, source.y, f.x, f.y, rgb, f.healing);
     }
 
     // health pip
@@ -6355,16 +7102,17 @@
     ctx.setLineDash([]);
 
     // beams reaching out to the ore she is gathering
+    const tractor = beamSource(m, false);
     for (const p of G.pickups) {
       const dd = dist(m.x, m.y, p.x, p.y);
       if (dd > TR) continue;
       const k = 1 - Math.min(dd / TR, 1);
-      const lg = ctx.createLinearGradient(m.x, m.y, p.x, p.y);
+      const lg = ctx.createLinearGradient(tractor.x, tractor.y, p.x, p.y);
       lg.addColorStop(0, 'rgba(' + m.rgb + ',' + (0.30 * k + 0.08).toFixed(3) + ')');
       lg.addColorStop(1, 'rgba(' + m.rgb + ',' + (0.55 * k).toFixed(3) + ')');
       ctx.strokeStyle = lg;
       ctx.lineWidth = 1 + 2.2 * k;
-      ctx.beginPath(); ctx.moveTo(m.x, m.y); ctx.lineTo(p.x, p.y); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(tractor.x, tractor.y); ctx.lineTo(p.x, p.y); ctx.stroke();
     }
 
     // docking ring
@@ -6382,6 +7130,7 @@
     ctx.rotate(m.a);
 
     drawCarrierExhaust(m, t);
+    drawSolarPanels(m, m.fid, true, mu.msolar);
 
     const carrierReady = drawCarrierSprite(m.fid, m.flash);
     if (!carrierReady) {
@@ -6433,6 +7182,7 @@
       ctx.beginPath(); ctx.ellipse(30, 0, 13, 7, 0, 0, TAU); ctx.fill();
     }
 
+    drawFittings(m.fid, true, mu);
     drawShipTurret(m, m.fid, true, d.argoShots, g('mdamage'), g('mrate'));
 
     ctx.restore();
@@ -6688,12 +7438,12 @@
       for (const pp of playerFleets()) {
         if (!emberFor(pp.fid)) continue;
         if (pp.mother && pp.mother.hp > 0) pulse(pp.mother, 54);
-        for (const f of G.foes) if (f.hp > 0 && f.fid === pp.fid) pulse(f, 14);
+        for (const f of G.foes) if (f.hp > 0 && f.fid === pp.fid) pulse(f, 14 * escortScale);
       }
       for (const rv of G.rivals) {
         if (rv.dead || !emberFor(rv.f.id)) continue;
         pulse(rv, 58);
-        for (const f of G.foes) if (f.hp > 0 && f.fid === rv.f.id) pulse(f, 14);
+        for (const f of G.foes) if (f.hp > 0 && f.fid === rv.f.id) pulse(f, 14 * escortScale);
       }
     }
 
@@ -6738,6 +7488,7 @@
     }
     ctx.globalAlpha = 1;
     drawFx();
+    drawImplosions(onScreen);
 
     // repair beams from allied motherships that are healing another fleet
     if (TUNE.allyRepairBeams !== false) for (const b of G.allyBeams || []) repairBeam(b.hx, b.hy, b.tx, b.ty, b.rgb, 0.9);
@@ -6757,6 +7508,7 @@
       ctx.rotate(s.a);
       if (G.invuln > 0) ctx.globalAlpha = 0.45 + 0.45 * Math.abs(Math.sin(G.t * 22));
 
+      ctx.scale(escortScale, escortScale);
       drawFighterExhaust(s, pp.fid, up.engine, dd.topSpeed);
 
       drawSolarPanels(s, pp.fid, false, up.solar);
@@ -6798,6 +7550,8 @@
         }
       }
 
+      drawFittings(pp.fid, false, up);
+
       // ---- deep scanner mast with a blinking beacon
       if (up.luck > 0) {
         const blink = 0.5 + 0.5 * Math.sin(G.t * 6);
@@ -6814,7 +7568,7 @@
       drawShipTurret(s, pp.fid, false, dd.shots, up.damage, up.rate);
       ctx.restore();
 
-      if (emberFor(pp.fid)) drawEmberCore(s, 14);
+      if (emberFor(pp.fid)) drawEmberCore(s, 14 * escortScale);
 
       // ---- aiming reticle when the second stick is held
       if (s.aiming) {
@@ -6838,7 +7592,8 @@
 
     // repair ray from MS Argo while she patches the player up
     if (s.hp > 0 && G.mother && G.mother.hp > 0 && ((G.docked && s.hp < s.maxHp) || (G.dockHeal || 0) > 0.05 || (dist(s.x, s.y, G.mother.x, G.mother.y) < 300 && s.hp < s.maxHp))) {
-      repairBeam(G.mother.x, G.mother.y, s.x, s.y, pp.style.rgb, G.docked ? 1 : clamp(G.dockHeal || 0, 0, 1));
+      const source = beamSource(G.mother, true);
+      repairBeam(source.x, source.y, s.x, s.y, pp.style.rgb, G.docked ? 1 : clamp(G.dockHeal || 0, 0, 1));
     }
 
     // player hull bar, only while recently hit
@@ -6949,6 +7704,7 @@
 
   // Shared 32-unit insignias traced from the planet dossiers.
   const planetMarks = {
+    Lumina: 'M16 0Q17 13 27 15Q18 16 16 25Q14 16 5 15Q15 13 16 0Z M2 13Q4 5 13 2L10 6Z M30 13Q28 5 19 2L22 6Z M0 15L10 19L16 32L5 24L10 25Z M32 15L22 19L16 32L27 24L22 25Z',
     Sun: 'M16 0L19 8 27 5 24 13 32 16 24 19 27 27 19 24 16 32 13 24 5 27 8 19 0 16 8 13 5 5 13 8Z M9 16A7 7 0 1 0 23 16A7 7 0 1 0 9 16Z M16 11L21 16 16 21 11 16Z',
     Ember: 'M3 10 L3 20 16 31 29 20 29 10 25 6 25 18 16 25 7 18 7 6Z M16 1 Q23 10 18 13 L23 10 Q25 16 18 21 Q20 17 15 13 Q13 18 14 21 Q6 17 11 9 L13 12Z',
     Cinder: 'M13 16 A3 3 0 1 0 19 16 A3 3 0 1 0 13 16 M12 13 Q11 1 26 5 Q16 6 12 13 M17 11 Q28 6 31 19 Q26 11 17 11 M21 15 Q30 23 18 30 Q24 22 21 15 M19 20 Q15 32 4 24 Q14 26 19 20 M13 20 Q1 21 2 9 Q5 17 13 20 M11 16 Q1 8 15 1 Q8 8 11 16',
@@ -6966,7 +7722,7 @@
   // Deck insignias simplified for small, upright edge markers.
   const carrierMarks = {
     argo: 'M16 8L18 11L17 14L19 19L16 28L13 19L15 14L14 11Z M0 5L12 11L13 15L3 11Z M3 13L12 17L11 20L6 18Z M7 20L12 22L13 25Z M32 5L20 11L19 15L29 11Z M29 13L20 17L21 20L26 18Z M25 20L20 22L19 25Z',
-    green: 'M16 0L30 7V24L16 32L2 24V7Z M16 4L8 8L16 12L24 8Z M5 11V22L14 27V16Z M27 11L18 16V27L27 22Z M16 6L19 8L16 10L13 8Z',
+    green: 'M16 0L21 10L16 25L11 10Z M1.5 10.5L10.5 16L15.5 32L12 27L3.5 21.5Z M30.5 10.5L21.5 16L16.5 32L20 27L28.5 21.5Z',
     kestrel: 'M4 10Q19 -1 28 9L32 14L25 13L29 16L19 25L12 28L18 21L3 28L13 17L0 16L8 12L17 13L13 10Z M21 8L24 11L26 8Z',
     crimson: 'M10 4L16 1L22 4L19 11L14 13Z M14 5L17 8L19 5Z M4 7L8 6L11 13L5 14L2 11Z M23 6L29 8L26 13L22 12Z M24 15L30 14L32 20L26 22L21 19Z M18 22L23 27L17 31L11 29L12 24Z M1 18L7 16L11 20L6 25L1 23Z M14 16L17 14L19 18L15 20Z',
     vulture: 'M0 10Q3 19 10 16Q3 4 19 2L27 5Q10 3 12 14Q22 -1 32 14Q25 9 21 15Q29 23 19 28Q23 19 17 19Q13 30 1 24Q10 25 12 21Q0 24 0 10Z M4 27Q13 31 18 23Q17 35 4 27Z',
@@ -7159,7 +7915,11 @@
     setCP(P1);
     if (G.startScreen) {
       startPoll();
-      if (G.startScreen) { raf = requestAnimationFrame(frame); return; }
+      if (G.startScreen) {
+        animatePreviews(ts / 1000);
+        raf = requestAnimationFrame(frame);
+        return;
+      }
     } else pollGamepad();
     if (!last) last = ts;
     let dt = (ts - last) / 1000;
@@ -7176,7 +7936,7 @@
     if (G.ship && G.ship.hp > 0 && G.mother && G.mother.hp > 0) {
       const nearArgo = dist(G.ship.x, G.ship.y, G.mother.x, G.mother.y) < 300;
       if (G.ship.hp < G.ship.maxHp && (G.docked || (nearArgo && live))) {
-        const healed = repairShip(G.ship, G.ship.maxHp * (G.docked ? 0.45 : 0.35) * dt,
+        const healed = repairShip(G.ship, G.ship.maxHp * (G.docked ? 0.45 : 0.35) * repairBayFactor(G.mother) * dt,
           playerOre, setPlayerOre, msEnGet, msEnSet, TUNE.msRepairEnergy);
         if (healed > 0) G.dockHeal = 1;
         else if (!(G.repairHintT > 0)) {
@@ -7192,7 +7952,10 @@
     setCP(P1);
     // frozen (pause menu, tweak screen, docked/shop): nothing advances, and the
     // frame is only redrawn when something changed, so pausing costs no CPU at all
-    if (!live) {
+    const deathFx = G.over && !G.running && implosions.length > 0;
+    if (live || deathFx) advanceImplosions(dt);
+    if (deathFx) G.shake = Math.max(0,G.shake-dt*42);
+    if (!live && !deathFx) {
       if (!G.needDraw && !G.startScreen) { raf = requestAnimationFrame(frame); return; }
       G.needDraw = false;
     }
@@ -7521,6 +8284,31 @@
   /* ---------- diplomacy tab: one row per other fleet ---------- */
   const DIP_AMOUNTS = [10, 25, 50, 100, 250, 500, 1000];
 
+  function fleetIcon(fleet) {
+    const mark = carrierMarks[fleet.id] || 'M16 2C0 2 0 22 9 23V29H23V23C32 22 32 2 16 2Z M7 12H14V18H7Z M18 12H25V18H18Z';
+    return '<svg class="fleetMark" viewBox="0 0 32 32" aria-hidden="true"><path fill="' +
+      (fleet.col || '#ff8449') + '" fill-rule="evenodd" d="' + mark + '"/></svg>';
+  }
+
+  const dipSymbols = {
+    amount: '<path d="M2 7h6m4 0h10M2 17h11m4 0h5M8 4h4v6H8zM13 14h4v6h-4z"/>',
+    accept: '<path d="M3 12l6 6L21 5"/>',
+    reject: '<path d="M5 5l14 14M19 5L5 19"/>',
+    war: '<path d="M3 3l4 1 13 16M21 3l-4 1L4 20M3 14l7 7m4 0 7-7"/>',
+    peace: '<path d="M5 21L18 6M14 10V5l6-3v5l-6 3ZM9 15L5 12V6l4 3v6ZM10 16l5-3h6l-4 4-7-1Z"/>',
+    ally: '<path d="M10 15l-1 1a4 4 0 0 1-6-6l4-4a4 4 0 0 1 6 0M14 9l1-1a4 4 0 0 1 6 6l-4 4a4 4 0 0 1-6 0M8 14l8-5"/>'
+  };
+  const dipStates = {
+    war: { label:'At war', color:'#ff9c9c' },
+    peace: { label:'At peace', color:'#9fd8ff' },
+    ally: { label:'Allied', color:'#8ff0b0' }
+  };
+  function dipIcon(key) {
+    const state = dipStates[key];
+    const attrs = state ? 'role="img" aria-label="' + state.label + '" style="color:' + state.color + '"' : 'aria-hidden="true"';
+    return '<svg class="dipMark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" ' + attrs + '>' + dipSymbols[key] + '</svg>';
+  }
+
   function renderDiplomacyShop(list, p) {
     const me = p.fid || 'argo';
     if (!DIP_IDS.includes(me)) p.fid = me; // fallback
@@ -7537,7 +8325,7 @@
       const row = document.createElement('div');
       row.className = 'urow diphead';
       row.style.cssText = 'border-color:transparent;background:rgba(255,255,255,.012);padding:7px 10px';
-      row.innerHTML = '<div class="uico" style="color:' + (col || '#9fd8ff') + '">' + (html.icon || '▣') + '</div>' +
+      row.innerHTML = '<div class="uico" style="color:' + (col || '#9fd8ff') + '">' + html.icon + '</div>' +
         '<div class="umeta"><div class="uname" style="color:' + (col || '#9fd8ff') + '">' + html.name + '</div>' +
         (html.sub ? '<div class="udesc">' + html.sub + '</div>' : '') + '</div>';
       list.appendChild(row);
@@ -7558,6 +8346,32 @@
       return { row, btn };
     };
 
+    const ids = DIP_IDS.filter(id => id !== me && (isPlayerFid(id) || !!rivalOfFleet(id)));
+    const title = document.createElement('div');
+    title.className = 'diptitle';
+    title.textContent = 'Diplomacy ratings';
+    if (giftMultiplier(me) > 1) {
+      const perk = document.createElement('small');
+      perk.textContent = 'Metropolis · +' + TUNE.metroGiftBonus + '% from gifts';
+      title.appendChild(perk);
+    }
+    const ratings = document.createElement('div');
+    ratings.className = 'dipratings';
+    for (const id of ids) {
+      const fleet = DIP_FLEET(id);
+      if (!fleet) continue;
+      const r = rating(me,id);
+      const color = r >= 10 ? '#8ff0b0' : r <= -10 ? '#ffa09a' : '#d7e5f6';
+      const card = document.createElement('div');
+      card.className = 'diprating';
+      card.style.color = fleet.col;
+      card.innerHTML = '<strong>' + fleetIcon(fleet) + fleet.name.replace(/^MS /,'') + '</strong>' +
+        '<b style="color:' + color + '">' + fmtRating(r) + '</b>' +
+        '<small style="color:' + color + '">' + standing(r) + '</small>';
+      ratings.appendChild(card);
+    }
+    list.append(title,ratings);
+
     // ---- offers waiting for this player's answer ----
     const mine = (G.offers || []).filter(o => o.to === me);
     if (mine.length) {
@@ -7570,10 +8384,10 @@
         const fr = DIP_FLEET(o.from);
         const nm = fr ? fr.name : o.from;
         const col = fr ? fr.col : '#fff';
-        headRow({ icon: '\u2709', name: nm + ' <span style="color:#ffd98a;font-size:11px;font-weight:700">' +
-            (o.want === 'ally' ? '\ud83e\udd1d PROPOSES AN ALLIANCE' : '\ud83d\udd4a OFFERS A TRUCE') + '</span>',
+        headRow({ icon: fleetIcon(fr || {id:o.from,col}), name: nm + ' <span style="color:#ffd98a;font-size:11px;font-weight:700">' +
+            dipIcon(o.want === 'ally' ? 'ally' : 'peace') + (o.want === 'ally' ? ' PROPOSES AN ALLIANCE' : ' OFFERS A TRUCE') + '</span>',
             sub: 'Rating ' + fmtRating(rating(me, o.from)) }, col);
-        actRow('\u2714', '#8ff0b0', 'Accept ' + (o.want === 'ally' ? 'alliance' : 'truce') + ' from ' + nm,
+        actRow(dipIcon('accept'), '#8ff0b0', 'Accept ' + (o.want === 'ally' ? 'alliance' : 'truce') + ' from ' + nm,
           'Forms the agreement straight away', 'Accept', () => {
             clearOffers(o.from, me);
             setRelation(o.from, me, o.want);
@@ -7581,7 +8395,7 @@
             toast(o.want === 'ally' ? 'Alliance formed with ' + nm : 'Truce agreed with ' + nm);
             snd('buy', 1); persist(); renderAllShops();
           });
-        actRow('\u2716', '#ff9c9c', 'Reject ' + nm + '\u2019s offer', 'Slightly lowers the rating', 'Reject', () => {
+        actRow(dipIcon('reject'), '#ff9c9c', 'Reject ' + nm + '\u2019s offer', 'Slightly lowers the rating', 'Reject', () => {
             clearOffers(o.from, me);
             addRating(o.from, me, -TUNE.dipRejectOffer);
             toast(nm + ' is turned away');
@@ -7591,33 +8405,13 @@
       const sp = document.createElement('div'); sp.style.height = '6px'; list.appendChild(sp);
     }
 
-    // ---- ratings: every other fleet's standing with you ----
-    const liveIds = () => DIP_IDS.filter(id => id !== me && (isPlayerFid(id) || !!rivalOfFleet(id)));
-    {
-      const rw = document.createElement('div');
-      rw.className = 'dipratings';
-      rw.style.cssText = 'display:flex;flex-wrap:wrap;gap:5px;margin:0 2px 9px';
-      liveIds().forEach(id => {
-        const f = DIP_FLEET(id); if (!f) return;
-        const r = Math.round(rating(me, id));
-        const c = r >= 25 ? '#8ff0b0' : r <= -25 ? '#ff9c9c' : '#cfd8e3';
-        const chip = document.createElement('span');
-        chip.style.cssText = 'font-size:10.5px;font-weight:700;padding:2px 6px;border-radius:7px;' +
-          'background:rgba(255,255,255,.05);color:' + f.col + ';white-space:nowrap';
-        chip.innerHTML = f.name.replace('MS ', '') + ' <span style="color:' + c + '">' + fmtRating(r) + '</span>';
-        rw.appendChild(chip);
-      });
-      list.appendChild(rw);
-    }
-
-    const ids = DIP_IDS.filter(id => id !== me && (isPlayerFid(id) || !!rivalOfFleet(id)));
     ids.forEach(id => {
       const f = DIP_FLEET(id);
       if (!f) return;
       const rel = relation(me, id);
-      const badge = rel === 'ally' ? '🤝 ALLIED' : rel === 'peace' ? '🕊 AT PEACE' : '⚔ AT WAR';
-      const badgeCol = rel === 'ally' ? '#8ff0b0' : rel === 'peace' ? '#9fd8ff' : '#ff9c9c';
-      headRow({ icon: '▣',
+      const badge = dipIcon(rel) + ' ' + dipStates[rel].label.toUpperCase();
+      const badgeCol = dipStates[rel].color;
+      headRow({ icon: fleetIcon(f),
         name: f.name + ' <span style="color:' + badgeCol + ';font-size:11px;font-weight:700">' + badge + '</span>',
         sub: (f.rival ? 'Rival fleet' : 'Player fleet') + ' \u00b7 strength ' + Math.round(fleetPower(id)) +
              ' \u00b7 rating ' + fmtRating(rating(me, id)) }, f.col);
@@ -7628,35 +8422,35 @@
       const ai = DIP_AMOUNTS.findIndex(v => v >= amt0);
       const cur = ai >= 0 ? DIP_AMOUNTS[ai] : amt0;
       p.dipAmt = cur;
-      actRow('◈', '#ffd98a', 'Amount: ◈ ' + cur, 'Amount sent by Send ore / Send crystal \u00b7 Step',
+      actRow(dipIcon('amount'), '#ffd98a', 'Amount: ' + cur, 'Amount sent by Send ore / Send crystal \u00b7 Step',
         'Step \u25b8', () => {
           const i = DIP_AMOUNTS.indexOf(p.dipAmt || 100);
           p.dipAmt = DIP_AMOUNTS[(i + 1 + DIP_AMOUNTS.length) % DIP_AMOUNTS.length];
           renderAllShops(); applyShopSel(p);
         });
 
-      actRow('\u27a4', '#7ef0c4', 'Send ore to ' + f.name, '◈ ' + cur + ' ore from your bank', 'Send ore', () => {
-        const amt = Math.max(1, Math.floor(+((p.dipAmt || 100)) || 0));
-        if (save.ore < amt) { toast('Not enough ore'); snd('deny', 0.4); return; }
-        save.ore -= amt;
-        if (recipient) recipient.ore += amt;
-        addRating(me, id, Math.min(TUNE.dipOreGain, amt / TUNE.dipOrePer));
+      function sendGift(resource) {
+        const amount = Math.max(1, Math.floor(p.dipAmt || 100));
+        if (!recipient || (p.store[resource] || 0) < amount) {
+          toast('Not enough ' + resource);
+          snd('deny', 0.4);
+          return;
+        }
+        p.store[resource] -= amount;
+        recipient[resource] = (recipient[resource] || 0) + amount;
+        const {gain,total} = rewardGift(me,id,resource,amount);
         setOreUI(); persist(); renderAllShops(); snd('buy', 0.7);
-        toast('Sent ' + amt + ' ore to ' + f.name);
-      });
-
-      actRow('\u2756', '#9fe8ff', 'Send crystal to ' + f.name, '❖ ' + cur + ' crystal from your bank', 'Send crystal', () => {
-        const amt = Math.max(1, Math.floor(+((p.dipAmt || 100)) || 0));
-        if ((save.crystal || 0) < amt) { toast('Not enough crystal'); snd('deny', 0.4); return; }
-        save.crystal = (save.crystal || 0) - amt;
-        if (recipient) recipient.crystal = (recipient.crystal || 0) + amt;
-        addRating(me, id, Math.min(TUNE.dipCrystalGain, amt / TUNE.dipCrystalPer));
-        setOreUI(); persist(); renderAllShops(); snd('buy', 0.7);
-        toast('Sent ' + amt + ' crystal to ' + f.name);
-      });
+        toast('Sent ' + amount + ' ' + resource + ' to ' + f.name +
+          ' · Rating ' + (gain === 0 ? '+0' : fmtRating(gain)) +
+          ' · Total ' + fmtRating(total) + ' (' + standing(total) + ')', 2600);
+      }
+      actRow('◈', '#7ef0c4', 'Send ore to ' + f.name, '◈ ' + cur + ' ore from your bank',
+        'Send ore', () => sendGift('ore'));
+      actRow('❖', '#9fe8ff', 'Send crystal to ' + f.name, '❖ ' + cur + ' crystal from your bank',
+        'Send crystal', () => sendGift('crystal'));
 
       if (rel === 'war') {
-        actRow('🕊', '#9fd8ff', 'Negotiate peace with ' + f.name,
+        actRow(dipIcon('peace'), '#9fd8ff', 'Negotiate peace with ' + f.name,
           'A rival agrees when you are not clearly weaker than her', 'Negotiate', () => {
           if (negotiate(me, id, 'peace')) { setRelation(me, id, 'peace'); addRating(me, id, TUNE.dipTruceGain); clearOffers(id, me); toast(f.name + ' agrees to a truce'); snd('buy', 0.8); }
           else { addRating(me, id, -TUNE.dipRefuseTruce); toast(f.name + ' refuses a truce'); snd('deny', 0.4); }
@@ -7664,7 +8458,7 @@
         });
       }
       if (rel === 'peace') {
-        actRow('🤝', '#8ff0b0', 'Negotiate alliance with ' + f.name,
+        actRow(dipIcon('ally'), '#8ff0b0', 'Negotiate alliance with ' + f.name,
           'Alliance shares perks and repairs between your fleets', 'Negotiate', () => {
           if (negotiate(me, id, 'ally')) { setRelation(me, id, 'ally'); addRating(me, id, TUNE.dipAllyGain); clearOffers(id, me); toast('Alliance formed with ' + f.name); snd('buy', 1); }
           else { addRating(me, id, -TUNE.dipDeclineAlly); toast(f.name + ' declines an alliance'); snd('deny', 0.4); }
@@ -7672,7 +8466,7 @@
         });
       }
       if (rel !== 'war') {
-        actRow('⚔', '#ff9c9c', 'Declare war on ' + f.name, 'Ends peace/alliance and lowers the rating',
+        actRow(dipIcon('war'), '#ff9c9c', 'Declare war on ' + f.name, 'Ends peace/alliance and lowers the rating',
           'Declare war', () => {
           setRelation(me, id, 'war'); addRating(me, id, -TUNE.dipDeclareWar); clearOffers(id, me); toast('War declared on ' + f.name); snd('deny', 0.5);
           persist(); renderAllShops();
@@ -7694,26 +8488,25 @@
       const tb = document.createElement('table');
       tb.style.cssText = 'border-collapse:collapse;font-size:10px;width:100%';
       const short = id => { const f = DIP_FLEET(id); return f ? f.name.replace('MS ', '') : id; };
-      const sym = rel => rel === 'ally' ? '🤝' : rel === 'peace' ? '🕊' : '⚔';
       let h = '<tr><td></td>' + tids.map(id => {
         const f = DIP_FLEET(id);
-        return '<td style="padding:2px 3px;text-align:center;font-weight:700;color:' + (f ? f.col : '#fff') + '">' + short(id) + '</td>';
+        return '<td style="padding:2px 3px;text-align:center;font-weight:700;color:' + (f ? f.col : '#fff') + '">' + fleetIcon(f) + '<br>' + short(id) + '</td>';
       }).join('') + '</tr>';
       tids.forEach(a => {
         const fa = DIP_FLEET(a);
-        h += '<tr><td style="padding:2px 4px;font-weight:700;color:' + (fa ? fa.col : '#fff') + ';white-space:nowrap">' + short(a) + '</td>' +
+        h += '<tr><td style="padding:2px 4px;font-weight:700;color:' + (fa ? fa.col : '#fff') + ';white-space:nowrap">' + fleetIcon(fa) + ' ' + short(a) + '</td>' +
           tids.map(b => {
             if (a === b) return '<td style="padding:2px 3px;text-align:center;color:#667">·</td>';
             const rel = relation(a, b);
-            const c = rel === 'ally' ? '#8ff0b0' : rel === 'peace' ? '#9fd8ff' : '#ff9c9c';
-            return '<td style="padding:2px 3px;text-align:center;color:' + c + '">' + sym(rel) + '</td>';
+            return '<td style="padding:3px;text-align:center" title="' + dipStates[rel].label + '">' + dipIcon(rel) + '</td>';
           }).join('') + '</tr>';
       });
       tb.innerHTML = h;
       wrap.appendChild(tb);
       const key = document.createElement('div');
-      key.style.cssText = 'font-size:9.5px;color:#8b98a8;margin-top:4px';
-      key.textContent = '⚔ war  ·  🕊 peace  ·  🤝 allied';
+      key.className = 'dipLegend';
+      key.innerHTML = Object.keys(dipStates).map(rel =>
+        '<span>' + dipIcon(rel) + ' ' + dipStates[rel].label + '</span>').join('');
       wrap.appendChild(key);
       list.appendChild(wrap);
     }
@@ -7800,11 +8593,82 @@
     applyShopSel(p);
   }
 
+  const libraryViewer = document.getElementById('libraryViewer');
+  const libraryReturn = document.getElementById('libraryReturn');
+  const libraryImage = libraryViewer.querySelector('img');
+  function openLibrarySheet(name, src) {
+    if (libraryViewer.open) return;
+    libraryImage.alt = name;
+    libraryImage.src = src;
+    libraryReturn.textContent = TUNE.inputMode === 'mobile' ? 'Return' : 'B - to return';
+    libraryViewer.showModal();
+  }
+  libraryReturn.onclick = () => libraryViewer.close();
+  libraryViewer.addEventListener('keydown', e => {
+    e.stopPropagation();
+    if (e.key.toLowerCase() === 'b' || e.key === 'Escape') {
+      e.preventDefault();
+      libraryViewer.close();
+    }
+  });
+
+  // Check optional faction artwork once, including when running from file://.
+  const factionSheets = new Map();
+  function renderLibrary(list, p) {
+    const grid = document.createElement('div');
+    grid.className = 'libraryList';
+    list.appendChild(grid);
+    function column(title) {
+      const section = document.createElement('section');
+      const heading = document.createElement('h3');
+      heading.textContent = title;
+      section.appendChild(heading);
+      grid.appendChild(section);
+      return section;
+    }
+    function entry(section, name, icon, src) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.innerHTML = icon;
+      button.append(name);
+      button.onclick = () => {
+        p.shopSel = shopRows(p).indexOf(button);
+        applyShopSel(p);
+        openLibrarySheet(name, src);
+      };
+      section.appendChild(button);
+      return button;
+    }
+    const planets = column('Planets');
+    for (const name of [...BODIES.map(b => b.name), 'Lumina']) {
+      const sheet = name === 'Lumina' ? 'Lumini' : name;
+      entry(planets, name, planetIcon(name), 'Images/Planet_Sheet_' + sheet + '.png');
+    }
+    const factions = column('Factions');
+    for (const fleet of [...FACTIONS, {name:'Renegades'}]) {
+      const label = fleet.name.replace(/^MS /,'').toLowerCase();
+      const name = label[0].toUpperCase() + label.slice(1);
+      const src = 'Images/Faction_Sheet_' + name + '.png';
+      const icon = fleetIcon(fleet);
+      const button = entry(factions, name, icon, src);
+      if (!factionSheets.has(src)) {
+        const image = new Image();
+        factionSheets.set(src,image);
+        image.src = src;
+      }
+      const image = factionSheets.get(src);
+      button.disabled = !image.naturalWidth;
+      if (!image.complete) image.addEventListener('load', () => { button.disabled = false; }, {once:true});
+    }
+    applyShopSel(p);
+  }
+
   function shopTabs(p) {
-    if (coop && !isCaptain(p)) return ['escort'];
+    if (coop && !isCaptain(p)) return ['escort','library'];
     const tabs = ['mother', 'colony', 'diplomacy'];
     if (!coop) tabs.unshift('escort');
     if (canTrade(p)) tabs.push('trade');
+    tabs.push('library');
     return tabs;
   }
   function renderShopBody(p) {
@@ -7819,6 +8683,7 @@
     }
     if (tab !== 'colony' && p.colonyFocus) showColonySheet(p, null);
     el('shop').setAttribute('data-room', tab);
+    el('tabLibrary').classList.toggle('on', tab === 'library');
     el('tabEscort').classList.toggle('on', tab === 'escort');
     el('tabMother').classList.toggle('on', tab === 'mother');
     const tabCol = el('tabColony');
@@ -7829,6 +8694,7 @@
     if (tabT) { tabT.style.display = tradeOk ? '' : 'none'; tabT.classList.toggle('on', tab === 'trade'); }
     list.innerHTML = '';
 
+    if (tab === 'library') { renderLibrary(list, p); return; }
     if (tab === 'colony') { renderColonyShop(list); return; }
     if (tab === 'diplomacy') { renderDiplomacyShop(list, p); return; }
     if (tab === 'trade') { renderTradeShop(list, p); return; }
@@ -7958,6 +8824,7 @@
   function shopRows(p) {
     const list = document.getElementById(p && p.id ? 'upList2' : 'upList');
     if (!list) return [];
+    if (list.querySelector('.libraryList')) return [...list.querySelectorAll('.libraryList button:enabled')];
     return [...list.querySelectorAll('.urow')].filter(r => !r.classList.contains('diphead'));
   }
   function applyShopSel(p) {
@@ -7991,6 +8858,7 @@
     }
     const r = rows[p.shopSel || 0];
     if (!r) return;
+    if (r.matches('.libraryList button')) { r.click(); return; }
     const b = r.querySelector('.buy');
     if (b && !b.disabled) b.click(); else snd('deny', 0.4);
   }
@@ -8071,6 +8939,7 @@
     { title: 'Diplomacy', items: [
       ['dipDefaultStatus', 'Status between all fleets at a new run', 0,
         [['war', 'war'], ['peace', 'peace'], ['ally', 'allied']]],
+      ['dipReservePct', 'NPC income reserved for diplomacy (% of ore and crystal)', 1],
       ['dipDefaultRating', 'Rating between all fleets at a new run', 1],
       ['allyHeal', 'Allied mothership repair: hull fraction per second', 0.01],
       ['allyHealRange', 'Allied mothership repair range', 50],
@@ -8093,7 +8962,7 @@
       ['dipRejectOffer', 'Rating lost: rejecting an offer', 1],
       ['dipSendTruceAt', 'Rival sends a truce offer at rating', 1],
       ['dipSendAllyAt', 'Rival proposes an alliance at rating', 1],
-      ['dipDropAllyAt', 'Allied rival breaks the alliance below rating -', 1],
+      ['dipDropAllyAt', 'End alliance (60s of peace) at or below rating -', 1],
       ['dipWarBelow', 'Rival declares war (peace) below rating -', 1],
       ['dipPeaceMin', 'Rival refuses a truce below rating', 1],
       ['dipPeacePower', 'Rival accepts a truce at strength ratio', 0.05],
@@ -8160,7 +9029,8 @@
     { title: 'Trader Lounge (Metropolis)', items: [
       ['tradeOreForCrystal', 'Ore paid for 1 crystal', 1],
       ['tradeCrystalForOre', 'Ore received for 1 crystal', 1],
-      ['metroRatingBonus', 'Rating bonus with all rivals while owned', 1]
+      ['metroRatingBonus', 'Rating bonus with all rivals while owned', 1],
+      ['metroGiftBonus', 'Extra diplomacy rating for ore and crystal gifts (%)', 1]
     ]},
     { title: 'Sound', items: [
       ['sfxVol', 'Sound effects volume (0 – 1.5)', 0.05],
@@ -8229,6 +9099,7 @@
           row.style.display = (TUNE.shootMode === 'backtap' && TUNE.inputMode !== 'controller') ? '' : 'none';
         } else {
           inp.type = 'number'; inp.step = step; inp.value = TUNE[k];
+          if (k === 'dipReservePct') { inp.min = 0; inp.max = 100; }
         }
         inp.dataset.key = k;
         if (TUNE[k] !== TUNE_DEF[k]) inp.classList.add('changed');
@@ -8245,6 +9116,8 @@
             tweakApply();
             return;
           }
+          if (k === 'dipReservePct' && inp.value !== '') inp.value = clamp(inp.valueAsNumber,0,100);
+          if (k === 'metroGiftBonus' && inp.valueAsNumber < 0) inp.value = 0;
           const v = parseFloat(inp.value);
           if (!isFinite(v)) return;
           TUNE[k] = v;
@@ -8312,9 +9185,13 @@
   document.getElementById('tweakSave').addEventListener('click', () => {
     saveAndCloseTweak('🎚 Tweak stats saved');
   });
-  document.getElementById('tweakWhale').addEventListener('click', () => {
+  document.getElementById('tweakAnomaly').addEventListener('click', () => {
+    const type = Number(document.getElementById('tweakAnomalyType').value);
+    const vast = bodyByName('Vast');
     closeTweak();
-    spawnLumini(bodyByName('Vast'));
+    // Allow a manual whale test to restart an active migration.
+    if (type === 5) spawnLumini(vast);
+    else spawnAnomaly(vast, type);
   });
   document.getElementById('tweakResources').addEventListener('click', () => {
     for (const { store } of playerFleets()) {
@@ -8470,6 +9347,15 @@
     toast(G.dbgRivals ? '🐞 rival stats on' : '🐞 rival stats off');
   });
   document.getElementById('closeShop').addEventListener('click', () => { setCP(P1); undock(P1); });
+  ['tabLibrary','tabLibrary2'].forEach((id,i) => {
+    document.getElementById(id).onclick = () => {
+      const p = i ? PL[1] : P1;
+      if (!p) return;
+      p.v.shopTab = 'library';
+      p.shopSel = 0;
+      renderShop(p);
+    };
+  });
   document.getElementById('tabEscort').addEventListener('click', () => { P1.v.shopTab = 'escort'; P1.shopSel = 0; renderShop(P1); });
   document.getElementById('tabMother').addEventListener('click', () => { P1.v.shopTab = 'mother'; P1.shopSel = 0; renderShop(P1); });
   document.getElementById('tabColony').addEventListener('click', () => { P1.v.shopTab = 'colony'; P1.shopSel = 0; renderShop(P1); });
@@ -8563,7 +9449,9 @@
     Object.assign(TUNE, store1.tune, { inputMode: TUNE.inputMode });
     syncFireBtn();
     // diplomacy back to the default status and rating
-    G.dip = {}; G.dipR = {}; G.offers = [];
+    G.dip = {}; G.dipR = {}; G.dipGrace = {}; G.offers = [];
+    dipNotices.length = 0;
+    clearTimeout(dipNoticeTimer); dipNoticeTimer = null;
     if (PL[0]) { PL[0].store.dip = G.dip; PL[0].store.dipR = G.dipR; }
     for (const p of playerFleets()) {
       withCP(p, () => {
@@ -8595,7 +9483,7 @@
     G.running = true; G.over = false; G.paused = false;
     G.wave = 1; G.waveGap = 0; G.t = 0;
     resetVast();
-    G.rocks = []; G.bullets = []; G.pickups = []; PARTS.clear(); FX.clear(); G.pops = [];
+    G.rocks = []; G.bullets = []; G.pickups = []; PARTS.clear(); FX.clear(); implosions.length = 0; G.pops = [];
     G.foes = []; G.ebullets = [];
     BODIES.forEach(b => { b.colony = null; });
     hide('shop'); hide('shop2');
@@ -8671,6 +9559,7 @@
           store1.tune = { ...TUNE };
         }
         if (d.dip && typeof d.dip === 'object') G.dip = d.dip;
+        if (CP === P1 && d.dipGrace && typeof d.dipGrace === 'object') G.dipGrace = {...d.dipGrace};
         if (d.dipR && typeof d.dipR === 'object') G.dipR = d.dipR;
         if (Array.isArray(d.offers)) G.offers = d.offers;
         if (d.mup && typeof d.mup === 'object') {
@@ -8692,7 +9581,7 @@
     const card = document.getElementById('slot' + k);
     const preview = document.createElement('div');
     preview.className = 'preview';
-    preview.innerHTML = '<button aria-label="Previous fleet"></button><div class="carrier"></div><button aria-label="Next fleet"></button>';
+    preview.innerHTML = '<button aria-label="Previous fleet"></button><canvas class="carrier" width="512" height="512"></canvas><button aria-label="Next fleet"></button>';
     card.insertBefore(preview, card.querySelector('.ms'));
     preview.querySelectorAll('button').forEach((el,i) => el.onclick = () => cycleFleet(k, i ? 1 : -1));
     return card;
@@ -8733,12 +9622,37 @@
     fighter: [[270,264.5,397],[257.5,267,394],[250,256.5,415],
               [273.5,234.5,405],[256,257,346],[247,234.5,405]]
   };
+  const idlePreviews = new Map();
+  function animatePreviews(time) {
+    if (!carrierSheet.complete || !carrierSheet.naturalWidth) return;
+    for (const [sprite,fid] of idlePreviews) {
+      const g = sprite.getContext('2d');
+      g.clearRect(0,0,512,512);
+      drawCarrierIdle(g,fid,time);
+      sprite.style.backgroundImage = 'none';
+    }
+  }
   function positionPreview(sprite, fid, fighter) {
+    idlePreviews.delete(sprite);
+    if (sprite.style.backgroundImage === 'none') {
+      sprite.getContext('2d').clearRect(0,0,512,512);
+      sprite.style.backgroundImage = '';
+    }
+    if (!fighter && carrierParts[fid]) idlePreviews.set(sprite,fid);
     const [x,y] = (fighter ? fighterFrames : carrierFrames)[fid];
     const bounds = fighter ? previewBounds.fighter : previewBounds.carrier;
     const [cx,cy,height] = bounds[(x + 3*y) / 512];
     const scale = (fighter ? 320 : 448) / height;
     sprite.classList.toggle('fighter', fighter);
+    if (fid === 'green') {
+      const sheet = fighter ? fighterSheet : carrierSheet;
+      if (sheet.complete && sheet.naturalWidth) {
+        sprite.getContext('2d').drawImage(viridianCell(sheet),0,0);
+        sprite.style.backgroundImage = 'none';
+      } else if (!sheet.complete) {
+        sheet.addEventListener('load', renderStart, {once:true});
+      }
+    }
     sprite.style.backgroundPosition = (x / 512 * 50) + '% ' + (y / 512 * 100) + '%';
     sprite.style.transform = 'scale(' + scale + ') translate(' +
       (50 - cx / 512 * 100) + '%, ' + (50 - cy / 512 * 100) + '%)';
@@ -8749,7 +9663,7 @@
     if (modeSelect.hidden) { coopSelected = false; captainSlot = 0; }
     classicMode.setAttribute('aria-pressed', String(!coopSelected));
     coopMode.setAttribute('aria-pressed', String(coopSelected));
-    soloButton.hidden = joinedPads().length > 0;
+    soloButton.parentElement.hidden = joinedPads().length > 0;
     soloButton.textContent = mobileSelection ? 'START' : 'SINGLE PLAYER MOBILE';
     mobileBack.hidden = !mobileSelection;
     slots.forEach((card, k) => {
