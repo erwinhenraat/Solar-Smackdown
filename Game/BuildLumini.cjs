@@ -175,5 +175,5 @@ for(const fish of [false,true]){
     const tile=pose(w,h,tau*i/n,fish);
     for(let j=0;j<h;j++)tile.copy(atlas,((floor(i/cols)*h+j)*cols+i%cols)*w*4,j*w*4,(j+1)*w*4);
   }
-  png('Images/Lumini'+(fish?'Fish':'Whale')+'.png',cols*w,n/cols*h,atlas);
+  png('Images/Creatures/Lumini'+(fish?'Fish':'Whale')+'.png',cols*w,n/cols*h,atlas);
 }

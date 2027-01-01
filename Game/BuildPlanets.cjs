@@ -18,7 +18,7 @@ function encode(file,w,h,d){
 }
 const names=['Ember','Cinder','Verdant','Juno','Metropolis','Frost','Vast','Drift'];
 
-const src=decode('Images/Planet_Surfaces.png');
+const src=decode('Images/Planets/Planet_Surfaces.png');
 const S=240,N=32,W=S*16,stride=W*4+1,atlas=Buffer.alloc(stride*W);
 const {sin,cos,hypot,floor,max,min,PI,atan2,asin,sqrt}=Math,tau=2*PI;
 const clamp=v=>max(0,min(1,v));
@@ -137,6 +137,6 @@ for(let id=0;id<8;id++){
   }
  }
 }
-encode('Images/Planets_Animated.png',W,W,atlas);
-fs.writeFileSync('Images/Planets_Animated.json',JSON.stringify(meta,null,2));
+encode('Images/Planets/Planets_Animated.png',W,W,atlas);
+fs.writeFileSync('Images/Planets/Planets_Animated.json',JSON.stringify(meta,null,2));
 
