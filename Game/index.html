@@ -239,12 +239,6 @@
   .footrow { display: flex; gap: 8px; margin-top: 14px; }
   .footrow .btn { flex: 1; justify-content: center; padding: 12px; font-size: 14px; }
 
-  .goTitle { font-size: 26px; font-weight: 800; letter-spacing: -.5px; margin: 0 0 4px; color: #ff8a8a; }
-  .goStats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0; }
-  .goStat { background: rgba(255,255,255,.04); border-radius: 12px; padding: 9px 11px; border: 1px solid rgba(140,170,255,.12); }
-  .goStat span { display: block; font-size: 11px; color: #8b9bb8; }
-  .goStat b { font-size: 17px; font-variant-numeric: tabular-nums; }
-
   .toastWrap { position: fixed; left: 0; right: 0; bottom: calc(110px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; z-index: 15; }
   body:has(:is(#shop,#shop2)[data-room="diplomacy"]:not(.hidden)) .toastWrap { z-index:30; }
   .dipratings { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(120px,100%),1fr)); gap:6px; margin:6px 0 12px; }
@@ -264,6 +258,7 @@
     background: rgba(10, 16, 32, .82); border: 1px solid rgba(126,240,196,.3); color: #7ef0c4;
     animation: pop 2.6s ease forwards;
   }
+  .toast.rebuild { animation:none; font-variant-numeric:tabular-nums; }
   @keyframes pop {
     0% { opacity: 0; transform: translateY(8px) scale(.9) }
     12% { opacity: 1; transform: translateY(0) scale(1) }
@@ -335,6 +330,10 @@
     text-transform:uppercase;
   }
   #startScreen { z-index:40; padding:0; background:#050918; backdrop-filter:none; text-align:center; }
+  #launchSplash {
+    position:fixed; inset:0; width:100%; height:100%; z-index:2147483647;
+    background:#02050e; object-fit:contain; transition:opacity .6s ease-out;
+  }
   #bridge {
     isolation:isolate; display:grid; grid-template-rows:1fr auto 1fr;
     align-items:center; justify-items:center; box-sizing:border-box;
@@ -423,7 +422,7 @@
     display:grid; grid-template-columns:var(--arrow) minmax(0,1fr) var(--arrow);
     align-items:center; justify-items:center; margin:.65cqw 0;
     background:radial-gradient(closest-side,color-mix(in srgb,var(--fleet) 16%,transparent),transparent); }
-  .preview .carrier { width:min(16cqw,29vh); max-width:100%; aspect-ratio:1; pointer-events:none; background:url('Images/Ships/Motherships.png') no-repeat; background-size:300% 200%; }
+  .preview .carrier { width:min(16cqw,29vh); max-width:100%; aspect-ratio:1; pointer-events:none; background:url('Images/Ships/Motherships_high.png') no-repeat; background-size:300% 200%; }
   #bridge button { appearance:none; border:0; border-radius:0; background:#000; color:#ffb348;
     box-shadow:none; text-shadow:none; cursor:pointer; font-family:inherit; }
   .preview button { display:grid; place-items:center; padding:0; width:var(--arrow); aspect-ratio:1; }
@@ -431,13 +430,33 @@
     clip-path:polygon(100% 0,100% 25%,50% 50%,100% 75%,100% 100%,0 50%); }
   .preview button:last-child::before { transform:scaleX(-1); }
   #bridge button:hover,#bridge button:focus-visible { outline:2px solid #ffb348; outline-offset:2px; }
+  @media(max-height:850px) {
+    body.starting #audioPrompt { top:6px; bottom:auto !important; left:6px !important;
+      transform:none !important; padding:7px !important; font-size:0; }
+    body.starting #audioPrompt::after { content:'Music'; font-size:11px; }
+  }
+  .startOptions { display:flex; flex-direction:column; align-items:center; gap:clamp(7px,1.8vh,20px); }
+  #fleetCount { display:flex; align-items:center; gap:.7em; color:white; background:#060b19ee;
+    border:1px solid #516381; border-radius:8px; padding:5px; font-size:clamp(12px,1.4cqw,18px); }
+  #bridge #fleetCount button { width:clamp(40px,4cqw,52px); height:clamp(40px,4cqw,52px);
+    font-size:1.55em; border-radius:5px; background:#192c49; touch-action:manipulation; }
+  #bridge #fleetCount button:disabled { opacity:.4; cursor:default; }
+  #fleetCount output { min-width:12em; display:grid; gap:3px; text-align:center; }
+  #fleetCount strong { letter-spacing:.08em; text-transform:uppercase; }
+  #fleetCount b { color:#ffb348; }
+  #fleetCount small { color:#bcd3ec; font-size:.84em; }
+  @media(max-height:680px) and (min-aspect-ratio:6/5) {
+    .startOptions { flex-direction:row; gap:2cqw; }
+    #bridge.mobile .startOptions { margin-left:9cqw; }
+    #bridge #modeSelect { gap:.4em; padding:.4em; }
+  }
   #modeSelect:not([hidden]) { display:flex; align-items:center; gap:1em; background:#060b19ed;
     padding:.55em 1em; font-size:clamp(10px,1.45cqw,18px); color:#c6d9f6; }
   #bridge #modeSelect button { font-size:inherit; padding:.6em; color:#c6d9f6; }
   #bridge #modeSelect [aria-pressed="true"] { background:#ffb348; color:#101526; }
-  .preview .carrier.fighter { background-image:url('Images/Ships/Fighters.png'); }
-  #bridge .soloAction .tag { margin:0 0 .55em; }
-  #bridge.mobile .soloAction .tag { display:none; }
+  .preview .carrier.fighter { background-image:url('Images/Ships/Fighters_high.png'); }
+
+
   #startSolo { padding:.8em 2em; font-size:clamp(12px,1.5cqw,19px); letter-spacing:.13em; font-weight:900; }
   @media(max-aspect-ratio: 6/5) {
     #bridge .slots { width:96%; }
@@ -478,7 +497,20 @@
   .libraryList button:is(.sel,:hover,:focus-visible):enabled { border-color:#70dbff; background:#124164df; color:white; }
   .libraryList button:disabled { filter:grayscale(1); opacity:.49; cursor:default; }
   .padHelp { color:#b8d5ef; font:600 12px/1.5 system-ui; margin:4px 0 12px; }
-  :is(#pauseMenu,#tweak) .padSelected {
+  #runeMenu .panel { border-color:#c49c50; touch-action:pan-y; }
+  #runeMenu h2 { color:#ffdc77; }
+  #runeList { display:grid; gap:9px; padding:6px; }
+  #runeList button { width:100%; min-height:42px; display:flex; gap:8px; align-items:center;
+    justify-content:space-between; background:#0b1c34; border:1px solid #335574; }
+  #runeList span { font:600 13px system-ui; color:#d5ebff; text-align:right; }
+  #runeMenu:not(.hidden) ~ #audioPrompt { display:none; }
+  @media(max-height:460px) {
+    #runeMenu .panel { padding:9px 14px; max-height:96vh; }
+    #runeMenu .sub, #runeMenu .padHelp { margin:2px 0 4px; }
+    #runeList { gap:7px; }
+    #runeList button { padding:5px 9px; min-height:35px; }
+  }
+  :is(#pauseMenu,#tweak,#runeMenu) .padSelected {
     outline:3px solid #ffdc7c; outline-offset:2px; scroll-margin-block:10px;
     box-shadow:0 0 14px #ffbd4255;
   }
@@ -521,6 +553,22 @@
 </style>
 </head>
 <body>
+<img id="launchSplash" alt="" draggable="false" fetchpriority="high">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="pilotAccents" color-interpolation-filters="sRGB">
+      <!-- Red above green isolates the beacon and magenta suit patches. -->
+      <feColorMatrix in="SourceGraphic" type="matrix" values="
+        0 0 0 0 0
+        0 0 0 0 0
+        0 0 0 0 0
+        1.65 -1.65 0 0 -0.10" result="accent"/>
+      <feFlood flood-color="white"/>
+      <feComposite in2="accent" operator="in"/>
+      <feComposite in2="SourceGraphic" operator="atop"/>
+    </filter>
+  </defs>
+</svg>
 <canvas id="game"></canvas>
 
 <div id="hud">
@@ -673,13 +721,20 @@
     <div class="slot" id="slot0"><div class="pn">PLAYER 1</div><div class="ms">MS ARGO</div><div class="st" id="slot0St">Press <b>A</b> to join</div></div>
     <div class="slot" id="slot1"><div class="pn">PLAYER 2</div><div class="ms">MS VIRIDIAN</div><div class="st" id="slot1St">Press <b>A</b> to join</div></div>
   </div>
+  <div class="startOptions">
+    <div id="fleetCount" role="group" aria-label="Active factions">
+      <button id="fewerFleets" aria-label="Fewer active factions">&minus;</button>
+      <output aria-live="polite"><strong>Active factions <b id="fleetTotal"></b></strong><small id="rivalTotal"></small></output>
+      <button id="moreFleets" aria-label="More active factions">+</button>
+    </div>
   <div id="modeSelect" role="group" aria-label="Game mode" hidden>
     <span>LB</span><button id="classicMode" aria-pressed="true">Classic</button>
     <button id="coopMode" aria-pressed="false">Async Coop</button><span>RB</span>
   </div>
   <div class="soloAction">
-    <p class="tag">or press for:</p>
+
     <button id="startSolo">SINGLE PLAYER MOBILE</button>
+  </div>
   </div>
   <button id="mobileBack" hidden>BACK</button>
   </section>
@@ -762,6 +817,15 @@
   </div>
 </div>
 
+<div class="overlay hidden" id="runeMenu" role="dialog" aria-modal="true" aria-labelledby="runeTitle">
+  <div class="panel">
+    <h2 id="runeTitle">Runic Empowerment</h2>
+    <p id="runeSummary" class="sub"></p>
+    <div class="padHelp">Stick / D-pad to move &nbsp; A Select &nbsp; B Back</div>
+    <div id="runeList"></div>
+  </div>
+</div>
+
 <div class="overlay hidden" id="pauseMenu">
   <div class="panel">
     <h2>Paused</h2>
@@ -774,24 +838,6 @@
       <button class="btn" id="pmMenu" style="width:100%">⌂ Main menu (players)</button>
     </div>
     <p class="sub" style="margin:10px 0 0;text-align:center;font-size:11.5px"><b>Restart</b> restores saved starting ore and crystal, clears fittings and tallies, and returns to wave 1.</p>
-  </div>
-</div>
-
-<div class="overlay hidden" id="gameover">
-  <div class="panel">
-    <p class="goTitle">Hull breached</p>
-    <p class="sub">Rescued and patched up — your ore, crystal, colonies, escorts and fittings are all safe. The rivals used the time to grow.</p>
-    <div class="goStats">
-      <div class="goStat"><span>Ore this run</span><b id="goOre">0</b></div>
-      <div class="goStat"><span>Wave reached</span><b id="goWave">1</b></div>
-      <div class="goStat"><span>Best wave</span><b id="goBest">1</b></div>
-      <div class="goStat"><span>Total ore</span><b id="goTotal">0</b></div>
-    </div>
-    <div class="footrow">
-      <button class="btn primary" id="goRestart">Fly again</button>
-      <button class="btn danger" id="goWipe" style="margin-left:8px">⟲ Full reset</button>
-    </div>
-    <p class="sub" style="margin:10px 0 0;text-align:center">Your ore is aboard <b id="goMs">your mothership</b> — dock with her to spend it.</p>
   </div>
 </div>
 
@@ -997,6 +1043,7 @@
   // Keep the same player unlocked across menu, game and track changes.
   const player = new Audio();
   const audioPrompt = document.createElement('button');
+  audioPrompt.id = 'audioPrompt';
   audioPrompt.textContent = 'Click or press a key to enable music';
   audioPrompt.style.cssText = 'position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:9999;background:#101b32;color:#7ef0c4;border:1px solid currentColor;border-radius:8px;padding:8px 14px;cursor:pointer';
   audioPrompt.hidden = true;
@@ -1125,7 +1172,7 @@
   // mothership's repair bay runs off her own reactor, not the patient's guns)
   function repairShip(ship, hpWant, getOre, setOre, enGet, enSet, enRate) {
     if (!ship || ship.hp <= 0 || ship.hp >= ship.maxHp || !(hpWant > 0)) return 0;
-    hpWant = Math.min(hpWant, ship.maxHp - ship.hp);
+    hpWant = Math.min(hpWant*runeFactor(ship,'mend'), ship.maxHp - ship.hp);
     const hasEn = ship.en !== undefined;
     const getEn = enGet || (() => hasEn ? ship.en : 1e9);
     const setEn = enSet || (v => { if (hasEn) ship.en = v; });
@@ -1194,8 +1241,8 @@
       // the per-player G fields (G.docked, G.invuln, ...) live here
       v: { cool: 0, invuln: 0, shake: 0, sunWarn: 0, docked: false, canDock: false, motherHold: 0, dryFire: 0,
            sunPower: 1, runOre: 0, kills: 0, camJump: false, colonizeTarget: null, shopTab: 'escort',
-           dockHeal: 0, hullTick: 0, repairHintT: 0, deathX: 0, deathY: 0 }, shopSel: 0,
-      pad: makePad(), gp: -1, joined: false, trig: false, over: false, respT: 0, vw: 0
+           dockHeal: 0, hullTick: 0, repairHintT: 0 }, shopSel: 0,
+      pad: makePad(), gp: -1, joined: false, trig: false, over: false, vw: 0
     };
   }
   const P1 = makePlayer(0);
@@ -1220,13 +1267,15 @@
     const f = FLEETS[id], p = playerOfFid(id);
     return f ? { id, name: f.name, col: f.col, ...(p ? { player: p.id } : { rival: true }) } : null;
   };
-  const DIP_IDS = ['argo', 'green', 'kestrel', 'vulture', 'hornet', 'crimson', 'nexus'];
+  const DIP_IDS = ['argo', 'green', 'kestrel', 'vulture', 'hornet', 'crimson', 'nexus', 'ascendant', 'nocturne', 'valkyrie'];
   function dipKey(a, b) { return a < b ? a + '|' + b : b + '|' + a; }
   const isRaider = id => typeof id === 'string' && id.startsWith('raider-');
   function relation(a, b) {
     if (!a || !b) return 'war';
     if (a === b) return 'self';
-    if (isRaider(a) || isRaider(b)) return 'war';
+    if (isRaider(a) || isRaider(b)) {
+      return (a === 'green' || b === 'green') && abilities.green.enabled ? 'ally' : 'war';
+    }
     return (G.dip && G.dip[dipKey(a, b)]) || TUNE.dipDefaultStatus || 'war';
   }
   const atPeace = (a, b) => { const r = relation(a, b); return r === 'peace' || r === 'ally'; };
@@ -1663,6 +1712,14 @@
     crystalFrom: 2, crystalCost: 1, crystalGrow: 2,
     // sun — damage per second, by ship type
     sunRange: 0.8,
+    rebuildSeconds:60, rebuildBase:300, rebuildLevel:20,
+    asteroidDmgPlayer: 1,
+    asteroidDmgMother: 1,
+    asteroidDmgRival: 1,
+    asteroidDmgEscort: 1,
+    asteroidDmgIntegrator: 1,
+    asteroidDmgRaider: 1,
+    asteroidDmgRaiderMS: 1,
     sunDmgPlayer: 34, sunDmgArgo: 34, sunDmgRival: 34, sunDmgEscort: 34,
     // diplomacy: allied motherships repair allied ships within this range
     allyHeal: 0.12, allyHealRange: 1800, allyRepairBeams: true,
@@ -1741,10 +1798,44 @@
         (this.ram ? 'Argo shoots and rams crystal asteroids. ' : '')+
         'Start above '+Math.round(this.argoCrystalHp*100)+'% hull. Ends below '+Math.round(this.abortHull*100)+'% hull or '+this.minEnergy+' energy. Cooldown '+this.cooldown+'s.'; }
     },
-    green: { fleet:'Viridian', name:'Renegades\u2019 Respect', passive:true,
-      get intro() { return this.radius ? 'Renegades ignore Viridian ships within '+this.radius+' units of their mothership.' : 'Renegades will not target Viridian ships.'; },
-      settings:{ radius:['Protection from mothership (0 = unlimited)',0,100], noLoot:['Suppress kill credit and loot',true] },
-      get text() { return 'Passive. '+this.intro+' '+(this.noLoot ? 'Killing them grants no rewards. ' : '')+'Stray shots can still hit.'; }
+    green: { fleet:'Viridian', name:'Renegade Alliance', passive:true,
+      settings:{
+        share:['Renegade cargo released per visit (%)',30,1,0,100],
+        range:['Mothership cargo release range',600,50],
+        defense:['Renegade defence range',1800,100]
+      },
+      get intro() { return 'Renegades defend and repair Viridian ships. Approach their MS for '+this.share+'% of its cargo.'; },
+      get text() { return 'Passive. Renegades are permanent allies. Motherships repair allied ships and colonies. Renegades prioritise enemies threatening Viridian within '+this.defense+' units. Bring your MS within '+this.range+' units of a Renegade MS to release '+this.share+'% of its ore and crystals as pickups once per visit.'; }
+    },
+    valkyrie: { fleet:'Valkyrie', name:'Runic Empowerment',
+      settings:{
+        energy:['Mothership energy cost',30,1], crystal:['Crystal cost',1,1],
+        range:['Inscription range',1200,100], duration:['Rune duration (s)',20,1,1],
+        cooldown:['Cooldown from activation (s)',60,1], fury:['Fury damage bonus (%)',15,1],
+        swift:['Swift speed bonus (%)',15,1], ward:['Ward hull damage reduction (%)',15,1,0,100],
+        mend:['Mend repair rate bonus (%)',25,1], trigger:['AI threat range',950,50]
+      },
+      get text() { return 'B or tap to choose your MS, fighter, escort or colony within '+this.range+' units. Choose one rune for '+this.duration+'s. Fury adds '+this.fury+'% weapon damage. Swift adds '+this.swift+'% ship speed. Ward reduces hull damage by '+this.ward+'%. Mend increases existing repairs by '+this.mend+'% at normal cost per point. Costs '+this.energy+' MS energy and '+this.crystal+' crystal. Cooldown '+Math.max(this.duration,this.cooldown)+'s.'; }
+    },
+    nocturne: { fleet:'Nocturne', name:'Nightmare Array',
+      settings:{
+        energy:['Activation energy',35,1], count:['False contacts',3,1,1,12],
+        range:['Projection radius',600,50,1], reveal:['Contact detection range',200,25],
+        duration:['Contact lifetime (s)',12,.5,.5], cooldown:['Cooldown from activation (s)',50,1],
+        bias:['AI target preference multiplier',1.5,.1,0,10], trigger:['AI activation range',1200,100]
+      },
+      get text() { return 'Press B or tap to spend '+this.energy+' MS energy and project '+this.count+' false contacts within '+this.range+' units for '+this.duration+'s. Hostile targeting systems can lock onto them. Each vanishes when fired upon or approached within '+this.reveal+' units by a hostile ship. Real ships stay visible. Cooldown '+Math.max(this.duration,this.cooldown)+'s.'; }
+    },
+    ascendant: { fleet:'Ascendant', name:'Overdrive',
+      settings:{
+        energy:['Activation energy',35,1], duration:['Overdrive duration (s)',10,.5,.5],
+        damage:['Mothership weapon damage bonus (%)',20,1], speed:['Thrust and speed bonus (%)',15,1],
+        repair:['Repair throughput bonus (%)',25,1], cooling:['Cooling duration (s)',6,.5],
+        regenLoss:['Energy regeneration lost while cooling (%)',15,1,0,100],
+        exposure:['Extra hull damage taken while cooling (%)',10,1],
+        cooldown:['Cooldown from activation (s)',50,1], range:['AI combat trigger range',900,50]
+      },
+      get text() { return 'Press B or tap to spend '+this.energy+' MS energy for '+this.duration+'s of Overdrive. Mothership damage +'+this.damage+'%, thrust and speed +'+this.speed+'%, repair throughput +'+this.repair+'%. Fire rate and repair costs per hull point stay the same. For the next '+this.cooling+'s, energy regeneration drops '+this.regenLoss+'% and incoming hull damage rises '+this.exposure+'%. Ready again after '+Math.max(this.cooldown,this.duration+this.cooling)+'s from activation.'; }
     },
     nexus: { fleet:'Nexus', name:'Network Link / Integrator',
       get worlds() { return energyPlanets; },
@@ -1753,7 +1844,7 @@
         nodes:['Maximum nodes',2,1,1,8], output:['Extra resource release (%)',10,1], regen:['Node energy/s',1.5,.1],
         radar:['Node detection range',1500,100], build:['Integrator cost (ore)',400,10], chips:['Integrator cost (crystal)',5,1],
         energy:['Launch energy',20,1], hp:['Integrator hull',40,1,1], speed:['Escort speed multiplier',1.15,.05],
-        seek:['Target search range',1800,100,60], attach:['Attachment range',60,5,1], hull:['Maximum target hull (%)',40,1,1,100],
+        seek:['Target search range',1800,100,60], attach:['Attachment range',60,5,1], hull:['Integrator: enemy hull threshold (%), 100 = any hull',40,1,1,100],
         duration:['Infection time (s)',8,.5,.5], limit:['Conversion limit',2,1,1,4], window:['Conversion window (s)',60,1,1]
       },
       get text() { return 'B or tap within '+this.range+' units of an unlinked colony installs Network Link for '+this.ore+' ore and '+this.crystal+' crystal. Up to '+this.nodes+' nodes gain '+this.regen+' energy/s, +'+this.output+'% resource release and radar within '+this.radar+' units. Elsewhere B launches one unarmed Integrator for '+this.build+' ore, '+this.chips+' crystal and '+this.energy+' energy. It searches within '+this.seek+' units. Stay within '+this.attach+' units of a hostile escort at or below '+this.hull+'% hull for '+this.duration+'s to convert it. Requires a free escort slot. Limit '+this.limit+' per '+this.window+'s.'; }
@@ -1795,12 +1886,13 @@
     },
     renegades: { fleet:'Renegades', name:'Repair and Repurpose', passive:true,
       settings:{
+        startOre:['Carrier starting ore',300,10], startCrystal:['Carrier starting crystals',10,1],
         discount:['Ore and energy discount (%)',20,1,0,100],
         bayRange:['Carrier repair range',300,10], salvageRange:['Ore search range',300,10],
         repairSpeed:['Repair rate multiplier',1,.1]
       },
       get repairFactor() { return this.enabled ? 1-this.discount/100 : 1; },
-      get text() { return 'Passive. Renegades scavenge ore within '+this.salvageRange+' units and spend '+this.discount+'% less ore and energy repairing their own hulls.'; }
+      get text() { return 'Passive. Carriers store ore and crystals. Renegades scavenge ore within '+this.salvageRange+' units and spend '+this.discount+'% less ore and energy repairing their own hulls.'; }
     }
   };
   const tuneLimits = new Map();
@@ -1869,6 +1961,12 @@
   function planetCost(p) { return TUNE['planetCost_'+p.name] ?? 1; }
   function fleetRegen(id) {
     return TUNE['fleetRegen_'+id] ?? 1;
+  }
+  for (const key of Object.keys(TUNE_DEF)) {
+    if (key.startsWith('asteroidDmg')) tuneLimits.set(key,{min:0,max:Number.MAX_VALUE});
+  }
+  for (const key of ['rebuildSeconds','rebuildBase','rebuildLevel']) {
+    tuneLimits.set(key,{min:key==='rebuildSeconds'?1:0,max:Number.MAX_SAFE_INTEGER,integer:true});
   }
   function normalizeSolarBand() {
     if (TUNE.hornet_inner > TUNE.hornet_outer) {
@@ -1967,7 +2065,7 @@
       enRegen: (TUNE.colonyEnergyRegen + (u.bsolar || 0) * TUNE.colonyEnergyLvlRegen)
         * (TUNE['planetRegen_'+c.p?.name] ?? 1),
       coreRegen: core ? abilities.crimson.regen : linkedNode(c) ? abilities.nexus.regen : 0,
-      beamDps: TUNE.colonyBeamDps + (u.bdmg || 0) * TUNE.colonyBeamLvlDps,
+      beamDps: (TUNE.colonyBeamDps + (u.bdmg || 0) * TUNE.colonyBeamLvlDps)*runeFactor(c,'fury'),
       beamDur: TUNE.colonyBeamDur + (u.brate || 0) * TUNE.colonyBeamDurLvl,
       repair: TUNE.colonyRepair + (u.brepair || 0) * TUNE.colonyRepairLvl
     };
@@ -1996,7 +2094,7 @@
       if (p.mother && p.mother.hp > 0) out.push({ k: 'argo', o: p.mother, p });
     }
     for (const rv of G.rivals) if (!rv.dead && rv.hp > 0 && rv.f && fl.includes(rv.f.id)) out.push({ k: 'rival', o: rv });
-    for (const f of G.foes) if (f.hp > 0 && fl.includes(f.fid) && !f.docked) out.push({ k: 'foe', o: f });
+    for (const f of G.foes) if (f.hp > 0 && (fl.includes(f.fid) || (f.raider && allied(c.fleet,f.fid))) && !f.docked) out.push({ k: 'foe', o: f });
     return out;
   }
   function colonyNear(c, range) {
@@ -2046,10 +2144,10 @@
     c.hitT = 2.4; c.hpShow = 2.4;
     if (c.sh > 0) {
       c.sh -= dmg;
-      if (c.sh < 0) { c.hp += c.sh; c.sh = 0; }
+      if (c.sh < 0) { c.hp -= hullDamage(c,-c.sh); c.sh = 0; }
       snd('shieldhit', Math.min(1, dmg / 40));
     } else {
-      c.hp -= dmg;
+      c.hp -= hullDamage(c,dmg);
       snd('impact', Math.min(1, dmg / 40));
     }
     sparks(x || p.x, y || p.y, 5, c.rgb, 160);
@@ -2109,8 +2207,7 @@
   };
   // everything that belongs to one player reads and writes through the current player (CP)
   for (const k of ['cool', 'invuln', 'shake', 'sunWarn', 'docked', 'canDock', 'motherHold', 'dryFire', 'sunPower',
-                   'runOre', 'kills', 'camJump', 'colonizeTarget', 'shopTab', 'dockHeal', 'hullTick', 'repairHintT',
-                   'deathX', 'deathY']) {
+                   'runOre', 'kills', 'camJump', 'colonizeTarget', 'shopTab', 'dockHeal', 'hullTick', 'repairHintT']) {
     Object.defineProperty(G, k, { get() { return CP.v[k]; }, set(x) { CP.v[k] = x; }, enumerable: true });
   }
   Object.defineProperty(G, 'ship', { get() { return CP.ship; }, set(x) { CP.ship = x; }, enumerable: true });
@@ -2131,21 +2228,21 @@
     const dblP = eOn && (up.solar || 0) >= 15 ? 2 : 1;
     const dblM = eOn && (mu.msolar || 0) >= 15 ? 2 : 1;
     return {
-      dmg: (1 + up.damage * 0.7) * TUNE.playerDmg,
+      dmg: (1 + up.damage * 0.7) * TUNE.playerDmg * runeFactor(CP.ship,'fury'),
       interval: 0.36 / (1 + up.rate * 0.24) / TUNE.playerRate,
       shots: 1 + up.multi,
       bulletSpeed: (640 + up.rate * 19) * TUNE.bulletSpeed,
       maxHp: (100 + up.hull * 28) * TUNE.playerHp,
       regen: 0.8 + up.hull * 0.5,
-      thrust: (560 + up.engine * 80) * TUNE.playerSpeed,
-      topSpeed: (430 + up.engine * 44) * TUNE.playerSpeed,
+      thrust: (560 + up.engine * 80) * TUNE.playerSpeed * runeFactor(CP.ship,'swift'),
+      topSpeed: (430 + up.engine * 44) * TUNE.playerSpeed * runeFactor(CP.ship,'swift'),
       tractor: 700 + mu.mtractor * 68,
       luck: up.luck,
       nrgMax: (TUNE.playerEnergy + (up.capacitor || 0) * TUNE.playerCapLvl + sUp * 26 + Math.max(0, sUp - 10) * 34) * dblP,
       nrgRegen: (TUNE.playerBaseRegen + sUp * TUNE.playerSolarRegen + Math.max(0, sUp - 10) * TUNE.playerLateRegen) * TUNE.nrgRegen * dblP * fleetRate,
       // solar panels feed the guns directly: every level makes a shot cheaper
       shotCost: (6.5 + up.multi * 1.2 + up.damage * 0.3) * Math.max(0.12, 1 - sUp * 0.055 - Math.max(0, sUp - 10) * 0.045) * TUNE.shotCost * fleetCost(CP.fid) / dblP,
-      argoDmg: (5 + mu.mdamage * 2.1) * TUNE.argoDmg,
+      argoDmg: (5 + mu.mdamage * 2.1) * TUNE.argoDmg * driveFactor(CP.mother,'damage'),
       argoInterval: 0.38 / (1 + mu.mrate * 0.22) / TUNE.argoRate,
       argoShots: 1 + mu.mcannon,
       argoBulletSpeed: 560 + mu.mrate * 12,
@@ -2153,7 +2250,7 @@
       argoRegen: TUNE.msRepairSelf * (TUNE.argoMax + mu.marmor * 850) + 1.4 + mu.msolar * 1.9 + Math.max(0, mu.msolar - 8) * 2.6,
       // Argo's solar array also fills the pool her cannons draw from
       argoEnMax: (TUNE.argoEnergy + (mu.mcapacitor || 0) * TUNE.argoCapLvl + sMu * 18 + Math.max(0, sMu - 8) * 24) * dblM,
-      argoEnRegen: (TUNE.argoBaseRegen + sMu * TUNE.argoSolarRegen + Math.max(0, sMu - 8) * TUNE.argoLateRegen) * dblM * fleetRate,
+      argoEnRegen: (TUNE.argoBaseRegen + sMu * TUNE.argoSolarRegen + Math.max(0, sMu - 8) * TUNE.argoLateRegen) * dblM * fleetRate * coolingFactor(CP.mother),
       argoShotCost: (TUNE.argoCost + mu.mcannon * TUNE.argoExtraCost) * fleetCost(CP.fid) * Math.max(0.3, 1 - sMu * 0.04) / dblM,
       repair: 5.5 + mu.mrepair * 1.9
     };
@@ -2209,6 +2306,209 @@
     m.crystFoe = m.crystMine = null;
   }
 
+  // Radar echoes are never added to the physical hull or damage lists.
+  function nightmareContacts() {
+    const field=G.nightmare;
+    if (!field || !abilities.nocturne.enabled || field.source.hp<=0 || G.t>=field.until) return [];
+    return field.contacts;
+  }
+  function updateNightmare() {
+    const points=nightmareContacts();
+    if (!points.length) { G.nightmare=null; return; }
+    const radius=abilities.nocturne.reveal;
+    for (const {o,fid} of allHulls()) {
+      if (!canTarget(fid,'nocturne')) continue;
+      for(let i=points.length-1;i>=0;i--) {
+        if (dist(o.x,o.y,points[i].x,points[i].y)<=radius) points.splice(i,1);
+      }
+    }
+  }
+  function nightmareArray(m) {
+    const a=abilities.nocturne;
+    if (!a.enabled || m.hp<=0 || m.dead || G.t<m.arrayReady) return;
+    if (m.en<a.energy) {
+      if (m.argo) toast('Nightmare Array needs '+a.energy+' mothership energy');
+      return;
+    }
+    const angle=rnd(0,TAU), contacts=[];
+    const enemies=allHulls().filter(h=>canTarget(h.fid,'nocturne'));
+    for(let i=0;i<a.count;i++) {
+      // Prefer clear positions in each sector. Reveal rules still apply if surrounded.
+      let point;
+      for(let j=0;j<12;j++) {
+        const heading=angle+TAU*(i+rnd(-.19,.19))/a.count;
+        const radius=a.range*rnd(.65,1);
+        point={x:m.x+Math.cos(heading)*radius,y:m.y+Math.sin(heading)*radius,phantom:true};
+        if (Math.hypot(point.x,point.y)<SYSTEM_EDGE &&
+            !enemies.some(h=>dist(h.o.x,h.o.y,point.x,point.y)<=a.reveal)) break;
+      }
+      contacts.push(point);
+    }
+    m.en-=a.energy;
+    m.arrayReady=G.t+Math.max(a.duration,a.cooldown);
+    G.nightmare={source:m,contacts,started:G.t,until:G.t+a.duration};
+    updateNightmare();
+    if (m.argo) { snd('release',.5); toast('Nightmare Array / '+contacts.length+' false contacts'); }
+  }
+  function phantomTarget(o,fid,reach,realDistance=Infinity) {
+    if (!G.nightmare || !abilities.nocturne.bias || !canTarget(fid,'nocturne')) return null;
+    let best=null, limit=Math.min(reach,realDistance*abilities.nocturne.bias);
+    for(const p of nightmareContacts()) {
+      const d=dist(o.x,o.y,p.x,p.y);
+      if (d<limit && d>abilities.nocturne.reveal) { best=p; limit=d; }
+    }
+    return best;
+  }
+  function clearPhantom(point) {
+    if (!point?.phantom || !G.nightmare) return;
+    const contacts=G.nightmare.contacts, i=contacts.indexOf(point);
+    if(i>=0) contacts.splice(i,1);
+  }
+  function checkPhantomAim(o,fid,angle,reach) {
+    if (!G.nightmare || !canTarget(fid,'nocturne')) return;
+    const dx=Math.cos(angle),dy=Math.sin(angle);
+    for(const p of nightmareContacts()) {
+      const x=p.x-o.x,y=p.y-o.y,along=x*dx+y*dy;
+      if (along>0 && along<=reach && Math.abs(x*dy-y*dx)<20) { clearPhantom(p); break; }
+    }
+  }
+
+  const runeMenu = document.getElementById('runeMenu');
+  const runeNames = {fury:'Fury',swift:'Swift',ward:'Ward',mend:'Mend'};
+  const runeColors = {fury:'#ff9063',swift:'#66e6ff',ward:'#ffe16a',mend:'#69ffb5'};
+  function activeRune() {
+    const r=G.rune;
+    if (!r || !abilities.valkyrie.enabled || G.t>=r.until || r.source.hp<=0 || r.target.hp<=0 ||
+        (r.kind==='colony' && (r.position.colony!==r.target || r.target.fleet!=='valkyrie'))) return null;
+    return r;
+  }
+  function runeFactor(o,key) {
+    if (!G.rune || G.rune.target!==o || G.rune.key!==key || !activeRune()) return 1;
+    return 1+abilities.valkyrie[key]*(key==='ward' ? -.01 : .01);
+  }
+  function runeTargets(m) {
+    const targets=[];
+    function add(target,kind,name,position=target) {
+      if (!target || target.hp<=0) return;
+      const distance=dist(m.x,m.y,position.x,position.y);
+      if (distance<=abilities.valkyrie.range) targets.push({target,kind,name,position,distance});
+    }
+    add(m,'mother','MS Valkyrie');
+    add(playerOfFid('valkyrie')?.ship,'fighter','Pilot fighter');
+    let index=0;
+    for(const f of G.foes) if (f.home===m && f.hp>0) add(f,'escort','Escort '+(++index));
+    for(const p of BODIES) if (p.colony?.fleet==='valkyrie') add(p.colony,'colony',p.name,p);
+    return targets;
+  }
+  function runeAllowed(t,key) {
+    if (t.kind!=='colony') return true;
+    if (key==='swift') return false;
+    return key!=='mend' || t.target.up.brepair>0 || t.position.name==='Juno';
+  }
+  function inscribeRune(m,t,key) {
+    const a=abilities.valkyrie, bank=storeOfHome(m)||m;
+    if (!a.enabled || m.hp<=0 || m.dead || G.t<m.runeReady || activeRune() ||
+        !runeNames[key] || !runeAllowed(t,key) || !runeTargets(m).some(v=>v.target===t.target) ||
+        !(m.en>=a.energy && bank.crystal>=a.crystal)) return false;
+    m.en-=a.energy;bank.crystal-=a.crystal;
+    m.runeReady=G.t+Math.max(a.duration,a.cooldown);
+    G.rune={...t,key,source:m,until:G.t+a.duration};
+    sparks(t.position.x,t.position.y,24,'79,218,255',160);
+    if (m.argo) {
+      withCP(playerOfFid('valkyrie'),setOreUI);persist();snd('release',.65);
+      toast(t.name+' / '+runeNames[key]+' inscribed');
+    }
+    return true;
+  }
+  function rivalRune(m) {
+    const a=abilities.valkyrie;
+    if (!a.enabled || G.t<m.runeReady || m.en<a.energy || m.crystal<a.crystal) return;
+    const targets=runeTargets(m);
+    const injured=targets.filter(t=>t.target.hp<t.target.maxHp*.7).sort((a,b)=>a.target.hp/a.target.maxHp-b.target.hp/b.target.maxHp)[0];
+    if (injured) {
+      const threatened=nearestThreat(injured.position,'valkyrie',a.trigger);
+      inscribeRune(m,injured,threatened || !runeAllowed(injured,'mend') ? 'ward' : 'mend');
+      return;
+    }
+    for (const t of targets) if (nearestThreat(t.position,'valkyrie',a.trigger)) {
+      inscribeRune(m,t,'fury'); return;
+    }
+    if (m.colPlan && dist(m.x,m.y,m.colPlan.x,m.colPlan.y)>a.trigger) inscribeRune(m,targets[0],'swift');
+  }
+  let runePicker=null;
+  function closeRunes() {
+    hide('runeMenu');runePicker=null;G.paused=false;last=0;G.needDraw=true;
+  }
+  function backRune() {
+    if (runePicker?.selection) renderRunes(null);
+    else closeRunes();
+  }
+  function renderRunes(selection) {
+    const a=abilities.valkyrie,m=runePicker.player.mother;
+    runePicker.selection=selection;
+    const list=document.getElementById('runeList');
+    list.replaceChildren();
+    document.getElementById('runeSummary').textContent=(selection ? selection.name+' / Choose a rune' : 'Choose a target within '+a.range+' units')+
+      '  |  '+a.energy+' energy + '+a.crystal+' crystal  |  '+a.duration+'s';
+    function row(name,detail,action,color) {
+      const b=document.createElement('button');b.className='btn';
+      const title=document.createElement('b');title.textContent=name;title.style.color=color||'#ffda70';
+      const hint=document.createElement('span');hint.textContent=detail;
+      b.append(title,hint);b.onclick=action;list.appendChild(b);
+    }
+    if (!selection) {
+      for (const t of runeTargets(m)) row(t.name,Math.round(t.distance)+' u / '+Math.round(100*t.target.hp/t.target.maxHp)+'% hull',()=>renderRunes(t));
+    } else {
+      const effect={fury:'+'+a.fury+'% weapon damage',swift:'+'+a.swift+'% speed',ward:'-'+a.ward+'% hull damage taken',mend:'+'+a.mend+'% repair rate'};
+      for(const key of Object.keys(runeNames)) if (runeAllowed(selection,key)) {
+        row(runeNames[key],effect[key],()=>{
+          if (!inscribeRune(m,selection,key)) toast('Rune unavailable');
+          closeRunes();
+        },runeColors[key]);
+      }
+    }
+    row(selection?'Back':'Cancel','B / Esc',backRune,'#c7daed');
+    enterPadMenu(runeMenu);
+  }
+  function openRunes(p) {
+    const m=p.mother,a=abilities.valkyrie;
+    if (G.t<m.runeReady || activeRune()) return toast(abilityStatus('valkyrie'));
+    if (m.en<a.energy || p.store.crystal<a.crystal) return toast('Runes need '+a.energy+' MS energy and '+a.crystal+' crystal');
+    G.paused=true;G.needDraw=true;triggerHeld=false;
+    runePicker={player:p};show('runeMenu');renderRunes(null);
+  }
+
+  function driveActive(m) {
+    return abilities.ascendant.enabled && G.t < m?.driveUntil;
+  }
+  function driveCooling(m) {
+    return abilities.ascendant.enabled && G.t >= m?.driveUntil && G.t < m.coolUntil;
+  }
+  function driveFactor(m,key) {
+    const overdriveBoost=driveActive(m) ? 1+abilities.ascendant[key]/100 : 1;
+    return overdriveBoost * (key==='damage' ? runeFactor(m,'fury') : key==='speed' ? runeFactor(m,'swift') : 1);
+  }
+  function coolingFactor(m) {
+    return driveCooling(m) ? 1 - abilities.ascendant.regenLoss/100 : 1;
+  }
+  function hullDamage(m,amount) {
+    return amount*runeFactor(m,'ward')*(driveCooling(m) ? 1+abilities.ascendant.exposure/100 : 1);
+  }
+  function overdrive(m) {
+    const a=abilities.ascendant;
+    if (!a.enabled || m.hp<=0 || m.dead || G.t<m.driveReady) return;
+    if (m.en<a.energy) {
+      if (m.argo) toast('Overdrive needs '+a.energy+' mothership energy');
+      return;
+    }
+    m.en-=a.energy;
+    m.driveUntil=G.t+a.duration;
+    m.coolUntil=m.driveUntil+a.cooling;
+    m.driveReady=Math.max(m.coolUntil,G.t+a.cooldown);
+    sparks(m.x,m.y,26,'116,218,255',230);
+    if (m.argo) { snd('release',.65); toast('Ascendant / Overdrive engaged'); }
+  }
+
   function triggerFleetAbility(p) {
     if (!p || p.over ||
         !G.running || G.startScreen || G.paused || G.over || p.v.docked ||
@@ -2218,6 +2518,9 @@
     const id = p.fid;
     const ability = abilities[id];
     if (!ability.enabled || ability.passive) return;
+    if (id==='valkyrie') return openRunes(p);
+    if (id === 'nocturne') return nightmareArray(m);
+    if (id === 'ascendant') return overdrive(m);
     if (id === 'hornet') {
       if (m.channelUntil || G.t < m.solarReady || G.t < m.solarUntil) return;
       if (!solarBand(m)) return toast('Move the mothership between '+ability.inner+' and '+ability.outer+' sun radii');
@@ -2423,11 +2726,18 @@
   function underIntegration(id,ship) {
     return id === 'nexus' && integrator()?.target === ship;
   }
+  function eligibleEscort(f) {
+    return f && !f.integrator && !f.raiderMS && f.hp > 0 &&
+      f.hp <= f.maxHp*abilities.nexus.hull/100 && canTarget('nexus',f.fid);
+  }
+  function wingSize(fid) {
+    return G.foes.filter(o => o.fid===fid && !o.integrator && o.hp>0).length;
+  }
   function infectionTarget(o) {
     const a = abilities.nexus;
     let best = null, range = a.seek;
     for (const f of G.foes) {
-      if (f.integrator || f.raiderMS || f.hp <= 0 || f.hp > f.maxHp*a.hull/100 || !canTarget('nexus',f.fid)) continue;
+      if (!eligibleEscort(f)) continue;
       const d = dist(o.x,o.y,f.x,f.y);
       if (d <= range) { range = d; best = f; }
     }
@@ -2435,7 +2745,7 @@
   }
   function infectionLimit(m) {
     const a = abilities.nexus;
-    if (G.foes.filter(f => !f.integrator && f.fid === 'nexus' && f.hp > 0).length >= 4) return 'Escort wing full';
+    if (wingSize('nexus') >= 4) return 'Escort wing full';
     const recent = (G.conversions || []).filter(t => t+a.window > G.t);
     if (recent.length >= a.limit) return 'Link reset in '+Math.ceil(recent[0]+a.window-G.t)+'s';
     return '';
@@ -2458,7 +2768,7 @@
     if (!a.enabled || !m || m.dead || m.hp <= 0) { f.hp = 0; return; }
     const blocked = infectionLimit(m);
     const old = f.target;
-    if (blocked || !old || old.hp <= 0 || old.hp > old.maxHp*a.hull/100 || !canTarget('nexus',old.fid) ||
+    if (blocked || !eligibleEscort(old) ||
         !G.foes.includes(old) || dist(f.x,f.y,old.x,old.y) > a.seek) {
       f.target = blocked ? null : infectionTarget(f);
       f.progress = 0;
@@ -2471,22 +2781,29 @@
     f.vx = Math.cos(f.a)*step/Math.max(dt,.00001);
     f.vy = Math.sin(f.a)*step/Math.max(dt,.00001);
     f.x += f.vx*dt; f.y += f.vy*dt;
-    if (!tgt || d > a.attach) { f.progress = 0; return; }
+    if (!tgt || dist(f.x,f.y,tgt.x,tgt.y) > a.attach) { f.progress = 0; return; }
     f.progress += dt;
     if (f.progress + 1e-9 < a.duration) return;
-    const former = playerOfFid(tgt.fid);
-    if (former) former.store.escorts = Math.max(0,(former.store.escorts||0)-1);
-    const owner = playerOfFid('nexus');
-    if (owner) owner.store.escorts = (owner.store.escorts||0)+1;
-    else m.escortCap = Math.max(m.escortCap,G.foes.filter(o => o.home===m && !o.integrator && o.hp>0).length+1);
-    const fresh = makeFoe(m);
-    Object.assign(tgt,fresh,{x:tgt.x,y:tgt.y,a:tgt.a,vx:tgt.vx,vy:tgt.vy,hp:Math.min(tgt.hp,fresh.maxHp),
-      en:Math.min(tgt.en||0,fresh.enMax),raider:false});
-    f.hp = 0;
+    // Replace the enemy record outright. Old targeting references must expire,
+    // including Renegade roles, docking orders and chip runs.
+    const former = playerOfFid(tgt.fid), owner = playerOfFid('nexus');
+    const escort = makeFoe(owner?.mother || m);
+    Object.assign(escort,{x:tgt.x,y:tgt.y,a:tgt.a,hp:Math.min(tgt.hp,escort.maxHp),
+      en:Math.min(tgt.en ?? 0,escort.enMax),regroup:true,hpShow:3});
+    G.foes[G.foes.indexOf(tgt)] = escort;
+    tgt.hp = f.hp = 0;
+    f.target = null;
+    const count = wingSize('nexus');
+    if (former) former.store.escorts = wingSize(former.fid);
+    if (owner) owner.store.escorts = count;
+    else m.escortCap = Math.max(m.escortCap,count);
     G.conversions = (G.conversions||[]).filter(t => t+a.window>G.t);
     G.conversions.push(G.t);
     sparks(tgt.x,tgt.y,28,m.rgb,220); snd('release',.65);
-    if (former || owner) { persist(); toast('Escort integrated into MS Nexus'); }
+    if (former || owner) {
+      persist(); renderShopIfOpen();
+      toast('Escort joined MS Nexus ('+count+'/4)');
+    }
   }
 
   function researchSite(m) {
@@ -2559,6 +2876,21 @@
 
   // Steering is advisory. Retreat, chip runs and colony missions take priority.
   function abilityCourse(rv, busy) {
+    if (rv.f.id==='valkyrie') return rivalRune(rv);
+    if (rv.f.id === 'nocturne') {
+      const a=abilities.nocturne;
+      if (a.enabled && !(G.t<rv.arrayReady) && rv.en>=a.energy && nearestThreat(rv,'nocturne',a.trigger)) nightmareArray(rv);
+      return;
+    }
+    if (rv.f.id === 'ascendant') {
+      const a = abilities.ascendant;
+      if (a.enabled && !(G.t < rv.driveReady) && rv.en >= a.energy) {
+        const battle = nearestThreat(rv,'ascendant',a.range) ||
+          BODIES.some(p => p.colony && canTarget('ascendant',p.colony.fleet) && dist(rv.x,rv.y,p.x,p.y)<a.range);
+        if (battle || (rv.hp < rv.maxHp*.7 && rv.ore > 0 && rv.en > a.energy)) overdrive(rv);
+      }
+      return;
+    }
     const id = rv.f.id;
     if (!abilities[id].enabled) {
       if (id === 'argo') endFever(rv);
@@ -2606,17 +2938,213 @@
     return Math.min(available,base + Math.floor(extra/100));
   }
 
+  // Ore and ejected pilots use the same pull, drag and collection radius.
+  function tractorPull(p,m,reach,power,dt) {
+    const d=dist(m.x,m.y,p.x,p.y);
+    if (d<reach) {
+      const pull=power*((1-d/reach)*760+240)*dt/(d||1);
+      p.vx+=(m.x-p.x)*pull;
+      p.vy+=(m.y-p.y)*pull;
+    }
+    return d<56;
+  }
+  function tractorDrag(p,dt) {
+    const damp=Math.exp(-1.15*dt);
+    p.vx*=damp; p.vy*=damp;
+  }
+
+  function beginRebuild(s) {
+    const notice=document.createElement('div');
+    notice.className='toast rebuild';
+    document.getElementById('toasts').appendChild(notice);
+    s.build={cost:Math.round(TUNE.rebuildBase+TUNE.rebuildLevel*shipLevel(save.up)),
+      duration:TUNE.rebuildSeconds,elapsed:0,paid:0,notice};
+    delete s.pilot;
+    updateRebuild(s,G.mother,0);
+  }
+
+  function updateRebuild(s,m,dt) {
+    const b=s.build;
+    s.x=m.x; s.y=m.y; s.vx=m.vx; s.vy=m.vy;
+    if (m.hp>0) {
+      // Bill cumulative whole units so frame rate and rounded ore deposits
+      // cannot change the total. Never advance beyond the paid fraction.
+      const next=Math.min(b.duration,b.elapsed+dt);
+      const due=Math.ceil(b.cost*next/b.duration-1e-8)-b.paid;
+      const charge=Math.min(Math.max(0,Math.floor(save.ore)),due);
+      if (charge>0) {
+        save.ore-=charge;
+        b.paid+=charge;
+        setOreUI();
+      }
+      b.elapsed=b.cost ? Math.min(next,b.duration*b.paid/b.cost) : next;
+      if (b.elapsed>=b.duration-1e-8 && b.paid===b.cost) {
+        b.notice.remove();
+        rescueRespawn();
+        return;
+      }
+    }
+    const seconds=Math.ceil(b.duration-b.elapsed-1e-8);
+    const status=m.hp<=0 ? 'Waiting for relief ship' :
+      b.paid<b.cost && save.ore<1 && b.elapsed>=b.duration*b.paid/b.cost-1e-8
+        ? 'Waiting for ore' : 'Building escort';
+    const text=(playerFleets().length>1 ? 'P'+(CP.id+1)+' - ' : '')+
+      status+' - '+seconds+'s - '+b.paid+'/'+b.cost+' ore';
+    if (b.notice.textContent!==text) {
+      b.notice.textContent=text;
+      if (b.lastSave!==seconds) { b.lastSave=seconds; persist(); }
+    }
+  }
+
+  function updatePilot(dt) {
+    const s=G.ship,m=G.mother;
+    G.shake=Math.max(0,G.shake-12*dt);
+    if (s.build) { updateRebuild(s,m,dt); return; }
+    const pilot=s.pilot;
+    pilot.age+=dt;
+    s.a+=pilot.spin*dt;
+    const reach=tractorReach(m,derived().tractor);
+    if (m.hp>0 && tractorPull(s,m,reach,tractorPower(m),dt)) {
+      beginRebuild(s);
+      return;
+    }
+    if (m.hp>0 && dist(m.x,m.y,s.x,s.y)<reach) {
+      pilot.towTime+=dt;
+      tractorDrag(s,dt);
+    } else pilot.towTime=0;
+    s.x+=s.vx*dt; s.y+=s.vy*dt;
+    const radius=Math.hypot(s.x,s.y);
+    if (radius>SYSTEM_EDGE) {
+      s.x*=SYSTEM_EDGE/radius; s.y*=SYSTEM_EDGE/radius;
+    }
+  }
+
+  const rescueSheet=new Image();
+  rescueSheet.src='Images/Pilot/PilotRescue.png';
+  const rescueAtlases=new Map();
+  function rescueAtlas(fleet) {
+    if (rescueAtlases.has(fleet.col)) return rescueAtlases.get(fleet.col);
+    if (!rescueSheet.naturalWidth) return null;
+    // Filter in the browser so local-file builds never need to read image pixels.
+    const filter=document.getElementById('pilotAccents');
+    const copy=filter.cloneNode(true);
+    copy.id='pilotAccents'+rescueAtlases.size;
+    copy.querySelector('feFlood').setAttribute('flood-color',fleet.col);
+    filter.parentNode.appendChild(copy);
+    const atlas=document.createElement('canvas');
+    atlas.width=atlas.height=384;
+    const g=atlas.getContext('2d');
+    g.imageSmoothingQuality='high';
+    g.filter='url(#'+copy.id+')';
+    g.drawImage(rescueSheet,0,0,384,384);
+    rescueAtlases.set(fleet.col,atlas);
+    return atlas;
+  }
+
+  function drawPilot(s,zoom,fleet) {
+    const {age,towTime}=s.pilot;
+    const atlas=rescueAtlas(fleet);
+    if (!atlas) return;
+    const frame=towTime>0 ? 8+Math.floor(towTime*9)%8 : Math.floor(age*5)%8;
+    const size=clamp(28/zoom,23,54);
+    ctx.save();
+    ctx.translate(s.x,s.y);
+    ctx.rotate(s.a);
+    ctx.drawImage(atlas,frame%4*96+1,Math.floor(frame/4)*96+1,94,94,-size/2,-size/2,size,size);
+    ctx.restore();
+  }
+
+  function miningTraffic(m) {
+    const traffic=[];
+    function add(o) {
+      if (o && o!==m && !o.dead && o.hp>0)
+        traffic.push({x:o.x+(o.vx||0)*.6,y:o.y+(o.vy||0)*.6});
+    }
+    for (const p of playerFleets()) add(p.mother);
+    for (const rv of G.rivals) add(rv);
+    for (const f of G.foes) if (f.raiderMS) add(f);
+    return traffic;
+  }
+
+  // Nearby motherships add up, so a cluster costs more than a lone ship.
+  function miningCongestion(x,y,traffic) {
+    let cost=0;
+    for (const other of traffic) {
+      const d2=(other.x-x)**2+(other.y-y)**2;
+      if (d2<1400**2) cost+=(1400-Math.sqrt(d2))*3;
+    }
+    return cost;
+  }
+
+  function miningDetour(m,route,traffic) {
+    const dx=route.x-m.x,dy=route.y-m.y;
+    const distance=Math.hypot(dx,dy);
+    const heading=Math.atan2(dy,dx);
+    const step=Math.min(900,Math.max(500,distance));
+    const radius=Math.hypot(m.x,m.y);
+    let best=Infinity,choice=route;
+    // Sample the path as well as the destination to avoid crossing a crowd.
+    for (const turn of [0,.55,-.55,1.1,-1.1,1.65,-1.65,2.2,-2.2,Math.PI]) {
+      const length=turn ? step : Math.min(step,Math.max(0,distance-route.stop));
+      const x=m.x+Math.cos(heading+turn)*length,y=m.y+Math.sin(heading+turn)*length;
+      const r=Math.hypot(x,y);
+      if (turn && (r<Math.min(radius,route.floor) || r>SYSTEM_EDGE-100)) continue;
+      const cost=Math.abs(turn)*380 + miningCongestion(x,y,traffic)
+        + .6*miningCongestion((m.x+x)/2,(m.y+y)/2,traffic);
+      if (cost<best) {
+        best=cost;
+        choice=turn ? {x,y,stop:0,floor:route.floor} : route;
+      }
+    }
+    return choice;
+  }
+
+  function rebuildMiningRoute(m,build) {
+    const cinder=bodyByName('Cinder');
+    const floor=cinder.orb+cinder.size+180;
+    const bearing=Math.atan2(m.y,m.x);
+    const radius=Math.hypot(m.x,m.y);
+    // Refresh a few times per second while following the moving target.
+    if (!(build.searchAt>G.t) || build.rock?.hp<=0) {
+      build.searchAt=G.t+.25;
+      build.traffic=miningTraffic(m);
+      build.rock=null;
+      build.ore=null;
+      let best=Infinity;
+      for (const r of G.rocks) {
+        if (r.crystal || r.hp<=0 || r.x*r.x+r.y*r.y<floor*floor) continue;
+        const score=dist(r.x,r.y,m.x,m.y)+miningCongestion(r.x,r.y,build.traffic);
+        if (score<best) { best=score; build.rock=r; }
+      }
+      let nearby=1200;
+      for (const p of G.pickups) {
+        if (p.type!=='ore' || Math.hypot(p.x,p.y)<floor) continue;
+        const d=dist(m.x,m.y,p.x,p.y);
+        const score=d+miningCongestion(p.x,p.y,build.traffic);
+        if (score<nearby) { nearby=score; build.ore=p; }
+      }
+    }
+    const target=build.ore || build.rock;
+    // Travel outward first, then follow short arcs around the sun.
+    const delta=target ? Math.atan2(target.y,target.x)-bearing : .4;
+    const angle=bearing+(radius<floor ? 0 : clamp(Math.atan2(Math.sin(delta),Math.cos(delta)),-.4,.4));
+    const orbit=clamp(target ? Math.hypot(target.x,target.y) : BELTS[0].r,floor+100,SYSTEM_EDGE-180);
+    const route={x:Math.cos(angle)*orbit,y:Math.sin(angle)*orbit,stop:build.ore ? 100 : 300,floor};
+    return build.traffic.length ? miningDetour(m,route,build.traffic) : route;
+  }
+
   function moveMother(dt) {
     const m = G.mother, s = G.ship;
     if (!m || m.hp <= 0) return;
     if (m.scan) updateDiscovery(m);
+    const thrust = driveFactor(m,'speed');
     const feverTarget = m.fid === 'argo' && crystalFever(m);
-    if (feverRock(m) && (!coop || coop.captain.pad.mag <= .05)) {
+    if (!coop && !s.build && !s.pilot && feverRock(m)) {
       m.boosting = false;
       ramCrystal(m,feverTarget,dt);
-      if (coop) coop.captain.v.sunPower = sunFactor(m.x,m.y);
       return;
     }
+    // The co-op captain keeps the helm through pickup and construction.
     if (coop) {
       const pilot = coop.captain, stick = pilot.pad;
       // Fixed boost, paid from the same reactor as the cannons.
@@ -2626,7 +3154,7 @@
       if (requested && m.en < cost) m.boostEmpty = true;
       m.boosting = requested && !m.boostEmpty && dt > 0;
       if (m.boosting) m.en -= cost;
-      const speed = 340 * TUNE.playerSpeed * stick.mag * (m.boosting ? 2 : 1);
+      const speed = 340 * TUNE.playerSpeed * thrust * stick.mag * (m.boosting ? 2 : 1);
       const response = 1 - Math.exp(-4 * dt);
       m.vx += (stick.ax * speed - m.vx) * response;
       m.vy += (stick.ay * speed - m.vy) * response;
@@ -2650,16 +3178,36 @@
     let ty = s.y + Math.sin(m.phase) * ring;
     // never into the sun, never outside the system
     const sr = Math.hypot(tx, ty);
-    if (sr < SUN_R + 520) { tx = tx / (sr || 1) * (SUN_R + 520); ty = ty / (sr || 1) * (SUN_R + 520); }
-    if (sr > SYSTEM_EDGE - 200) { tx = tx / sr * (SYSTEM_EDGE - 200); ty = ty / sr * (SYSTEM_EDGE - 200); }
-    if (feverTarget) { tx = feverTarget.x; ty = feverTarget.y; }
-    else if (pursueChip(m,dt,Math.max(340,TUNE.argoCrystalSpeed))) return;
+    const inner=s.pilot ? SUN_R*TUNE.sunRange+70 : SUN_R+520;
+    if (sr < inner) { tx = tx / (sr || 1) * inner; ty = ty / (sr || 1) * inner; }
+    if (s.pilot) {
+      // Continue the normal flyby on the far side of the drifting pilot.
+      if (Math.hypot(s.x,s.y)>inner+ring) {
+        const heading=s.pilot.pass ??= Math.atan2(s.y-m.y,s.x-m.x)+.55;
+        tx=s.x+Math.cos(heading)*ring; ty=s.y+Math.sin(heading)*ring;
+      }
+    }
+    const targetRadius=Math.hypot(tx,ty);
+    if (targetRadius>SYSTEM_EDGE-200) {
+      tx*=(SYSTEM_EDGE-200)/targetRadius; ty*=(SYSTEM_EDGE-200)/targetRadius;
+    }
+    const mining=s.build && rebuildMiningRoute(m,s.build);
+    if (mining) {
+      tx=mining.x; ty=mining.y;
+    } else if (!s.pilot) {
+      if (feverTarget) { tx=feverTarget.x; ty=feverTarget.y; }
+      else if (pursueChip(m,dt,Math.max(340,TUNE.argoCrystalSpeed)*thrust)) return;
+    }
 
     const dx = tx - m.x, dy = ty - m.y;
     const dd = Math.hypot(dx, dy) || 1;
     let speed = dd > 2100 ? 900 : dd > 1400 ? 660 : dd > 600 ? 340 : 150;
-    if (m.crystAggro) speed = feverSpeed(m,dd);
-    const k = Math.min(1, dt * 0.85);
+    if (mining) {
+      const stop=Math.hypot(m.x,m.y)<mining.floor ? 0 : mining.stop;
+      speed=clamp((dd-stop)*1.5,0,660);
+    } else if (!s.pilot && m.crystAggro) speed = feverSpeed(m,dd);
+    speed *= thrust;
+    const k = Math.min(1, dt * (mining ? 3 : .85));
     m.vx += (dx / dd * speed - m.vx) * k;
     m.vy += (dy / dd * speed - m.vy) * k;
     m.x += m.vx * dt; m.y += m.vy * dt;
@@ -2676,6 +3224,9 @@
   const FACTIONS = [
     { id: 'argo', ...FLEETS.argo, hull1: '#39496b', hull2: '#161e32', edge: '#8cf0ff' },
     { id: 'green', ...FLEETS.green, hull1: '#285941', hull2: '#132c26', edge: '#7dff8c' },
+    { id:'valkyrie', name:'MS VALKYRIE', col:'#ffcf38', rgb:'255,207,56', hull1:'#294b7b', hull2:'#0b1830', edge:'#fff1ad' },
+    { id:'nocturne', name:'MS NOCTURNE', col:'#e68c54', rgb:'230,140,84', hull1:'#805134', hull2:'#25171a', edge:'#ffc482' },
+    { id:'ascendant', name:'MS ASCENDANT', col:'#f4bb66', rgb:'244,187,102', hull1:'#80512e', hull2:'#311827', edge:'#ffd992' },
     { id:'nexus', name:'MS NEXUS', col:'#ff345e', rgb:'255,42,82', hull1:'#493753', hull2:'#170f27', edge:'#ff7693' },
     { id: 'kestrel', name: 'MS KESTREL', col: '#ff9d6b', rgb: '255,150,100', hull1: '#5c3524', hull2: '#251410', edge: 'rgba(255,175,125,.45)' },
     { id: 'vulture', name: 'MS VULTURE', col: '#bd93ff', rgb: '185,140,255', hull1: '#3a2a5e', hull2: '#171029', edge: 'rgba(205,165,255,.45)' },
@@ -2686,7 +3237,17 @@
   for (const f of FACTIONS) {
     if (!FLEETS[f.id]) FLEETS[f.id] = { ...f, tint: 'none', bullet: f.rgb };
   }
-  const npcFleets = () => FACTIONS.filter(f => !isPlayerFid(f.id));
+  let factionCount = FACTIONS.length;
+  function npcFleets() {
+    const pool = FACTIONS.filter(f => !isPlayerFid(f.id));
+    const count = clamp(factionCount-playerFleets().length,0,pool.length);
+    // Shuffle without replacement so human fleets and other rivals cannot repeat.
+    for (let i=0;i<count;i++) {
+      const j=i+Math.floor(Math.random()*(pool.length-i));
+      [pool[i],pool[j]]=[pool[j],pool[i]];
+    }
+    return pool.slice(0,count);
+  }
 
   // each rival fleet follows a build order — she saves for her plan instead of
   // scattering ore over everything, so her ships come out sharpened, not broad.
@@ -2699,8 +3260,8 @@
   const docName = rv => (rv && rv.doc && rv.doc.name) || '';
   const docTint = rv => (rv && rv.doc && rv.doc.tint) || '200,200,220';
 
-  function makeRival(f, i) {
-    const a = (i / (FACTIONS.length - playerFleets().length)) * TAU + rnd(-0.6, 0.6);
+  function makeRival(f, i, count = G.rivals.length) {
+    const a = (i / Math.max(1,count)) * TAU + rnd(-0.6, 0.6);
     const orb = rnd(4300, 6150);
     const rv = {
       f, name: f.name, rgb: f.rgb, col: f.col, hull1: f.hull1, hull2: f.hull2, edge: f.edge,
@@ -2747,7 +3308,7 @@
   const escortSpeed = level => (255 + level * 13) * TUNE.rivalSpeed;
   function repairBayFactor(home) {
     const upgrades = storeOfHome(home)?.mup || home?.mup;
-    return 1 + .1 * (upgrades?.mrepair || 0);
+    return (1 + .1 * (upgrades?.mrepair || 0)) * driveFactor(home,'repair') * runeFactor(home,'mend');
   }
 
   function foeStats(home) {
@@ -2779,12 +3340,12 @@
     return {
       maxHp: TUNE.rivalMax + g('marmor') * 700,
       interval: 2.3 / (1 + g('mrate') * 0.2) / TUNE.rivalRate,
-      dmg: (16 + g('mdamage') * 2.8) * TUNE.rivalDmg,
+      dmg: (16 + g('mdamage') * 2.8) * TUNE.rivalDmg * driveFactor(rv,'damage'),
       shots: 1 + g('mcannon'),
       regen: TUNE.msRepairSelf * (TUNE.rivalMax + g('marmor') * 700) + 4 + g('msolar') * 1.9 + Math.max(0, g('msolar') - 8) * 2.6,
       enMax: TUNE.rivalEnergy + g('mcapacitor') * TUNE.rivalCapLvl + effSolar(rv, 'msolar') * 15 + Math.max(0, effSolar(rv, 'msolar') - 8) * 22,
       enRegen: (TUNE.rivalBaseRegen + solar * TUNE.rivalSolarRegen
-        + Math.max(0, solar - 8) * TUNE.rivalLateRegen) * fleetRegen(fleetIdOf(rv)),
+        + Math.max(0, solar - 8) * TUNE.rivalLateRegen) * fleetRegen(fleetIdOf(rv)) * coolingFactor(rv),
       shotCost: (TUNE.rivalCost + g('mcannon') * TUNE.rivalExtraCost) * fleetCost(fleetIdOf(rv)) * Math.max(0.3, 1 - effSolar(rv, 'msolar') * 0.04),
       tractor: (700 + g('mtractor') * 68) * (docName(rv) === 'miner' ? 1.35 : 1),
       speedK: docName(rv) === 'miner' ? 1.7 : 1
@@ -3101,7 +3662,7 @@
   function hitArgo(dmg, x, y) {
     const m = G.mother;
     if (!m || m.hp <= 0) return;
-    m.hp -= dmg; m.flash = 0.2; m.hpShow = 2.4;
+    m.hp -= hullDamage(m,dmg); m.flash = 0.2; m.hpShow = 2.4;
     sparks(x || m.x, y || m.y, 6, '255,180,140', 190);
     if (m.hp <= 0) {
       m.hp = 0; m.deadT = 0;
@@ -3155,7 +3716,6 @@
     }
     if (f.raiderMS) snd('bigboom', 1); else snd('boom', 0.45);
     G.shake = Math.min(G.shake + 1.6, 5);
-    if (f.raider && source === 'green' && abilities.green.enabled && abilities.green.noLoot) return;
     G.kills++;
     if (Math.random() < 0.55) spawnPickup(f.x, f.y, 3, 'ore');
     if (Math.random() < 0.10) spawnPickup(f.x, f.y, 2, 'crystal');
@@ -3163,6 +3723,10 @@
 
   function killRival(rv) {
     rv.scan = null;
+    if (G.nightmare?.source===rv) G.nightmare=null;
+    rv.runeReady=0;
+    rv.arrayReady=0;
+    rv.driveUntil = rv.coolUntil = rv.driveReady = 0;
     rv.scanReady = rv.channelUntil = rv.solarUntil = rv.solarReady = 0;
     endFever(rv);
     rv.feverReady = 0;
@@ -3196,7 +3760,7 @@
     // a rebuilt mothership keeps her fleet's bank and fittings
     // only her fittings and doctrine survive: the bank is lost with the wreck
     const kept = { ore: 0, crystal: 0, up: rv.up || {}, mup: rv.mup || {}, escortCap: rv.escortCap || 1, doc: rv.doc, colonizer: 0, colPlan: null, colMode: null };
-    const fresh = makeRival(rv.f, Math.random() * (FACTIONS.length - playerFleets().length));
+    const fresh = makeRival(rv.f, Math.random() * G.rivals.length);
     Object.assign(rv, fresh, kept);
     rv.dipFund.ore = rv.dipCarry.ore = 0;
     rv.aiChip = false;
@@ -3321,9 +3885,11 @@
       if (course) {
         tx = course.target.x; ty = course.target.y; cruise = course.speed;
       }
+      const thrust = driveFactor(rv,'speed');
       const rock = feverRock(rv);
       if (rock) ramCrystal(rv,rock,dt);
-      else if (!pursueChip(rv,dt,Math.max(230,cruise))) {
+      else if (!pursueChip(rv,dt,Math.max(230,cruise)*thrust)) {
+        cruise *= thrust;
         const dx = tx - rv.x, dy = ty - rv.y, dd = Math.hypot(dx, dy) || 1;
         rv.vx += (dx / dd * cruise - rv.vx) * Math.min(1, dt * 0.7);
         rv.vy += (dy / dd * cruise - rv.vy) * Math.min(1, dt * 0.7);
@@ -3340,7 +3906,7 @@
       const alignment = rv.f.id === 'hornet' ? solarAlignment(rv) : 0;
       rv.en = Math.min(rv.enMax, rv.en + (rs.enRegen * sunFactor(rv.x, rv.y) + alignment) * dt);
       rv.maxHp = rs.maxHp;
-      if (rv.hp < rv.maxHp) repairShip(rv, (rs.regen + 9 * sunFactor(rv.x, rv.y)) * dt,
+      if (rv.hp < rv.maxHp) repairShip(rv, (rs.regen + 9 * sunFactor(rv.x, rv.y)) * driveFactor(rv,'repair') * dt,
         () => rv.ore || 0, v => { rv.ore = v; },
         () => rv.en || 0, v => { rv.en = v; }, TUNE.msRepairEnergy);
 
@@ -3404,6 +3970,8 @@
           }
           if (mship) { pick = mship; pd = md2; }
         }
+        const echo=phantomTarget(rv,rvId,816,pick ? pd : Infinity);
+        if (echo) { pick=echo; pd=dist(rv.x,rv.y,echo.x,echo.y); }
         // nothing hostile in reach: shell the nearest asteroid instead
         if (!pick) {
           const marked = rv.scan?.rocks.find(r => dist(rv.x,rv.y,r.x,r.y) < 880);
@@ -3418,6 +3986,7 @@
           // her guns draw from a solar energy pool like yours
           if (rv.en >= shotEnergy(rv, rs.shotCost)) {
           rv.en -= shotEnergy(rv, rs.shotCost);
+          clearPhantom(pick);
           rv.turret = shotDelay(rv, rs.interval);
           const shotSpeed = pick === rock ? feverShotSpeed(340) : 340;
           const tt = pd / shotSpeed;
@@ -3552,15 +4121,20 @@
         }
         if (ms) { tgt = ms; td = msd; }
       }
+      const echo=phantomTarget(f,f.fid,1200,tgt ? td : Infinity);
+      if (echo) { tgt=echo; td=dist(f.x,f.y,echo.x,echo.y); }
       // no enemy in range: shoot the nearest asteroid
       if (!tgt) {
         const rk = nearestRock(f.x, f.y, 640);
         if (rk) { tgt = rk; td = dist(f.x, f.y, rk.x, rk.y); }
       }
 
-      const hurt = f.hp < f.maxHp * 0.42;
+      // A new capture first rejoins its fleet, even when the threshold
+      // permits capturing an undamaged ship. Stay in the bay until combat-ready.
+      if (f.regroup && f.docked && f.hp >= f.maxHp * 0.42) f.regroup = false;
+      const hurt = f.regroup || f.hp < f.maxHp * 0.42;
       let gx, gy;
-      if (hurt && hd > 300) {
+      if (f.regroup || (hurt && hd > 300)) {
         gx = home.x + Math.cos(f.orbit) * 110;
         gy = home.y + Math.sin(f.orbit) * 110;
       } else if (tgt) {
@@ -3571,9 +4145,10 @@
         gx = home.x + Math.cos(f.orbit + G.t * 0.28) * 320;
         gy = home.y + Math.sin(f.orbit + G.t * 0.28) * 320;
       }
-      if (!pursueChip(f,dt,fs.speed)) {
+      const swift=runeFactor(f,'swift');
+      if (f.regroup || !pursueChip(f,dt,fs.speed*swift)) {
         const dx = gx - f.x, dy = gy - f.y, dd = Math.hypot(dx, dy) || 1;
-        const spd = hurt ? 250 : fs.speed;
+        const spd = (f.regroup ? fs.speed : hurt ? 250 : fs.speed)*swift;
         f.vx += (dx / dd * spd - f.vx) * Math.min(1, dt * 1.7);
         f.vy += (dy / dd * spd - f.vy) * Math.min(1, dt * 1.7);
         f.x += f.vx * dt; f.y += f.vy * dt;
@@ -3585,6 +4160,7 @@
       f.cool -= dt;
       if (tgt && !hurt && f.cool <= 0 && td < 720 && f.en >= shotEnergy(f, fs.shotCost)) {
         f.en -= shotEnergy(f, fs.shotCost);
+        clearPhantom(tgt);
         f.cool = shotDelay(f, fs.cool);
         const tt = td / 430;
         const px = tgt.x + (tgt.vx || 0) * tt * 0.75;
@@ -3596,7 +4172,7 @@
           const off = n === 1 ? 0 : (j - (n - 1) / 2) * (f.aiChip ? 0.025 : 0.1);
           const a0 = f.taim + off;
           const sx = f.x + Math.cos(a0) * 15, sy = f.y + Math.sin(a0) * 15;
-          foeShot(sx, sy, sx + Math.cos(a0) * 100, sy + Math.sin(a0) * 100, 430, fs.dmg, f.rgb, f.aiChip ? 0 : 0.06, f.fid);
+          foeShot(sx, sy, sx + Math.cos(a0) * 100, sy + Math.sin(a0) * 100, 430, fs.dmg*runeFactor(f,'fury'), f.rgb, f.aiChip ? 0 : 0.06, f.fid);
         }
         sparks(f.x + Math.cos(f.a) * 15, f.y + Math.sin(f.a) * 15, 2, home.rgb, 60);
       }
@@ -3606,7 +4182,7 @@
         const s = p.ship;
         if (p.fid === f.fid || !s || s.hp <= 0 || p.v.invuln > 0 || !hostile(f.fid, p.fid) || dist(f.x, f.y, s.x, s.y) >= 22) continue;
         withCP(p, () => hitShip(10, (s.x - f.x) / 22, (s.y - f.y) / 22, 280));
-        f.hp -= 14;
+        f.hp -= hullDamage(f,14);
         break;
       }
       if (f.hp <= 0) { killFoe(f); G.foes.splice(i, 1); continue; }
@@ -3624,7 +4200,15 @@
     const recharge = m.boosting ? 0 : dd.argoEnRegen * sunFactor(m.x, m.y) * dt;
     const alignment = m.fid === 'hornet' ? solarAlignment(m) : 0;
     m.en = Math.min(m.enMax, m.en + recharge + alignment*dt);
-    const rock = feverRock(m);
+    const build=G.ship.build;
+    const miningRock=build?.rock;
+    if (miningRock?.hp>0 && dist(m.x,m.y,miningRock.x,miningRock.y)<700 && !(coop && getTrig(coop.captain))) {
+      m.turret=Math.max(0,m.turret-dt);
+      if (!m.turret && m.en>=shotEnergy(m,dd.argoShotCost))
+        fireMotherVolley(m,dd,leadAngle(m,miningRock,dd.argoBulletSpeed));
+      return;
+    }
+    const rock = !build && feverRock(m);
     if (rock && dist(m.x,m.y,rock.x,rock.y) <= abilities.argo.gunRange && !(coop && getTrig(coop.captain))) {
       m.turret = Math.max(0,m.turret-dt);
       if (!m.turret && !argoNeedsRepair() && m.en >= shotEnergy(m,dd.argoShotCost)) {
@@ -3679,6 +4263,8 @@
         if (cd0 < 720 && cd0 < bd) { bd = cd0; best = cp; }
       }
     }
+    const echo=phantomTarget(m,CP.fid,760,best ? bd : Infinity);
+    if (echo) best=echo;
     // with no enemy about, Argo's guns break up asteroids
     if (!best) {
       // with no enemy about, Argo's guns break up asteroids — crystal first
@@ -3702,6 +4288,7 @@
   function fireMotherVolley(m, dd, a, speed = dd.argoBulletSpeed, range = 0) {
     const reach = Math.max(1.6*dd.argoBulletSpeed, range);
     m.en -= shotEnergy(m, dd.argoShotCost);
+    checkPhantomAim(m,CP.fid,a,reach);
     m.turret = shotDelay(m, dd.argoInterval);
     m.firedAt = G.t;
     m.taim = a;
@@ -3745,7 +4332,7 @@
         for (const f of G.foes) {
           if (f.hp <= 0 || f.fid === b.src || allied(b.src, f.fid)) continue;
           if (dist(b.x, b.y, f.x, f.y) < (f.raiderMS ? 58 : 16)) {
-            f.hp -= b.dmg; f.flash = 0.14; f.hpShow = 2.2; gone = true;
+            f.hp -= hullDamage(f,b.dmg); f.flash = 0.14; f.hpShow = 2.2; gone = true;
             sparks(b.x, b.y, 4, f.rgb || '255,160,120', 130);
             dipHit(b.src, f.fid, b.dmg);
             if (f.hp <= 0) { dipKill(b.src, f.fid); killFoe(f,b.src); }
@@ -3759,7 +4346,7 @@
           if (rv.dead || rv.hp <= 0 || (rv.f && rv.f.id === b.src)) continue;
           if (rv.f && allied(b.src, rv.f.id)) continue;
           if (dist(b.x, b.y, rv.x, rv.y) < 66) {
-            rv.hp -= b.dmg; rv.flash = 0.12; rv.hpShow = 2.4; gone = true;
+            rv.hp -= hullDamage(rv,b.dmg); rv.flash = 0.12; rv.hpShow = 2.4; gone = true;
             if (rv.f) dipHit(b.src, rv.f.id, b.dmg);
             sparks(b.x, b.y, 5, rv.rgb, 140);
             if (rv.hp <= 0) { if (rv.f) dipKill(b.src, rv.f.id); killRival(rv); }
@@ -4082,6 +4669,7 @@
   function spawnPickup(x, y, value, type) {
     const a = Math.random() * TAU, sp = rnd(20, 80);
     G.pickups.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, value, type, life: 70, rot: Math.random() * TAU });
+    return G.pickups[G.pickups.length-1];
   }
 
   function fire() {
@@ -4093,6 +4681,8 @@
     s.firedAt = G.t;
     s.en -= shotEnergy(s, d.shotCost);
     s.aim = chipAim(s, CP.fid, d.bulletSpeed, s.aim, 0.25);
+    const trajectory=Math.atan2(Math.sin(s.aim)*d.bulletSpeed+s.vy*.25,Math.cos(s.aim)*d.bulletSpeed+s.vx*.25);
+    checkPhantomAim(s,CP.fid,trajectory,2.3*d.bulletSpeed);
     const spread = s.aiChip ? 0.025 : 0.09;
     const total = d.shots;
     for (let i = 0; i < total; i++) {
@@ -4134,7 +4724,7 @@
     const wrapEl = document.getElementById('toasts');
     wrapEl.appendChild(el);
     setTimeout(() => el.remove(), duration);
-    if (wrapEl.children.length > 4) wrapEl.querySelector('.toast:not(.diplomatic)')?.remove();
+    if (wrapEl.children.length > 4) wrapEl.querySelector('.toast:not(.diplomatic):not(.rebuild)')?.remove();
   }
 
   /* ---------- input ---------- */
@@ -4236,6 +4826,15 @@
   }, { passive: false });
 
   window.addEventListener('keydown', e => {
+    if (runePicker) {
+      e.preventDefault();
+      if (e.repeat) return;
+      const key=e.key.toLowerCase();
+      if (key==='escape' || key==='b') backRune();
+      else if (key==='arrowup' || key==='arrowdown') selectMenuControl(runeMenu,runeMenu.padIndex+(key==='arrowup'?-1:1));
+      else if (key==='enter' || key==='a') runeMenu.querySelector('.padSelected')?.click();
+      return;
+    }
     keys[e.key.toLowerCase()] = true;
     if (e.key === ' ' || e.key.startsWith('Arrow')) e.preventDefault();
     if (e.key === 'Escape') togglePause();
@@ -4376,6 +4975,7 @@
   const pauseMenu = document.getElementById('pauseMenu');
   const tweakMenu = document.getElementById('tweak');
   function activePauseMenu() {
+    if (runePicker) return runeMenu;
     if (!tweakMenu.classList.contains('hidden')) return tweakMenu;
     return pauseMenu.classList.contains('hidden') ? null : pauseMenu;
   }
@@ -4410,8 +5010,10 @@
     for (const i of [0,1,2,3,4,5,9]) pad.prev[i] = pr(i);
     pad.menuFire = pr(0);
     if (activePauseMenu() !== menu) return;
+    if (menu===runeMenu && pad!==runePicker.player.pad) return;
     if (back) {
-      if (menu === tweakMenu) closeTweak();
+      if (menu===runeMenu) backRune();
+      else if (menu === tweakMenu) closeTweak();
       else togglePause();
       return;
     }
@@ -4471,6 +5073,15 @@
       const back = pr(1) && !pad.prev[1];
       for (const i of [0,1,2,3,4,5,9]) pad.prev[i] = pr(i);
       if (back) libraryViewer.close();
+      else if (p === libraryPlayer) {
+        const x = pr(14) ? -1 : pr(15) ? 1 : g.axes[0] || 0;
+        const y = pr(12) ? -1 : pr(13) ? 1 : g.axes[1] || 0;
+        const axis = Math.abs(x) > Math.abs(y) ? x : y;
+        const dir = Math.abs(axis) > .55 ? Math.sign(axis) : 0;
+        if (dir && dir !== pad.navDir) stepLibrary(dir);
+        pad.navDir = dir;
+        pad.navT = performance.now();
+      }
       return;
     }
     const dz = 0.18;
@@ -4524,6 +5135,7 @@
       if (shopOpen) undock(p);
       else triggerFleetAbility(p);
     });
+    if (runePicker) return;
     edge(0, () => { if (shopOpen) buyShopSel(p); });
     edge(3, () => {
       const cb = document.getElementById(p.id ? 'colonizeBtn2' : 'colonizeBtn');
@@ -4592,7 +5204,10 @@
       if (rv.dead || rv.hp <= 0 || !rv.f) continue;
       healers.push({ fid: rv.f.id, o: rv, rgb: rv.rgb }); targets.push({ fid: rv.f.id, o: rv });
     }
-    for (const f of G.foes) if (f.hp > 0) targets.push({ fid: f.fid, o: f });
+    for (const f of G.foes) if (f.hp > 0) {
+      targets.push({ fid:f.fid, o:f });
+      if (f.raiderMS && allied('green',f.fid)) healers.push({ fid:f.fid, o:f, rgb:f.rgb });
+    }
     for (const b of BODIES) if (b.colony && b.colony.hp > 0) targets.push({ fid: b.colony.fleet, o: b.colony, colony: true });
     for (const h of healers) {
       const shipRate = rate * repairBayFactor(h.o);
@@ -4613,6 +5228,8 @@
     setCP(P1);
     const cinder = scanCinder();
     G.t += dt;
+    if (G.rune && !activeRune()) G.rune=null;
+    if (G.nightmare) updateNightmare();
     moveBodies(dt);
     assignChipRuns();
     for (const p of playerFleets()) { setCP(p); moveMother(dt); }
@@ -4642,12 +5259,7 @@
 
   // one player's ship: steering, gravity, guns, energy, hull
   function updatePlayer(dt) {
-    // a wrecked ship waits for its rescue (two-player games only: one player ends the run)
-    if (CP.over) {
-      CP.respT -= dt;
-      if (CP.respT <= 0) rescueRespawn();
-      return;
-    }
+    if (CP.over) { updatePilot(dt); return; }
     const d = derived();
     const s = G.ship;
     if (G.shake > 0) G.shake = Math.max(0, G.shake - dt * 7);
@@ -4742,7 +5354,7 @@
     const nearArgo = G.mother && G.mother.hp > 0 && dist(s.x, s.y, G.mother.x, G.mother.y) < 520;
     if (s.hp > 0 && s.hp < s.maxHp) {
       const heal = nearArgo ? Math.max(d.regen, d.repair) : d.regen * 0.6;
-      if (nearArgo) repairShip(s, heal * dt, playerOre, setPlayerOre, msEnGet, msEnSet, TUNE.msRepairEnergy);
+      if (nearArgo) repairShip(s, heal * driveFactor(G.mother,'repair') * runeFactor(G.mother,'mend') * dt, playerOre, setPlayerOre, msEnGet, msEnSet, TUNE.msRepairEnergy);
       else repairShip(s, heal * dt, playerOre, setPlayerOre);
     }
     if (G.invuln > 0) G.invuln -= dt;
@@ -4781,7 +5393,7 @@
           if (f.hp <= 0 || f.fid === own) continue;
           if (allied(own, f.fid)) continue;
           if ((b.x - f.x) ** 2 + (b.y - f.y) ** 2 < (f.raiderMS ? 58*58 : 361)) {
-            f.hp -= b.dmg; f.flash = 0.14; f.hpShow = 2.2; hit = true;
+            f.hp -= hullDamage(f,b.dmg); f.flash = 0.14; f.hpShow = 2.2; hit = true;
             snd('impact', Math.min(1, b.dmg / 9.4));
             sparks(b.x, b.y, 5, f.home ? f.home.rgb : '255,160,120', 150);
             dipHit(b.src, f.fid, b.dmg);
@@ -4811,7 +5423,7 @@
           if (rv.dead || rv.hp <= 0) continue;
           if (rv.f && allied(own, rv.f.id)) continue;
           if (dist(b.x, b.y, rv.x, rv.y) < 66) {
-            rv.hp -= b.dmg; rv.flash = 0.12; rv.hpShow = 2.4; hit = true;
+            rv.hp -= hullDamage(rv,b.dmg); rv.flash = 0.12; rv.hpShow = 2.4; hit = true;
             if (rv.f) dipHit(own, rv.f.id, b.dmg);
             snd('impact', Math.min(1, b.dmg / 9.4));
             sparks(b.x, b.y, 6, rv.rgb, 170);
@@ -4866,15 +5478,9 @@
       const cReach = crystalP ? Math.sqrt(TUNE.crystalTow) : 1; // non-magnetic: shorter field too
       let taker = null;
       for (const tr of tractors) {
-        const mom = tr.m, md = dist(mom.x, mom.y, p.x, p.y);
-        if (md < tr.TR * cReach) {
-          const pull = tr.power * ((1 - Math.min(md / (tr.TR * cReach), 1)) * 760 + 240) * (crystalP ? TUNE.crystalTow : 1);
-          p.vx += (mom.x - p.x) / (md || 1) * pull * dt;
-          p.vy += (mom.y - p.y) / (md || 1) * pull * dt;
-        }
-        if (md < 56 && !taker) taker = tr;
+        if (tractorPull(p,tr.m,tr.TR*cReach,tr.power*(crystalP ? TUNE.crystalTow : 1),dt) && !taker) taker=tr;
       }
-      p.vx *= Math.exp(-1.15 * dt); p.vy *= Math.exp(-1.15 * dt);
+      tractorDrag(p,dt);
       if (!taker && (G.vast.lumini || p.sunbound) && luminiPull(p,dt)) {
         G.pickups.splice(i,1);
         continue;
@@ -4892,14 +5498,13 @@
   // one player's mothership: docking range, hull repair, and the relief ship when she is wrecked
   function updatePlayerLate(dt) {
     const d = derived(), s = G.ship, mom = G.mother;
-    if (CP.over && !coop) { G.canDock = false; return; }
     if (coop) coop.captain.v.canDock = mom.hp > 0 && !coop.captain.v.docked;
     // ---- docking
     G.canDock = s.hp > 0 && !G.over && !G.docked && mom.hp > 0 && dist(s.x, s.y, mom.x, mom.y) < 205;
 
     // Argo repairs her hull from her solar array, strongest near the sun
     if (mom.hp > 0 && mom.hp < mom.maxHp) {
-      repairShip(mom, d.argoRegen * sunFactor(mom.x, mom.y) * dt, playerOre, setPlayerOre,
+      repairShip(mom, d.argoRegen * driveFactor(mom,'repair') * sunFactor(mom.x, mom.y) * dt, playerOre, setPlayerOre,
         msEnGet, msEnSet, TUNE.msRepairEnergy);
     }
 
@@ -5021,7 +5626,7 @@
       return;
     }
     if (e.k === 'rival') {
-      o.hp -= dmg; o.flash = 0.14; o.hpShow = 2.4;
+      o.hp -= hullDamage(o,dmg); o.flash = 0.14; o.hpShow = 2.4;
       o.vx += nx * 40; o.vy += ny * 40;
       sparks(o.x + nx * -90, o.y + ny * -90, 6, o.rgb, 190);
       snd('impact', Math.min(1, dmg / 40));
@@ -5029,7 +5634,7 @@
       return;
     }
     // escort
-    o.hp -= dmg; o.flash = 0.14; o.hpShow = 2.2;
+    o.hp -= hullDamage(o,dmg); o.flash = 0.14; o.hpShow = 2.2;
     o.vx += nx * 120; o.vy += ny * 120;
     sparks(o.x, o.y, 5, o.rgb, 170);
     snd('impact', Math.min(1, dmg / 40));
@@ -5136,7 +5741,7 @@
       if (p.v.invuln > 0 || p.v.docked) { if (!dot) { o.vx += nx * 80; o.vy += ny * 80; } return; }
       if (dot) {
         // continuous damage (defence beam): no i-frames, shake or particle burst per tick
-        o.hp -= dmg; o.flash = Math.max(o.flash || 0, 0.12); o.hpShow = 2.6;
+        o.hp -= hullDamage(o,dmg); o.flash = Math.max(o.flash || 0, 0.12); o.hpShow = 2.6;
         o.vx += nx * 20 * dmg; o.vy += ny * 20 * dmg;
         if (o.hp <= 0) { o.hp = 0; withCP(p, die); }
         return;
@@ -5146,13 +5751,13 @@
     }
     if (h.k === 'argo') { withCP(h.p || CP, () => hitArgo(dmg, o.x, o.y)); return; }
     if (h.k === 'rival') {
-      o.hp -= dmg; o.flash = 0.14; o.hpShow = 2.4;
+      o.hp -= hullDamage(o,dmg); o.flash = 0.14; o.hpShow = 2.4;
       sparks(o.x, o.y, 4, o.rgb, 150);
       snd('impact', Math.min(1, dmg / 40));
       if (o.hp <= 0) killRival(o);
       return;
     }
-    o.hp -= dmg; o.flash = 0.14; o.hpShow = 2.2;
+    o.hp -= hullDamage(o,dmg); o.flash = 0.14; o.hpShow = 2.2;
     o.vx += nx * 40; o.vy += ny * 40;
     sparks(o.x, o.y, 4, o.rgb, 150);
     snd('impact', Math.min(1, dmg / 40));
@@ -5292,7 +5897,7 @@
       const fleet = type === 2;
       const count = fleet ? Math.min(32, vastRoll(TUNE.vastEscortMin, TUNE.vastEscortMax, true)) : 1;
       const id = 'raider-' + (++v.group);
-      const stores = { ore:0 };
+      const stores = {};
       const x = p.x + Math.cos(a) * (p.size + 370), y = p.y + Math.sin(a) * (p.size + 370);
       if (fleet) spawnRaider(id, x, y, true, stores);
       for (let i = 0; i < count; i++) {
@@ -5516,11 +6121,6 @@
     let best = null;
     for (const h of allHulls()) {
       if (h.o === o || !canTarget(fid, h.fid)) continue;
-      if (o.raider && h.fid === 'green' && abilities.green.enabled) {
-        const radius = abilities.green.radius;
-        const home = playerOfFid('green')?.mother || rivalOfFleet('green');
-        if (!radius || (home?.hp > 0 && dist(home.x,home.y,h.o.x,h.o.y) <= radius)) continue;
-      }
       const d = dist(o.x, o.y, h.o.x, h.o.y);
       if (d < range) { best = h.o; range = d; }
     }
@@ -5546,7 +6146,9 @@
   }
   function chipAim(o, fid, speed, fallback, inherit = 0) {
     if (!o.aiChip) return fallback;
-    const target = nearestThreat(o, fid, Math.min(1000, speed * 1.55));
+    const reach=Math.min(1000,speed*1.55);
+    const real=nearestThreat(o,fid,reach);
+    const target=phantomTarget(o,fid,reach,real ? dist(o.x,o.y,real.x,real.y) : Infinity) || real;
     return target ? leadAngle(o, target, speed, inherit) : fallback;
   }
   const shotEnergy = (o, base) => o.aiChip ? base * TUNE.chipCost : base;
@@ -5572,7 +6174,10 @@
     { stolen:'argo', rust:'#a84221' },
     { stolen:'kestrel', rust:'#942a1c' }
   ];
-  function spawnRaider(fid, x, y, raiderMS, stores = {ore:0}) {
+  function spawnRaider(fid, x, y, raiderMS, stores = {}) {
+    stores.ore ??= raiderMS ? abilities.renegades.startOre : 0;
+    stores.crystal ??= raiderMS ? abilities.renegades.startCrystal : 0;
+    if (raiderMS) stores.carrier = true;
     const variants = raiderMS ? raiderMothers : raiderEscorts;
     const variant = Math.floor(Math.random() * variants.length);
     const level = vastRoll(1, 12, true);
@@ -5583,15 +6188,68 @@
       en, enMax:en, cool:0.65, flash:0, hpShow:0,
       dmg:(raiderMS ? 14 : 5) + level * 1.2, interval:raiderMS ? 0.85 : 0.65, shots:raiderMS ? 3 : 1 });
   }
+  function shareRenegadeCargo(f) {
+    const a = abilities.green;
+    const player = playerOfFid('green');
+    const m = player?.mother || rivalOfFleet('green');
+    const near = a.enabled && a.share > 0 && m?.hp > 0 && !m.dead &&
+      dist(f.x,f.y,m.x,m.y) <= a.range;
+    if (!near) { f.sharing = false; return; }
+    if (f.sharing) return;
+    f.sharing = true;
+    const heading = Math.atan2(m.y-f.y,m.x-f.x);
+    const released = [];
+    for (const type of ['ore','crystal']) {
+      const amount = Math.floor(f.stores[type]*a.share/100);
+      if (!amount) continue;
+      f.stores[type] -= amount;
+      // Split into whole units so pickup rounding cannot create extra cargo.
+      const count = Math.min(12,amount);
+      for (let i=0;i<count;i++) {
+        const angle = heading + rnd(-.48,.48);
+        const dx = Math.cos(angle), dy = Math.sin(angle);
+        const value = Math.floor(amount/count) + (i < amount%count ? 1 : 0);
+        const p = spawnPickup(f.x+dx*82,f.y+dy*82,value,type);
+        const speed = rnd(180,275);
+        p.vx = dx*speed; p.vy = dy*speed;
+        p.renegadeGift = true;
+      }
+      released.push(amount+' '+type);
+    }
+    if (released.length) {
+      sparks(f.x,f.y,18,'120,255,140',170);
+      if (player) { snd('release',.45); toast('Renegade MS released '+released.join(' and ')); }
+    }
+  }
+
+  function viridianThreat(f) {
+    const a = abilities.green;
+    if (!a.enabled || !a.defense) return null;
+    const hulls = allHulls();
+    const protectedUnits = [];
+    for (const h of hulls) if (h.fid === 'green' && dist(f.x,f.y,h.o.x,h.o.y) <= a.defense) protectedUnits.push(h.o);
+    for (const p of BODIES) if (p.colony?.fleet === 'green' && dist(f.x,f.y,p.x,p.y) <= a.defense) protectedUnits.push(p);
+    if (!protectedUnits.length) return null;
+    let target = null, range = a.defense;
+    for (const {o,fid} of hulls) {
+      if (!canTarget('green',fid) || !canTarget(f.fid,fid)) continue;
+      const d = dist(f.x,f.y,o.x,o.y);
+      if (d <= range && protectedUnits.some(u => dist(u.x,u.y,o.x,o.y) <= a.defense)) {
+        target = o; range = d;
+      }
+    }
+    return target;
+  }
+
   function updateRaider(f, dt) {
-    // A group shares only ore it physically collected. A surviving carrier
-    // provides the normal 300-unit repair bay, lone ships self-repair.
+    // Escorts feed the carrier's hold. Lone scavengers only need repair ore.
     const salvage = abilities.renegades;
-    if (salvage.enabled && f.stores.ore < Math.max(1,rivalRepairKeep())) {
+    if (f.raiderMS) shareRenegadeCargo(f);
+    if (f.stores.carrier || (salvage.enabled && f.stores.ore < Math.max(1,rivalRepairKeep()))) {
       for (let i=G.pickups.length-1;i>=0;i--) {
         const p = G.pickups[i];
-        if (p.type !== 'ore' || dist(f.x,f.y,p.x,p.y) >= (f.raiderMS ? 62 : 22)) continue;
-        f.stores.ore += p.value;
+        if (p.renegadeGift || (p.type !== 'ore' && !(f.stores.carrier && p.type === 'crystal')) || dist(f.x,f.y,p.x,p.y) >= (f.raiderMS ? 62 : 22)) continue;
+        f.stores[p.type] += p.value;
         G.pickups.splice(i,1);
       }
     }
@@ -5605,11 +6263,12 @@
     f.en = Math.min(f.enMax, f.en + dt * (f.raiderMS ? TUNE.raiderMSRegen : TUNE.raiderRegen));
     f.cool -= dt;
     const speed = f.raiderMS ? 285 : 360 + 9 * f.level;
-    let collecting = pursueChip(f,dt,speed);
-    if (salvage.enabled && !collecting && f.hp < f.maxHp && f.stores.ore < 1) {
+    const defense = viridianThreat(f);
+    let collecting = !defense && pursueChip(f,dt,speed);
+    if (!defense && salvage.enabled && !collecting && f.hp < f.maxHp && f.stores.ore < 1) {
       let ore = null, range = salvage.salvageRange;
       for (const p of G.pickups) {
-        if (p.type !== 'ore') continue;
+        if (p.renegadeGift || p.type !== 'ore') continue;
         const d = dist(f.x,f.y,p.x,p.y);
         if (d < range) { range = d; ore = p; }
       }
@@ -5621,7 +6280,8 @@
         collecting = true;
       }
     }
-    const target = nearestThreat(f, f.fid, Infinity);
+    const real = defense || nearestThreat(f, f.fid, Infinity);
+    const target = phantomTarget(f,f.fid,870,real ? dist(f.x,f.y,real.x,real.y) : Infinity) || real;
     if (!target) return;
     const dx = target.x-f.x, dy = target.y-f.y, d = Math.hypot(dx, dy) || 1;
     if (!collecting) {
@@ -5637,6 +6297,7 @@
     const cost = shotEnergy(f, f.raiderMS ? TUNE.raiderMSCost : TUNE.raiderCost);
     if (d > 870 || f.cool > 0 || f.en < cost) return;
     f.en -= cost; f.cool = shotDelay(f, f.interval);
+    clearPhantom(target);
     for (let i=0; i<f.shots; i++) {
       const a = angle + (i-(f.shots-1)/2)*(f.aiChip ? .025 : .1);
       foeShot(f.x, f.y, f.x+Math.cos(a)*100, f.y+Math.sin(a)*100, 490, f.dmg, f.rgb, f.aiChip ? 0 : .055, f.fid);
@@ -5671,7 +6332,7 @@
 
       // repair station (built from level 1): spends energy on hull and shield
       if ((c.up.brepair || 0) > 0 && c.en > 0 && (c.hp < c.maxHp || c.sh < c.shMax)) {
-        const want = Math.min((c.maxHp - c.hp) + (c.shMax - c.sh), st.repair * dt);
+        const want = Math.min((c.maxHp - c.hp) + (c.shMax - c.sh), st.repair * runeFactor(c,'mend') * dt);
         const cost = want / Math.max(1, st.repair) * TUNE.colonyRepairCost;
         if (c.en >= cost) {
           c.en -= cost;
@@ -5800,7 +6461,7 @@
       snd('cannon', cry ? 0.55 : 0.4);
       perkShotsPush(c, { x: p.x + Math.cos(a) * (p.size + 8), y: p.y + Math.sin(a) * (p.size + 8),
         vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 2.4, spd: sp,
-        dmg: TUNE[cry ? 'frostCannonDmg' : 'verdantCannonDmg'] * 2, cry: !!cry });
+        dmg: TUNE[cry ? 'frostCannonDmg' : 'verdantCannonDmg'] * 2 * runeFactor(c,'fury'), cry: !!cry });
     };
     pool('Verdant', 'orePool', 'verdantMax', 'verdantRate', false);
     pool('Frost', 'cryPool', 'frostMax', 'frostRate', true);
@@ -5812,7 +6473,7 @@
         if (o.hp >= (o.maxHp || 1)) continue;
         if (dist(p.x, p.y, o.x, o.y) > TUNE.junoRange) continue;
         // energy per HP healed = junoCost / junoHeal
-        const want = Math.min(TUNE.junoHeal * dt, o.maxHp - o.hp);
+        const want = Math.min(TUNE.junoHeal * runeFactor(c,'mend') * dt, o.maxHp - o.hp);
         const need = TUNE.junoCost * want / TUNE.junoHeal;
         if (c.en < need) continue;
         c.en -= need; o.hp += want;
@@ -5908,7 +6569,7 @@
     const radius = carrier ? (ship.raider ? 76 : 96) : 32;
     const rgb = ship.rgb || FLEETS[fid]?.rgb || '255,152,75';
     let art, x = 0, y = 0, cell = 512, cx = 256, cy = 256;
-    let size = carrier ? carrierSize * carrierArtScale(fid) : fighterSize * escortScale;
+    let size = carrier ? carrierSize * carrierArtScale(fid) : fighterSize * escortArtScale(fid);
     if (ship.raider) {
       const frames = carrier ? raiderMothers : raiderEscorts;
       const frame = frames[ship.variant] || frames[0];
@@ -5924,7 +6585,7 @@
       }
     } else if (carrier && carrierSheet.naturalWidth && carrierFrames[fid]) {
       [x,y,cx,cy] = carrierFrames[fid];
-      art = fid === 'nexus' ? nexusCell('carrier') : fid === 'green' ? viridianCell(carrierSheet) : carrierSheet;
+      art = fid === 'valkyrie' ? valkAtlas : fid === 'nocturne' ? nightAtlas : fid === 'ascendant' ? ironAtlas : fid === 'nexus' ? fleetTile(Math.floor(G.t*12)%24) : fid === 'green' ? fleetTile(fleetTiles.greenCarrier) : carrierSheet;
       if (fid === 'green') x = y = 0;
     } else if (!carrier && fighterSheet.naturalWidth && fighterFrames[fid]) {
       art = fighterCell(fid);
@@ -6085,11 +6746,11 @@
       if (!o || o.hp <= 0 || o.dead) return;
       if (dist(0, 0, o.x, o.y) >= br) return;
       const damage = Math.max(0, rate) * dt;
-      if (kind === 'argo' && damage >= o.hp) {
+      if (kind === 'argo' && hullDamage(o,damage) >= o.hp) {
         withCP(p, () => hitArgo(damage, o.x, o.y));
         return;
       }
-      o.hp -= damage;
+      o.hp -= hullDamage(o,damage);
       o.flash = Math.max(o.flash || 0, 0.12); o.hpShow = 2.2;
       if (kind === 'ship') {
         withCP(p, () => {
@@ -6108,6 +6769,16 @@
     for (const p of playerFleets()) { burn(p.ship, 'ship', p, TUNE.sunDmgPlayer); burn(p.mother, 'argo', p, TUNE.sunDmgArgo); }
     for (const rv of G.rivals) burn(rv, 'rival', null, TUNE.sunDmgRival);
     for (const f of G.foes) burn(f, 'foe', null, f.raiderMS ? TUNE.sunDmgRival : TUNE.sunDmgEscort);
+  }
+
+  function asteroidDamageScale(e) {
+    if (e.k === 'ship') return TUNE.asteroidDmgPlayer;
+    if (e.k === 'argo') return .75 * TUNE.asteroidDmgMother;
+    if (e.k === 'rival') return .75 * TUNE.asteroidDmgRival;
+    if (e.o.raiderMS) return TUNE.asteroidDmgRaiderMS;
+    if (e.o.raider) return TUNE.asteroidDmgRaider;
+    if (e.o.integrator) return TUNE.asteroidDmgIntegrator;
+    return TUNE.asteroidDmgEscort;
   }
 
   function collideAll(dt) {
@@ -6167,7 +6838,7 @@
         const rvx = (r.vx || 0) - (o.vx || 0), rvy = (r.vy || 0) - (o.vy || 0);
         const vrel = Math.hypot(rvx, rvy);
         const rockDmg = (1.4 + vrel * 0.006) * e.m;
-        const shipDmg = (5 + r.size * 4 + vrel * 0.035) * (e.k === 'ship' || e.k === 'foe' ? 1 : 0.75);
+        const shipDmg = (5 + r.size * 4 + vrel * 0.035) * asteroidDamageScale(e);
         if (colReady(o, 0.3)) {
           collideHit(e, shipDmg, -nx, -ny);
         }
@@ -6222,7 +6893,7 @@
 
   function hitShip(dmg, nx, ny, push) {
     const s = G.ship;
-    s.hp -= dmg;
+    s.hp -= hullDamage(s,dmg);
     G.invuln = 1.3;
     s.flash = 0.3;
     s.hpShow = 2.6;
@@ -6239,28 +6910,20 @@
 
   function die() {
     if (G.over || CP.over) return;
-    G.deathX = G.ship.x; G.deathY = G.ship.y;
     for (const pl of playerFleets()) if (G.wave > pl.store.best) pl.store.best = G.wave;
     persist();
     implodeShip(G.ship,CP.fid);
     G.shake = 14;
-    // two players: only this pilot is out; the rescue ship arrives after a few seconds
-    if (PL.length > 1) {
-      CP.over = true; CP.respT = 4;
-      snd('bigboom', 0.8);
-      toast('☠ Player ' + (CP.id + 1) + ' hull breached — rescue inbound');
-      return;
-    }
-    G.over = true;
-    G.running = false;
-    setTimeout(() => {
-      document.getElementById('goOre').textContent = Math.round(G.runOre);
-      document.getElementById('goWave').textContent = G.wave;
-      document.getElementById('goBest').textContent = save.best;
-      document.getElementById('goTotal').textContent = Math.round(save.ore);
-      document.getElementById('goMs').textContent = CP.style.name;
-      show('gameover');
-    }, 700);
+    const s=G.ship;
+    CP.over=true;
+    G.canDock=false;
+    const m=G.mother;
+    const heading=m.hp>0 && dist(s.x,s.y,m.x,m.y)<200
+      ? Math.atan2(s.y-m.y,s.x-m.x) : Math.hypot(s.vx,s.vy)>1 ? Math.atan2(s.vy,s.vx) : s.a;
+    s.vx=20*Math.cos(heading); s.vy=20*Math.sin(heading);
+    s.pilot={age:0,towTime:0,spin:Math.random()<.5 ? -.52 : .52};
+    snd('bigboom',.8);
+    toast('Pilot ejected - awaiting mothership pickup');
   }
 
   /* ---------- draw: sky ---------- */
@@ -6639,11 +7302,6 @@
       ctx.lineTo(0,size*.22); ctx.lineTo(-size*.38,size*.4); ctx.fill();
     }
     ctx.restore();
-    if (f.hpShow > 0) {
-      const w = size*.8;
-      ctx.fillStyle = '#25151b'; ctx.fillRect(f.x-w/2,f.y-size*.5,w,4);
-      ctx.fillStyle = '#ff9249'; ctx.fillRect(f.x-w/2,f.y-size*.5,w*f.hp/f.maxHp,4);
-    }
   }
 
   function drawLumini(w) {
@@ -6980,89 +7638,44 @@
 
   /* ---------- rival mothership ---------- */
   // Inline Motherships.json for file:// play. Cell origin and local pivot.
-  // Nexus hulls face north in the same 512-unit coordinates as the sprite sheets.
-  const nexusArt = new Map();
-  function nexusCell(kind) {
-    if (nexusArt.has(kind)) return nexusArt.get(kind);
-    const cell = document.createElement('canvas');
-    cell.width = cell.height = 512;
-    const g = cell.getContext('2d');
-    g.translate(256,0);
-    g.lineJoin = 'round';
-    const steel = g.createLinearGradient(0,0,156,32);
-    ['#30273e','#a597ba','#514360','#201628','#c3add8','#644e78'].forEach((col,i)=>steel.addColorStop(i/5,col));
-    function plate(path,color=steel,edge='#100e1c',w=6) {
-      const p = new Path2D(path);
-      g.fillStyle=color; g.fill(p); g.strokeStyle=edge; g.lineWidth=w; g.stroke(p);
-    }
-    function wire(path,w=4,color='#ff2344') {
-      g.strokeStyle=color; g.lineWidth=w; g.stroke(new Path2D(path));
-    }
-    const carrier = kind==='carrier', turret = kind==='turret';
-    if (turret) {
-      plate('M-16 214L-16 64L0 48L16 64L16 214Z');
-      wire('M0 58V214',10);
-      plate('M-138 375L-90 250L0 217L90 250L138 375L82 458H-82Z','#302536');
-    }
-    for (const sign of [-1,1]) {
-      g.save(); g.scale(sign,1);
-      if (turret) {
-        plate('M42 240L89 258L137 376L85 447L58 402L86 358Z');
-        wire('M87 285L114 374L90 404',9);
-      } else {
-        plate(carrier ? 'M0 18L31 120L95 185L114 349L65 430H0Z' : 'M0 35L59 177L178 289L202 401L69 355L47 410H0Z','#20172c');
-        plate(carrier ? 'M10 151L51 111L88 192L88 344L41 408L10 388Z' : 'M7 64L50 183L115 260L60 291L14 246Z');
-        plate(carrier ? 'M55 207L89 138L128 106L110 195L79 241Z' : 'M61 218L206 345L230 416L134 371L70 303Z');
-        wire(carrier ? 'M89 183L121 120M35 158L10 53' : 'M86 264L190 351L210 393',5,'#fff0ff');
-        for (let j=0;j<(carrier?3:2);j++) {
-          g.save(); g.translate((carrier?65:53)+j*10,(carrier?205:282)+j*63);
-          plate('M-6 28L42 -17L75 -28L59 40L11 66Z');
-          plate('M12 38L58 5L49 39L18 53Z','#210d24','#d44064',3);
-          wire('M21 39L47 22M22 46L46 31',5);
-          wire('M0 23L42 -15L72 -25',3,'#ecddff');
-          if (carrier) plate('M55 3Q96 -24 120 -70Q109 -14 57 25Z','#ff1232','#670426',4);
-          g.restore();
-        }
-        plate('M4 28L19 109L14 162H1Z');
-        wire('M3 32L8 138',4);
-        plate('M0 158L37 184L55 320L27 380H0Z','#160f24','#9f779f',3);
-        wire('M13 176L29 189L46 316L23 365H0',5);
-        for(let j=0;j<6;j++) wire('M54 '+(219+j*13)+'l12 -8',4,'#ed5572');
-        plate('M9 379L46 359L49 428L16 442Z');
-        wire('M19 424L43 417',8);
-      }
-      g.restore();
-    }
-    const y = turret ? 340 : 177, r = turret ? 80 : 31;
-    for (const [k,col] of [[1.28,'#100d1c'],[1.15,'#b98da7'],[1,'#670823'],[.82,'#ff2740'],[.64,'#840418'],[.45,'#ff5233'],[.27,'#fff']]) {
-      g.fillStyle=col; g.beginPath(); g.arc(0,y,r*k,0,TAU); g.fill();
-    }
-    if (!turret) {
-      g.shadowColor='#ff122f'; g.shadowBlur=11;
-      wire('M0 247L28 301H-28ZM0 269L8 287H-8Z',6);
-      wire('M0 247L28 301H-28Z',2,'#fff');
-    }
-    nexusArt.set(kind,cell);
-    return cell;
+  // 6 columns of 384px cells. Frames 0-23 form the two-second tentacle loop.
+  const fleetAtlas = new Image();
+  fleetAtlas.src = 'Images/Ships/Nexus-Viridian-Atlas.png';
+  const fleetTiles = { nexusFighter:24, integrator:25, greenCarrier:26, greenFighter:27 };
+  const stillTiles = new Map();
+  function drawTile(g,index,x=0,y=0,size=512) {
+    if (!fleetAtlas.naturalWidth) return;
+    g.drawImage(fleetAtlas,index%6*384,Math.floor(index/6)*384,384,384,x,y,size,size);
   }
-  function drawNexus(g,t) {
-    g.save();
-    g.lineCap='round';
-    for (const side of [-1,1]) for (let j=0;j<4;j++) {
-      const x=256+side*(42+22*j), y=388-26*j;
-      const wave=20*Math.sin(t*3+j*1.6);
-      g.beginPath(); g.moveTo(x,y);
-      g.bezierCurveTo(x+side*88,y+39,x+side*wave,451,x+side*(48+wave),500-9*j);
-      for (const [w,c] of [[12,'#10091c'],[7,'#8d1132'],[2,'#ff5269']]) {
-        g.strokeStyle=c; g.lineWidth=w; g.stroke();
-      }
+  function fleetTile(index) {
+    if (stillTiles.has(index)) return stillTiles.get(index);
+    const c=document.createElement('canvas');
+    c.width=c.height=512;
+    drawTile(c.getContext('2d'),index);
+    if (fleetAtlas.naturalWidth) stillTiles.set(index,c);
+    return c;
+  }
+  function drawNexus(g,time) {
+    drawTile(g,Math.floor(time*12)%24);
+  }
+  let nexusMount;
+  function nexusTurret() {
+    if (nexusMount) return nexusMount;
+    const c=document.createElement('canvas');
+    c.width=c.height=512;
+    const g=c.getContext('2d');
+    g.translate(256,0);
+    g.strokeStyle='#120b1a'; g.lineWidth=7;
+    const steel=g.createLinearGradient(-140,0,140,0);
+    ['#251c37','#ab9cb4','#433449','#201522','#948aa6','#30243a'].forEach((col,i)=>steel.addColorStop(i/5,col));
+    g.fillStyle=steel;
+    const shell=new Path2D('M-16 230V64L0 48L16 64V230L90 250L138 375L82 458H-82L-138 375L-90 250Z');
+    g.fill(shell);g.stroke(shell);
+    g.fillStyle='#ff2539';g.fillRect(-6,60,12,164);
+    for(const [r,color] of [[106,'#140c1c'],[94,'#c29eb0'],[83,'#710619'],[70,'#ff3341'],[55,'#ac0714'],[32,'#ff4924'],[21,'white']]){
+      g.fillStyle=color;g.beginPath();g.arc(0,340,r,0,TAU);g.fill();
     }
-    g.drawImage(nexusCell('carrier'),0,0);
-    g.globalCompositeOperation='lighter';
-    const glow=g.createRadialGradient(256,177,1,256,177,66+10*Math.sin(t*6));
-    glow.addColorStop(0,'#ff7041'); glow.addColorStop(1,'#ff001000');
-    g.fillStyle=glow; g.fillRect(174,96,164,164);
-    g.restore();
+    return nexusMount=c;
   }
   function drawIntegrator(f) {
     const t=G.t, target=f.target;
@@ -7074,15 +7687,8 @@
       ctx.strokeStyle='#fff'; ctx.lineWidth=2; ctx.setLineDash([4,8]); ctx.lineDashOffset=-t*36; ctx.stroke(); ctx.setLineDash([]);
       ctx.beginPath(); ctx.arc(x,y,34,-Math.PI/2,TAU*f.progress/abilities.nexus.duration-Math.PI/2); ctx.stroke();
     }
-    ctx.fillStyle='#ff345e'; ctx.fillRect(-14,-24,28*f.hp/f.maxHp,2);
-    ctx.rotate(f.a);
-    for(const s of [-1,1]) for(let i=0;i<3;i++) {
-      const x=12-11*i;
-      ctx.beginPath(); ctx.moveTo(0,0); ctx.quadraticCurveTo(x-3,s*(21+3*Math.sin(t*9+i)),x+8,s*9);
-      ctx.strokeStyle='#2d203b'; ctx.lineWidth=5; ctx.stroke();
-      ctx.strokeStyle='#ff4a59'; ctx.lineWidth=1.6; ctx.stroke();
-    }
-    ctx.drawImage(nexusCell('turret'),106,210,300,260,-12,-10,24,20);
+    ctx.rotate(f.a+Math.PI/2);
+    drawTile(ctx,fleetTiles.integrator,-21,-21,42);
     drawGlow(1,0,14,'255,28,52',.65+.25*Math.sin(t*8));
     ctx.restore();
   }
@@ -7101,36 +7707,249 @@
     }
     ctx.restore();
   }
+  const valkAtlas=new Image();
+  valkAtlas.src='Images/Ships/Valkyrie-Atlas.png';
+  const valkJets='52,195,255';
+  function drawValkHull(g,t) {
+    if (!valkAtlas.naturalWidth) return;
+    g.save();
+    g.drawImage(valkAtlas,0,0,512,512,0,0,512,512);
+    g.globalCompositeOperation='lighter';
+    [47,181,212,288,319,350].forEach((y,i)=>{
+      const light=g.createRadialGradient(256,y,1,256,y,24);
+      light.addColorStop(0,'#2fbaff');light.addColorStop(1,'#00aaff00');
+      g.globalAlpha=.48+.42*Math.cos(t*4-i*1.1);g.fillStyle=light;
+      g.fillRect(232,y-24,48,48);
+    });
+    g.restore();
+  }
+  function drawValkEngines(m,t,power) {
+    const k=m.boosting?1.65:1;
+    drawJet(-87,0,valkJets,t,0,power,k);
+    for(const side of [-1,1]) drawJet(-75,side*19.5,valkJets,t,side,power,.68*k);
+  }
+  let valkMount;
+  function valkTurret() {
+    if (valkMount) return valkMount;
+    const c=document.createElement('canvas');c.width=c.height=512;
+    const g=c.getContext('2d');g.translate(256,0);
+    g.fillStyle='#ffcb32';g.fillRect(-18,50,36,184);
+    g.fillStyle='#09224a';g.fillRect(-11,58,22,174);
+    g.fillStyle='#52e6ff';g.fillRect(-5,58,10,174);
+    for(const side of [-1,1]){
+      g.save();g.scale(side,1);
+      const plate=new Path2D('M0 220L60 266L136 228L90 353L0 451Z');
+      g.fillStyle='#0a2242';g.fill(plate);g.strokeStyle='#ffcd48';g.lineWidth=11;g.stroke(plate);
+      g.fillStyle='#fff5d5';
+      for(let j=0;j<3;j++){g.fill(new Path2D('M37 298L109 256L96 286L37 320Z'));g.translate(0,29);g.scale(.86,1);}
+      g.restore();
+    }
+    g.fillStyle='#40dbff';g.fill(new Path2D('M0 260L29 321L0 383L-29 321Z'));
+    return valkMount=c;
+  }
+  const runePaths={
+    fury:new Path2D('M-5 8V-8L5 -4L-5 0L6 8'),
+    swift:new Path2D('M-6 7L5 0L-6 -7M1 7L12 0L1 -7'),
+    ward:new Path2D('M0 -9L7 -5V2L0 9L-7 2V-5ZM0 -9V9'),
+    mend:new Path2D('M0 9V-9M-7 -5L0 1L7 -5M-6 6L0 1L6 6')
+  };
+  function drawRune(z) {
+    const r=activeRune();if (!r) return;
+    const o=r.position, color=runeColors[r.key];
+    const radius=r.kind==='mother'?112:r.kind==='colony'?o.size+22:39;
+
+    ctx.save();ctx.translate(o.x,o.y);
+    ctx.save();ctx.rotate(G.t*.62);ctx.strokeStyle=color;ctx.lineWidth=1.6;
+    ctx.globalAlpha=.6+.22*Math.sin(G.t*5);
+    ctx.setLineDash([12,6,2,6]);ctx.beginPath();ctx.arc(0,0,radius,0,TAU);ctx.stroke();ctx.restore();
+    ctx.translate(0,-radius-25/z);ctx.scale(1/z,1/z);
+    ctx.fillStyle='#06162bf2';ctx.strokeStyle=color;ctx.lineWidth=1;
+    ctx.beginPath();ctx.roundRect(-53,-13,106,26,6);ctx.fill();ctx.stroke();
+    ctx.fillStyle=color;ctx.font='bold 12px system-ui';ctx.textAlign='center';
+    ctx.fillText(runeNames[r.key]+' '+Math.ceil(r.until-G.t)+'s',12,4);
+    ctx.translate(-37,0);ctx.lineWidth=2;ctx.stroke(runePaths[r.key]);ctx.restore();
+  }
+
+  const nightAtlas = new Image();
+  nightAtlas.src = 'Images/Ships/Nocturne-Atlas.png';
+  const nightJets='255,195,112';
+  function drawNightHull(g,t) {
+    if (!nightAtlas.naturalWidth) return;
+    g.save();
+    g.drawImage(nightAtlas,0,0,512,512,0,0,512,512);
+    // Paired lamps ripple down the bronze spine and out through the array.
+    g.globalCompositeOperation='lighter';
+    const pulse=(x,y,r,k)=>{
+      const light=g.createRadialGradient(x,y,0,x,y,r);
+      light.addColorStop(0,'#ffb544');light.addColorStop(1,'#ff640000');
+      g.globalAlpha=k;g.fillStyle=light;g.fillRect(x-r,y-r,2*r,2*r);
+    };
+    pulse(256,317,31,.6+.35*Math.sin(t*3));
+    for (const side of [-1,1]) {
+      for(let j=0;j<4;j++) pulse(256+side*(24+2*j),157+16*j,12,.5+.48*Math.sin(t*4-j));
+      for(let j=0;j<3;j++) pulse(256+side*(82+j*3),190+44*j,15,.5+.48*Math.sin(t*4-j-2));
+    }
+    g.restore();
+  }
+  function drawNightEngines(m,t,power) {
+    for(const side of [-1,1]) drawJet(-86,side*10,nightJets,t,side,power,m.boosting?1.45:.86);
+    if (!G.nightmare || G.nightmare.source!==m || !nightmareContacts().length) return;
+    const age=t-G.nightmare.started;
+    ctx.save();
+    ctx.globalCompositeOperation='lighter';
+    for (let j=0;j<3;j++) {
+      const phase=(age*.7+j/3)%1;
+      ctx.globalAlpha=.7*(1-phase);
+      ctx.strokeStyle='#ffae73';ctx.lineWidth=1.7;
+      ctx.setLineDash([12,5,3,5]);ctx.lineDashOffset=-age*18;
+      ctx.beginPath();ctx.ellipse(-4,0,68+phase*66,54+phase*58,0,0,TAU);ctx.stroke();
+    }
+    ctx.restore();
+  }
+  let nightMount;
+  function nightTurret() {
+    if (nightMount) return nightMount;
+    const c=document.createElement('canvas');c.width=c.height=512;
+    const g=c.getContext('2d');g.translate(256,0);
+    const bronze=g.createLinearGradient(-18,0,18,0);
+    ['#321818','#d68c54','#fff1be','#7d3e2d','#311917'].forEach((col,i)=>bronze.addColorStop(i/4,col));
+    g.fillStyle=bronze;g.fillRect(-18,54,36,195);
+    for(const side of [-1,1]) {
+      g.save();g.scale(side,1);
+      const blade=new Path2D('M0 217 Q107 234 125 391 L68 341 L24 448 L0 427Z');
+      g.fillStyle='#452622';g.fill(blade);g.strokeStyle='#e49b67';g.lineWidth=9;g.stroke(blade);
+      g.restore();
+    }
+    for(const [r,color] of [[74,'#160f13'],[58,'#b17143'],[47,'#382120'],[32,'#ff981e'],[18,'#fff8b6']]){
+      g.fillStyle=color;g.beginPath();g.arc(0,320,r,0,TAU);g.fill();
+    }
+    return nightMount=c;
+  }
+  const ironAtlas = new Image();
+  ironAtlas.src = 'Images/Ships/Ascendant-Atlas.png';
+  const ironJets = '83,198,255';
+  function drawIronHull(g,t) {
+    if (!ironAtlas.naturalWidth) return;
+    g.drawImage(ironAtlas,0,0,512,512,0,0,512,512);
+    g.save();
+    // Gold thread catches the light in travelling folds along both standards.
+    for (const x of [194,287]) {
+      g.save();
+      g.translate(x,264);
+      g.clip(new Path2D('M0 0H31V60L26 54L16 71L5 54L0 60Z'));
+      for(let j=0;j<3;j++){
+        g.beginPath();
+        for(let y=0;y<74;y+=3){
+          const fold=5+j*11+Math.sin(y*.09-t*3+x)*y*.062;
+          g.lineTo(fold,y);
+        }
+        g.strokeStyle=j===1?'#ffbf7140':'#24081850';g.lineWidth=4;g.stroke();
+      }
+      g.restore();
+    }
+    g.globalCompositeOperation='lighter';
+    for (const [x,y] of [[214,224],[298,224],[181,346],[331,346],[256,282],[256,407]]) {
+      const light=g.createRadialGradient(x,y,0,x,y,17);
+      light.addColorStop(0,'#ff912a'); light.addColorStop(1,'#ff450000');
+      g.globalAlpha=.48+.2*Math.sin(t*7+x)+.11*Math.sin(t*15+y);
+      g.fillStyle=light;g.fillRect(x-17,y-17,34,34);
+    }
+    g.restore();
+  }
+  function drawIronEngines(m,t,power) {
+    const active=driveActive(m), cooling=driveCooling(m);
+    const size=(active?1.8:1)*(m.boosting?1.35:1);
+    if (active) {
+      ctx.save();
+      ctx.globalCompositeOperation='lighter';
+      for (const side of [-1,0,1]) {
+        const x=side ? -88 : -97, y=side*20;
+        const length=(side?41:55)+6*Math.sin(t*21+side);
+        const plume=ctx.createLinearGradient(x,y,x-length,y);
+        plume.addColorStop(0,'#defaff'); plume.addColorStop(.28,'#39caff'); plume.addColorStop(1,'#1173ff00');
+        ctx.fillStyle=plume;
+        ctx.beginPath();ctx.moveTo(x,y-5);ctx.lineTo(x-length,y);ctx.lineTo(x,y+5);ctx.fill();
+        drawGlow(x-9,y,23,ironJets,.8);
+      }
+      ctx.restore();
+    }
+    drawJet(-90,0,ironJets,t,0,power,size);
+    for(const side of [-1,1]) {
+      drawJet(-80,side*20,ironJets,t,side*2,power,size*.8);
+      if (active) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(50,side*20);ctx.lineTo(5,side*37);ctx.lineTo(-42,side*45);
+        ctx.strokeStyle='#ffae47';ctx.lineWidth=1.6;ctx.setLineDash([11,5]);ctx.lineDashOffset=-t*65;ctx.stroke();
+        ctx.restore();
+        for(let j=0;j<4;j++) {
+          const u=(t*1.6+j/4)%1;
+          drawGlow(52-126*u,side*(15+u*23),16,'255,146,38',.85*Math.sin(u*Math.PI));
+        }
+      }
+      if (cooling) {
+        drawGlow(-37,side*40,24,'255,64,16',.72+.24*Math.sin(t*9));
+        for(let j=0;j<7;j++){
+          const u=(t*.95+j/7)%1;
+          drawGlow(-36-u*39+6*Math.cos(8*u),side*(38+29*u),7+16*u,'210,223,246',.53*(1-u));
+        }
+      }
+    }
+  }
+  let ironMount;
+  function ironTurret() {
+    if (ironMount) return ironMount;
+    const c=document.createElement('canvas');c.width=c.height=512;
+    const g=c.getContext('2d');g.translate(256,0);
+    const brass=g.createLinearGradient(-18,0,18,0);
+    ['#422135','#ad642c','#fff0ad','#985323','#351929'].forEach((col,i)=>brass.addColorStop(i/4,col));
+    g.fillStyle=brass;g.fillRect(-18,49,36,190);
+    for(const y of [59,80,162,200]) {
+      g.fillStyle='#ffcb73';g.fillRect(-21,y,42,6);
+      g.fillStyle='#542528';g.fillRect(-21,y+6,42,6);
+    }
+    g.translate(0,344);g.fillStyle='#a36836';
+    for(let i=0;i<12;i++){g.rotate(TAU/12);g.fillRect(-16,-124,32,42);}
+    for(const [radius,col] of [[109,'#301927'],[99,'#fcc574'],[89,'#824424'],[80,'#242333'],[64,'#813534'],[42,'#ed9236'],[30,'#361822'],[20,'#88eaff']]){
+      g.fillStyle=col;g.beginPath();g.arc(0,0,radius,0,TAU);g.fill();
+    }
+    ironMount=c;return c;
+  }
   const carrierFrames = {
-    nexus:[0,0,256,251],
-    argo: [0, 0, 274, 251], // C01 Raptor
-    green: [512, 0, 256, 251], // Viridian bioship
-    kestrel: [1024, 0, 239, 253], // C09 Kestrel
-    crimson: [0, 512, 274, 242], // A07 Tharos
-    vulture: [512, 512, 256, 256], // A01 Nerith
-    hornet: [1024, 512, 238, 243], // A09 Kelix
+    valkyrie:[0,0,256,256],
+    nocturne:[0,0,256,256],
+    ascendant:[0,0,256,256],
+    nexus:[0,0,256,256],
+    argo: [0, 0, 272, 247], // C01 Raptor
+    green: [0, 0, 256, 256], // Viridian bioship
+    kestrel: [1024, 0, 239, 247], // C09 Kestrel
+    crimson: [0, 502, 272, 253], // A07 Tharos
+    vulture: [512, 502, 256, 253], // A01 Nerith
+    hornet: [1024, 502, 238, 253], // A09 Kelix
   };
   const carrierSheet = new Image();
-  carrierSheet.src = 'Images/Ships/Motherships.png';
+  carrierSheet.src = 'Images/Ships/Motherships_high.png';
   // Left-side outlines in atlas coordinates. Mirror each around its hull.
   // Each row gives the pivot, swing in radians, and outline vertices.
   const carrierParts = {
     nexus:[],
     crimson: [
-      [127,763,.045,[108,753,127,737,146,748,146,789,108,789]],
-      [135,838,.035,[104,809,135,790,162,807,162,861,141,887,104,887]],
-      [180,894,.05,[152,885,174,847,189,847,202,879,202,947,152,947]],
-      [213,935,.04,[202,911,222,911,224,963,202,963]]
+      [110,766,.065,[86,744,110,732,135,748,130,779,111,801,86,784]],
+      [115,846,.048,[85,800,125,800,144,818,141,858,117,897,85,897]],
+      [158,906,.055,[133,886,170,849,181,855,184,943,170,964,133,946]],
+      [198,945,.04,[184,924,199,902,215,923,215,983,184,983]]
     ],
     vulture: [
-      [697,709,.053,[699,699,693,729,673,730,658,704,643,697,624,698,609,730,586,730,586,665,643,665]],
-      [682,747,.048,[684,730,684,752,658,778,611,778,580,796,563,827,574,866,533,866,533,735,625,735]],
-      [683,824,.049,[678,797,695,829,687,846,649,871,642,900,676,962,668,992,602,992,602,870,626,831]]
+      [703,659,.083,[710,645,710,666,697,671,674,648,666,618,639,628,639,582,701,582]],
+      [684,684,.065,[697,676,681,704,646,681,613,690,598,727,574,727,574,636,620,636,662,650]],
+      [687,737,.054,[692,719,690,747,664,764,614,775,563,833,571,880,524,880,524,708,603,708,635,720]],
+      [681,824,.049,[680,802,692,831,650,870,640,899,674,959,670,1000,608,1000,598,903,615,851,647,820]]
     ],
     hornet: [
-      [1181,643,.065,[1167,635,1167,563,1220,563,1220,584,1198,611,1195,641,1185,653]],
-      [1154,698,.044,[1161,672,1156,712,1117,766,1101,808,1104,865,1070,875,1070,674]],
-      [1159,811,.046,[1150,788,1162,792,1166,826,1140,870,1141,915,1155,952,1108,952,1108,816]]
+      [1175,635,.064,[1150,623,1150,547,1217,547,1188,574,1181,606,1192,626,1180,644]],
+      [1150,643,.058,[1153,624,1168,650,1149,657,1129,651,1090,678,1090,605,1146,605]],
+      [1164,696,.048,[1179,683,1160,708,1126,733,1083,803,1082,894,1045,894,1045,687,1136,657]],
+      [1172,800,.052,[1176,781,1185,810,1159,826,1125,888,1129,941,1149,979,1090,979,1090,814,1142,790]]
     ]
   };
   const carrierLayers = new Map();
@@ -7170,6 +7989,9 @@
   }
 
   function drawCarrierIdle(ctx,fid,time) {
+    if (fid==='valkyrie') return drawValkHull(ctx,time);
+    if (fid==='nocturne') return drawNightHull(ctx,time);
+    if (fid==='ascendant') return drawIronHull(ctx,time);
     if (fid==='nexus') return drawNexus(ctx,time);
     const [x,y,cx] = carrierFrames[fid];
     const {hull,parts} = carrierLayers.get(fid) || buildCarrierLayers(fid,x,y,cx);
@@ -7185,11 +8007,9 @@
     });
   }
 
-  // Paint north-facing Viridian hulls once, in the same 512px coordinates
-  // used by the flight, wreckage and hangar renderers.
-  const viridianCells = new Map();
-  function viridianCell(sheet) {
-    if (viridianCells.has(sheet)) return viridianCells.get(sheet);
+  let greenMount;
+  function viridianTurret() {
+    if (greenMount) return greenMount;
     const cell = document.createElement('canvas');
     cell.width = cell.height = 512;
     const g = cell.getContext('2d');
@@ -7241,114 +8061,7 @@
     const steel = ['#566077','#fcffff','#bfc4d0','#727587','#35354a'];
     const jade = ['#076248','#65ffbc','#11cc7a','#07955e','#044137'];
     const dark = ['#111322','#53526a','#252738','#101827'];
-    if (sheet === carrierSheet) {
-      plate('M256 23L284 95L368 143V300L310 422L289 461H223L202 422L144 300V143L228 95Z','#353744',10);
-      module(239,47,34,72,steel);
-      lamp(247,59,18,24);
-      module(222,421,68,53,dark);
-      module(230,440,52,29,jade);
-      lamp(236,459,40,13);
-      mirror(() => {
-        // Outboard cargo racks, habitat blocks and bow antennae.
-        for (let i=0;i<3;i++) {
-          const y = 179+i*40;
-          module(71,y,69,38,[gold,'#fff479',gold]);
-          module(78,y-2,49,32,['#003f9c','#18cfff','#1252b2']);
-          lamp(89,y+18,20,6,'#65dfff');
-          module(183-i*20,76+i*15,15,88,steel,4);
-          lamp(186-i*20,83+i*15,9,10,gold);
-        }
-        module(115,134,87,242,dark,15);
-        for (const [x,y,w,h] of [[121,108,58,56],[104,166,82,123],[127,306,65,90]]) {
-          module(x,y,w,h,steel,11);
-          module(x+9,y+8,w-18,h-23,jade);
-          module(x+12,y+h-26,w-24,24,dark);
-          lamp(x+19,y+h-19,w-38,10);
-          if (h>70) module(x+14,y+23,w-28,14,steel,3);
-        }
-        plate('M184 156L210 179V405L231 431V454H209L179 412Z','#c7c7d7');
-        // Recessed cooling fins and illuminated service hatches.
-        module(122,215,46,38,dark,5);
-        for (let y=222;y<=244;y+=7) {
-          g.fillStyle = '#8daea9';
-          g.fillRect(128,y,34,3);
-        }
-        for (let y=218;y<378;y+=32) {
-          lamp(187,y,7,23);
-          g.fillStyle = ink;
-          g.fillRect(183,y+25,15,4);
-        }
-        for (let x=141;x<180;x+=13) lamp(x,351,8,7,gold);
-        lamp(211,434,10,14,gold);
-        for (let i=0;i<8;i++) {
-          const x=112+9*i, y=293+6*Math.sin(i*4);
-          plate('M'+x+' '+y+'q-15 9 -5 25q13 -16 5 -25',i%2?'#8fce13':'#469322',2);
-        }
-      });
-      plate('M201 161H311V399L285 431H227L201 399Z','#182e2a',5,'#77ffc2');
-      for (let y=211;y<425;y+=24) lamp(254,y,5,12,gold);
-      // Landing guides flank the runway without obscuring the fleet mark.
-      mirror(() => {
-        for (const y of [228,316,382]) {
-          plate('M211 '+y+'h18l6 6h-18Z','#93c2b7',0);
-          lamp(209,y+10,7,5);
-        }
-        plate('M218 244V300L224 306V250Z','#386355',0);
-      });
-      badge(247,62);
-      for (const x of [215,297]) {
-        module(x-12,348,24,24,dark,11);
-        lamp(x-6,356,12,8,'#39faff');
-      }
-      module(231,402,50,31,steel);
-      module(238,410,36,19,jade);
-      // Glazed arboretum with layered foliage.
-      function oval(x,y,w,h,c,line=0) {
-        const path = new Path2D();
-        path.ellipse(x,y,w,h,0,0,Math.PI*2);
-        draw(path,c,line);
-      }
-      oval(256,154,79,63,'#abb8c0',9);
-      oval(256,154,68,54,'#035947',6);
-      for (let i=0;i<31;i++) {
-        const a=i*2.4, r=47*Math.sqrt(i/31);
-        const x=256+r*Math.cos(a), y=158+.72*r*Math.sin(a);
-        oval(x,y,16,12,'#075621');
-        oval(x,y-5,14,10,i%3?'#5bbd09':'#a9ee13');
-        oval(x-4,y-10,8,4,'#d7ff51');
-      }
-      for (const a of [0,.5,1,1.5]) {
-        g.save();
-        g.translate(256,154);
-        g.rotate(a*Math.PI);
-        module(-8,a%1 ? -79 : -63,16,15,steel,3);
-        g.restore();
-      }
-      plate('M194 158Q203 82 293 117Q230 104 194 158','#d2ffff',0);
-      plate('M206 187Q258 208 310 168Q291 218 206 187','#47fff588',0);
-    } else if (sheet === fighterSheet) {
-      plate('M256 51L308 194L425 278L394 337L256 310L118 337L87 278L204 194Z','#50586b',10);
-      mirror(() => {
-        plate('M171 167L192 243L183 338L83 359L96 296Z','#d4d7e2',8);
-        plate('M162 230L158 310L99 339Z','#0aa86a');
-        module(108,186,35,137,dark);
-        module(100,233,49,93,steel);
-        module(107,247,35,50,jade);
-        lamp(115,189,21,17,gold);
-        lamp(111,315,27,12);
-        module(179,219,64,163,dark,14);
-        module(182,241,60,98,steel);
-        module(191,257,42,58,jade);
-        for (let y=326;y<366;y+=13) module(189,y,49,12,steel,3);
-        lamp(195,372,40,12);
-      });
-      plate('M256 50L277 89L309 229L278 351H234L203 229L235 89Z','#eef0f6',9);
-      plate('M256 95L290 228L256 331L222 228Z','#078752');
-      plate('M256 133Q299 174 282 221L256 235L230 221Q213 174 256 133','#07303d',9);
-      plate('M235 201L256 150L277 201L255 179Z','#65ffda',0);
-      lamp(247,78,18,20,gold);
-      badge(248,44);
-    } else {
+    {
       module(239,50,34,167,steel);
       module(237,60,38,44,jade);
       lamp(251,114,10,84);
@@ -7362,7 +8075,7 @@
       module(211,255,90,120,jade);
       badge(292,60);
     }
-    viridianCells.set(sheet,cell);
+    greenMount=cell;
     return cell;
   }
   function drawCarrierSprite(fid, flash) {
@@ -7374,28 +8087,36 @@
     ctx.rotate(Math.PI / 2);
     ctx.filter = flash > 0 ? 'brightness(2)' : 'none';
     ctx.imageSmoothingEnabled = true;
-    if (carrierParts[fid]) {
+    if (fid==='valkyrie' || fid==='nocturne' || fid==='ascendant' || carrierParts[fid]) {
       ctx.scale(scale,scale);
       ctx.translate(-cx,-cy);
       drawCarrierIdle(ctx,fid,G.t);
     }
-    else if (fid === 'green') ctx.drawImage(viridianCell(carrierSheet), -cx * scale, -cy * scale, carrierSize, carrierSize);
-    else ctx.drawImage(carrierSheet, x, y, 512, 512, -cx * scale, -cy * scale, carrierSize, carrierSize);
+    else if (fid === 'green') drawTile(ctx,fleetTiles.greenCarrier,-cx*scale,-cy*scale,carrierSize);
+    else ctx.drawImage(carrierSheet, x, y, 512, 502, -cx * scale, -cy * scale, carrierSize, 502 * scale);
     ctx.restore();
     return true;
   }
 
   // Pixel coordinates relative to each 512px atlas cell, before rotation.
   const carrierPorts = {
-    nexus:[256,434], argo: [274,472], green: [256,474], kestrel: [239,472],
-    crimson: [274,464], vulture: [256,472], hornet: [238,468]
+    nexus:[256,445], argo: [272,474], green: [256,457], kestrel: [239,474],
+    crimson: [272,452], vulture: [256,454], hornet: [238,452]
   };
-  const carrierArtScale = fid => fid === 'green' ? 0.95 : 1;
+  const carrierArtScale = fid => fid === 'ascendant' ? 1.1 : fid === 'green' ? 0.95 : 1;
   const carrierSize = 216, fighterSize = 72;
-  const escortScale = 1.1;
+  const escortScale = 1.21;
+  const escortArtFactors = {
+    green: 1.1 * 1.16, nexus: 1.1 * 1.16, ascendant: 1.1 * 1.16,
+    valkyrie: 1.16, nocturne: 1.16
+  };
+  const escortArtScale = fid => escortScale * (escortArtFactors[fid] ?? 1);
   function drawCarrierExhaust(ship, t) {
     const fid = ship.fid || ship.f.id;
     const [, , cx, cy] = carrierFrames[fid];
+    if (fid==='valkyrie') return drawValkEngines(ship,t,Math.min(1,Math.hypot(ship.vx,ship.vy)/140));
+    if (fid==='nocturne') return drawNightEngines(ship,t,Math.min(1,Math.hypot(ship.vx,ship.vy)/140));
+    if (fid==='ascendant') return drawIronEngines(ship,t,Math.min(1,Math.hypot(ship.vx,ship.vy)/140));
     const [x,y] = carrierPorts[fid];
     const scale = carrierSize / 512;
     const power = Math.min(1, Math.hypot(ship.vx, ship.vy) / 140);
@@ -7451,57 +8172,80 @@
     ctx.restore();
   }
 
-  // Panel bounds exclude transparent padding. Hinges point down in the atlas.
+  // Panel crop, then mirrored hinge positions [distance aft, distance out]
+  // in unscaled ship coordinates, ordered from nose to tail.
   const solarFrames = {
-    nexus:[34,521,455,456, 68,19],
-    argo:    [86,68,350,380, 54,21],
-    green:   [578,56,380,392, 65,20],
-    kestrel: [1093,58,346,390, 66,22],
-    crimson: [34,521,455,456, 68,19],
-    vulture: [529,527,477,447, 76,23],
-    hornet:  [1050,526,450,452, 69,21]
+    valkyrie: [[86,68,350,380],
+      [[-77,29],[-59,43],[-38,49],[-16,47],[5,35],[27,31],[50,40]],
+      [[-17,10],[-10,15],[-3,18],[4,19],[11,17]]],
+    nocturne: [[34,521,455,456],
+      [[-57,45],[-42,63],[-23,74],[-2,79],[19,74],[38,64],[56,51]],
+      [[-10,15],[-4,20],[2,24],[9,26],[16,27]]],
+    ascendant: [[86,68,350,380],
+      [[-68,11],[-48,17],[-28,23],[-8,29],[12,36],[32,40],[52,36]],
+      [[-14,6],[-7,8],[0,10],[7,11],[14,10]]],
+    nexus: [[34,521,455,456],
+      [[-65,34],[-47,42],[-29,50],[-10,58],[10,62],[30,63],[50,56]],
+      [[-16,9],[-9,12],[-2,15],[5,18],[12,15]]],
+    argo: [[86,68,350,380],
+      [[-75,39],[-56,49],[-35,52],[-17,68],[5,71],[27,70],[52,46]],
+      [[-7,16],[-3,22],[2,28],[9,30],[16,30]]],
+    green: [[578,56,380,392],
+      [[-60,41],[-44,62],[-24,67],[-4,71],[16,71],[36,65],[55,58]],
+      [[-14,6],[-7,8],[0,12],[6,16],[13,13]]],
+    kestrel: [[1093,58,346,390],
+      [[-53,41],[-41,60],[-22,73],[0,78],[22,73],[41,60],[53,41]],
+      [[-6,13],[-1,19],[4,25],[10,30],[17,30]]],
+    crimson: [[34,521,455,456],
+      [[-71,47],[-55,63],[-38,74],[-19,85],[2,81],[23,77],[43,73]],
+      [[-16,13],[-10,20],[-4,25],[3,27],[10,25]]],
+    vulture: [[529,527,477,447],
+      [[-54,52],[-41,72],[-22,80],[-5,91],[14,99],[34,97],[53,84]],
+      [[-11,13],[-5,21],[0,28],[7,32],[14,30]]],
+    hornet: [[1050,526,450,452],
+      [[-56,51],[-42,69],[-24,75],[-7,87],[13,92],[33,90],[53,81]],
+      [[-15,15],[-10,22],[-4,27],[3,30],[10,30]]]
   };
   const solarSheet = new Image();
   solarSheet.src = 'Images/Equipment/SolarPanels.png';
   function drawSolarPanels(ship, fid, carrier, level) {
     if (!level || !solarFrames[fid] || !solarSheet.complete || !solarSheet.naturalWidth) return;
-    const [x,y,w,h,largeMount,smallMount] = solarFrames[fid];
-    const mount = carrier ? largeMount : smallMount;
+    const [[x,y,w,h],large,small] = solarFrames[fid];
+    const mounts = carrier ? large : small;
     const tier = carrier ? 2 : 3;
-    const count = Math.ceil(level / tier);
+    const count = Math.min(mounts.length,Math.ceil(level/tier));
     const pitch = carrier ? 20 : 6.8;
-    const span = (count - 1) * pitch;
-    const light = clamp(sunFactor(ship.x, ship.y), 0, 1);
+    const width = pitch * (.81 + .055*((level-1)%tier));
+    const height = width * h/w * (1 + level*.024);
+    const light = clamp(sunFactor(ship.x,ship.y),0,1);
     const strut = carrier ? 4 : 1.4;
-    ctx.save();
-    ctx.imageSmoothingEnabled = true;
-    for (const side of [-1,1]) {
-      ctx.save();
-      ctx.scale(1,side);
-      // The central spar and cross rail sit behind the hull.
-      ctx.fillStyle = '#172038';
-      ctx.fillRect(-strut, -mount, strut*2, mount);
-      ctx.fillRect(-span/2-strut, -mount-strut, span+strut*2, strut*2);
-      ctx.fillStyle = FLEETS[fid].col;
-      ctx.fillRect(-strut*.25, -mount, strut*.5, mount);
-      ctx.fillRect(-span/2, -mount, span, strut*.4);
-      for (let i=0; i<count; i++) {
-        const px = i*pitch - span/2;
-        const width = pitch * (.87 + .06*((level-1)%tier));
-        const height = width * h/w * (1 + level*.024);
-        const py = -mount + strut - height;
-        ctx.drawImage(solarSheet,x,y,w,h,px-width/2,py,width,height);
-        const glint = Math.max(0, Math.cos(G.t*2.7 + i*.8 + ship.a + side)) ** 8;
+    const support = carrier ? 14 : 6;
+    for (let i=0; i<count; i++) {
+      // Even counts sit halfway between stations to keep the array centered.
+      const index = i + (mounts.length-count)/2;
+      const a = mounts[Math.floor(index)], b = mounts[Math.ceil(index)];
+      const aft = (a[0]+b[0])/2, out = (a[1]+b[1])/2;
+      const prev = mounts[Math.max(0,Math.ceil(index)-1)];
+      const next = mounts[Math.min(mounts.length-1,Math.floor(index)+1)];
+      const angle = Math.atan2(next[1]-prev[1],next[0]-prev[0]);
+      for (const side of [-1,1]) {
+        ctx.save();
+        ctx.scale(1,side);
+        ctx.translate(-aft,-out);
+        ctx.fillStyle = '#172038';
+        ctx.fillRect(-strut,-strut,strut*2,support+strut);
+        ctx.fillStyle = FLEETS[fid].col;
+        ctx.fillRect(-strut*.25,-strut,strut*.5,support+strut);
+        ctx.rotate(angle);
+        ctx.drawImage(solarSheet,x,y,w,h,-width/2,-height,width,height);
+        const glint = Math.max(0,Math.cos(G.t*2.7+i*.8+ship.a+side)) ** 8;
         if (glint > .03 && light > 0) {
-          ctx.save();
           ctx.globalCompositeOperation = 'lighter';
-          drawGlow(px,py+height*.42,width*.62,'202,244,255',light*glint*.65*ctx.globalAlpha);
-          ctx.restore();
+          drawGlow(0,-height*.58,width*.62,'202,244,255',light*glint*.65*ctx.globalAlpha);
         }
+        ctx.restore();
       }
-      ctx.restore();
     }
-    ctx.restore();
   }
 
   // Turret cells face up. Split each at the barrel collar for multi-shot upgrades.
@@ -7542,6 +8286,9 @@
 
   // Distances from each centreline to the armour and aft cooling mounts.
   const hardpoints = {
+    valkyrie:[24,25,12],
+    nocturne:[34,26,15],
+    ascendant:[21,33,10],
     nexus:[37,31,16],
     argo:    [43,32,17], green:   [43,31,16], kestrel: [43,28,17],
     crimson: [36,29,17], vulture: [36,27,15], hornet:  [33,27,15]
@@ -7569,13 +8316,13 @@
     ctx.restore();
   }
 
-  const turretCells = { nexus:0, argo:0, green:1, kestrel:2, crimson:3, vulture:4, hornet:5 };
+  const turretCells = { valkyrie:0, nocturne:0, ascendant:0, nexus:0, argo:0, green:1, kestrel:2, crimson:3, vulture:4, hornet:5 };
   const turretSheet = new Image();
   turretSheet.src = 'Images/Equipment/Turrets.png';
   function drawShipTurret(ship, fid, carrier, shots, damage, rate) {
     const cell = turretCells[fid];
     if (cell === undefined || !turretSheet.complete || !turretSheet.naturalWidth) return;
-    const art = fid === 'nexus' ? nexusCell('turret') : fid === 'green' ? viridianCell(turretSheet) : turretSheet;
+    const art = fid === 'valkyrie' ? valkTurret() : fid === 'nocturne' ? nightTurret() : fid === 'ascendant' ? ironTurret() : fid === 'nexus' ? nexusTurret() : fid === 'green' ? viridianTurret() : turretSheet;
     const sx = art === turretSheet ? (cell % 3) * 512 : 0;
     const sy = art === turretSheet ? Math.floor(cell / 3) * 512 : 0;
     const aim = ship.taim ?? ship.aim ?? ship.a;
@@ -7583,13 +8330,13 @@
     const age = G.t - (ship.firedAt ?? -1);
     const kick = clamp(1 - age / 0.15, 0, 1);
     const power = clamp((damage || 0) / 12, 0, 1);
-    const scale = carrier ? 0.154 : 0.052;
+    const scale = (carrier ? 0.154 : 0.052) * (fid==='valkyrie' ? .72 : 1);
     const spacing = Math.min(60, 220 / count);
     const width = Math.min(52 + power * 10, spacing - 2);
     const reach = 304 + power * 78 - kick * 34;
     ctx.save();
     // Mount above the carrier's docking strip, or on the fighter's dorsal hardpoint.
-    ctx.translate(carrier ? 31 : 3, 0);
+    ctx.translate(fid==='valkyrie' ? (carrier ? 23 : 8) : (carrier ? 31 : 3), 0);
     ctx.rotate(aim - ship.a + Math.PI / 2);
     ctx.scale(scale, scale);
     ctx.imageSmoothingEnabled = true;
@@ -7740,23 +8487,6 @@
     drawShipTurret(rv, rv.f.id, true, L.cannons, L.dmg, L.rate);
     ctx.restore();
 
-    // hull bar and name
-    if (rv.hpShow > 0) {
-      const fa = clamp(rv.hpShow / 0.5, 0, 1);
-      const k = clamp(rv.hp / rv.maxHp, 0, 1);
-      const bw = 132, bx = rv.x - bw / 2, by = rv.y - 78;
-      ctx.globalAlpha = 0.9 * fa;
-      ctx.fillStyle = 'rgba(8,10,20,0.75)';
-      ctx.fillRect(bx - 1, by - 1, bw + 2, 8);
-      ctx.fillStyle = rv.col;
-      ctx.fillRect(bx, by, bw * k, 6);
-      ctx.globalAlpha = 0.62 * fa;
-      ctx.fillStyle = '#e6e8f8';
-      ctx.font = '13px ' + sans;
-      ctx.textAlign = 'center';
-      ctx.fillText(rv.name, rv.x, by - 6);
-      ctx.globalAlpha = 1;
-    }
 
     // debug readout: rival ore, energy, doctrine, hull and every fitting level
     if (G.dbgRivals) {
@@ -7899,6 +8629,46 @@
     return clamp(m.en / (m.enMax || 1),0,1);
   }
 
+  // Read hull directly so every damage source works, even after hit timers expire.
+  function drawHullBars(zoom,onScreen) {
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.font = '12px ' + sans;
+    function bar(ship, width, offset, color, name) {
+      if (!ship || ship.dead || !(ship.hp > 0 && ship.hp < ship.maxHp) ||
+          !onScreen(ship.x,ship.y,offset+60)) return;
+      const fraction = ship.hp / ship.maxHp;
+      const w = clamp(width * zoom, width * .55, width);
+      const h = width >= 80 ? 5 : 4;
+      ctx.save();
+      ctx.translate(ship.x,ship.y-offset);
+      ctx.scale(1/zoom,1/zoom);
+      ctx.fillStyle = '#050b19';
+      ctx.fillRect(-w/2-1,-h-1,w+2,h+2);
+      ctx.fillStyle = '#493242';
+      ctx.fillRect(-w/2,-h,w,h);
+      ctx.fillStyle = fraction <= .25 ? '#ff5449' : fraction <= .5 ? '#ffbf47' : color;
+      ctx.fillRect(-w/2,-h,Math.max(1,w*fraction),h);
+      if (name) {
+        ctx.fillStyle = '#e6e8f8';
+        ctx.fillText(name,0,-h-4);
+      }
+      ctx.restore();
+    }
+    for (const pl of playerFleets()) {
+      bar(pl.ship,58,50,'#35e4a0');
+      bar(pl.mother,150,122,'#58d9ff',pl.mother?.name || pl.style.name);
+    }
+    for (const rv of G.rivals) bar(rv,132,122,rv.col,rv.name);
+    for (const f of G.foes) {
+      if (f.raiderMS) bar(f,90,125,'#ff9249');
+      else if (f.raider) bar(f,42,52,'#ff9249');
+      else if (f.integrator) bar(f,32,42,'#ff345e');
+      else bar(f,42,52,FLEETS[f.fid]?.col || f.home?.col || '#ff9678');
+    }
+    ctx.restore();
+  }
+
   function drawMotherEnergy(m,zoom) {
     if (!m || m.dead || m.hp <= 0) return;
     const fraction = energyFraction(m);
@@ -7940,7 +8710,12 @@
     }
     for (const f of G.foes) {
       if (f.hp <= 0) continue;
-      if (f.raider) { tag(f.x, f.y - (f.raiderMS ? 90 : 33), f.level, '#ff964b', f); continue; }
+      if (f.raider) {
+        const friend = isPlayerFid('green') && allied('green',f.fid);
+        tag(f.x, f.y - (f.raiderMS ? 90 : 33), f.level, friend ? FLEETS.green.col : '#ff964b', f);
+        if (friend && f.raiderMS) tag(f.x,f.y-107,Math.floor(f.stores.ore)+' ore / '+Math.floor(f.stores.crystal)+' crystal',FLEETS.green.col);
+        continue;
+      }
       const home = f.home || {};
       tag(f.x, f.y - 24, shipLevel(home.argo ? storeOfHome(home).up : (home.up || {})),
         FLEETS[f.fid]?.col || home.col, f);
@@ -7957,53 +8732,50 @@
   // Inline Fighters.json coordinates so file:// games need no JSON fetch.
   // Source cell x/y and hull pivot in pixels (excluding exhaust).
   const fighterFrames = {
-    nexus:[0,0,256,232],
-    argo: [0, 0, 270, 232], // F03 Valkyrie
-    green: [512, 0, 256, 230], // Viridian escort
-    kestrel: [1024, 0, 250, 234], // F05 Interceptor
-    vulture: [512, 512, 256, 256], // A01 Nerith
-    hornet: [1024, 512, 249, 222], // A09 Kelix
-    crimson: [0, 512, 273, 216], // A07 Tharos
+    valkyrie:[512,0,256,256],
+    nocturne:[512,0,256,256],
+    ascendant:[512,0,256,256],
+    nexus:[0,0,256,256],
+    argo: [0, 0, 271, 226], // F03 Valkyrie
+    green: [0, 0, 256, 256], // Viridian escort
+    kestrel: [1024, 0, 244, 224], // F05 Interceptor
+    vulture: [512, 504, 256, 252], // A01 Nerith
+    hornet: [1024, 504, 244, 230], // A09 Kelix
+    crimson: [0, 504, 271, 230], // A07 Tharos
   };
   const fighterSheet = new Image();
-  fighterSheet.src = 'Images/Ships/Fighters.png';
+  fighterSheet.src = 'Images/Ships/Fighters_high.png';
 
-  // Port centres and the base of the painted flame. Alien hulls taper
-  // into the flame, so retain the central tip when masking the atlas.
+  // Port centres and the base of the painted flame.
   const exhaustPorts = {
-    nexus:[[228,284],427],
-    argo: [[233,309],394], green: [[215,301],384], kestrel: [[210,291],394],
-    crimson: [[273],342], vulture: [[256],396], hornet: [[249],342]
+    valkyrie:[[256],390],
+    nocturne:[[236,277],413],
+    ascendant:[[220,292],420],
+    nexus:[[234,278],384],
+    argo: [[227,315],410], green: [[256],406], kestrel: [[195,294],413],
+    crimson: [[271],370], vulture: [[256],410], hornet: [[244],370]
   };
   const fighterCells = new Map();
   function fighterCell(fid) {
-    if (fid==='nexus') return nexusCell('fighter');
+    if (fid==='nexus' || fid==='green') return fleetTile(fleetTiles[fid+'Fighter']);
     if (fighterCells.has(fid)) return fighterCells.get(fid);
     const cell = document.createElement('canvas');
     cell.width = cell.height = 512;
     const g = cell.getContext('2d');
     const [x,y] = fighterFrames[fid];
-    if (fid === 'green') g.drawImage(viridianCell(fighterSheet),0,0);
-    else g.drawImage(fighterSheet, x,y,512,512, 0,0,512,512);
-    // Nerith has a bare nozzle and no painted exhaust to mask.
-    if (fid === 'vulture') { fighterCells.set(fid, cell); return cell; }
-    const [ports, top] = exhaustPorts[fid];
-    g.globalCompositeOperation = 'destination-out';
-    for (const port of ports) {
-      const alien = ports.length === 1;
-      const half = alien ? 29 : 24;
-      const edge = alien ? top - 27 : top;
-      g.beginPath();
-      g.moveTo(port-half, edge);
-      g.lineTo(port-7, top);
-      g.lineTo(port+7, top);
-      g.lineTo(port+half, edge);
-      g.lineTo(port+half, top+36);
-      g.lineTo(port+13, 480);
-      g.lineTo(port-13, 480);
-      g.lineTo(port-half, top+36);
-      g.fill();
+    if (fid==='valkyrie' || fid==='ascendant' || fid==='nocturne') {
+      const atlas=fid==='valkyrie' ? valkAtlas : fid==='nocturne' ? nightAtlas : ironAtlas;
+      if (atlas.naturalWidth) {
+        g.drawImage(atlas,512,0,512,512,0,0,512,512);
+        fighterCells.set(fid,cell);
+      }
+      return cell;
     }
+    const height = y ? 512 : 504;
+    g.drawImage(fighterSheet, x,y,512,height, 0,0,512,height);
+    const [ports, top] = exhaustPorts[fid];
+    const half = fid === "vulture" ? 22 : 30;
+    for (const port of ports) g.clearRect(port-half, top, half*2, 512-top);
     fighterCells.set(fid, cell);
     return cell;
   }
@@ -8018,7 +8790,7 @@
     const size = ports.length === 1 ? 0.47 : 0.38;
     const phase = ship.phase ?? (ship.jetPhase ??= Math.abs(Math.sin(ship.x + ship.y * 0.37)) * TAU);
     for (const port of ports) {
-      drawJet((cy-top+3)*scale, (port-cx)*scale, FLEETS[fid].rgb, G.t,
+      drawJet((cy-top+3)*scale, (port-cx)*scale, fid==='valkyrie' ? valkJets : fid==='nocturne' ? nightJets : fid==='ascendant' ? ironJets : FLEETS[fid].rgb, G.t,
               phase + port * 0.041, power, size);
     }
   }
@@ -8035,7 +8807,7 @@
     ctx.imageSmoothingEnabled = true;
     const scale = size / 512;
     ctx.drawImage(fighterCell(fid), -cx * scale, -cy * scale, size, size);
-    if (fid === 'nexus') drawGlow(0,(177-cy)*scale,10,'255,22,44',.55+.25*Math.sin(G.t*7));
+
     ctx.restore();
     return true;
   }
@@ -8053,7 +8825,8 @@
     ctx.rotate(f.a);
     const rgb = f.home ? f.home.rgb : '255,150,120';
 
-    ctx.scale(escortScale, escortScale);
+    const scale = escortArtScale(f.fid);
+    ctx.scale(scale, scale);
     drawFighterExhaust(f, f.fid, eng, escortSpeed(eng));
 
     drawSolarPanels(f, f.fid, false, solar);
@@ -8109,16 +8882,6 @@
       repairBeam(source.x, source.y, f.x, f.y, rgb, f.healing);
     }
 
-    // health pip
-    const k = clamp(f.hp / f.maxHp, 0, 1);
-    if (f.hpShow > 0) {
-      ctx.globalAlpha = 0.8 * clamp(f.hpShow / 0.5, 0, 1);
-      ctx.fillStyle = 'rgba(0,0,0,0.55)';
-      ctx.fillRect(f.x - 9, f.y - 17, 18, 2.6);
-      ctx.fillStyle = 'rgba(' + rgb + ',0.95)';
-      ctx.fillRect(f.x - 9, f.y - 17, 18 * k, 2.6);
-      ctx.globalAlpha = 1;
-    }
   }
 
   /* ---------- mothership ---------- */
@@ -8141,9 +8904,9 @@
 
     // beams reaching out to the ore she is gathering
     const tractor = beamSource(m, false);
-    for (const p of G.pickups) {
+    function drawPickupBeam(p) {
       const dd = dist(m.x, m.y, p.x, p.y);
-      if (dd > TR) continue;
+      if (dd > TR) return;
       const k = 1 - Math.min(dd / TR, 1);
       const lg = ctx.createLinearGradient(tractor.x, tractor.y, p.x, p.y);
       lg.addColorStop(0, 'rgba(' + m.rgb + ',' + (0.30 * k + 0.08).toFixed(3) + ')');
@@ -8152,6 +8915,9 @@
       ctx.lineWidth = (1 + 2.2 * k) * tractorPower(m);
       ctx.beginPath(); ctx.moveTo(tractor.x, tractor.y); ctx.lineTo(p.x, p.y); ctx.stroke();
     }
+
+    for (const p of G.pickups) drawPickupBeam(p);
+    if (G.ship.pilot) drawPickupBeam(G.ship);
 
     // docking ring
     if (G.canDock) {
@@ -8227,23 +8993,6 @@
 
     ctx.restore();
 
-    // name plate + hull bar, only once she's been hit
-    if (m.hpShow > 0) {
-      const fa = clamp(m.hpShow / 0.5, 0, 1);
-      const k = clamp(m.hp / m.maxHp, 0, 1);
-      const bw = 150, bx = m.x - bw / 2, by = m.y - 66;
-      ctx.globalAlpha = 0.9 * fa;
-      ctx.fillStyle = 'rgba(8,10,20,0.75)';
-      ctx.fillRect(bx - 1, by - 1, bw + 2, 8);
-      ctx.fillStyle = m.hp / m.maxHp > 0.5 ? '#58d9ff' : m.hp / m.maxHp > 0.25 ? '#e8c450' : '#e4553a';
-      ctx.fillRect(bx, by, bw * k, 6);
-      ctx.globalAlpha = 0.62 * fa;
-      ctx.fillStyle = '#d7e6ff';
-      ctx.font = '14px ' + sans;
-      ctx.textAlign = 'center';
-      ctx.fillText(m.name || CP.style.name, m.x, by - 6);
-      ctx.globalAlpha = 1;
-    }
   }
 
   // Stable per-ship timing keeps the same discharge visible in both views.
@@ -8479,12 +9228,12 @@
       for (const pp of playerFleets()) {
         if (!emberFor(pp.fid)) continue;
         if (pp.mother && pp.mother.hp > 0) pulse(pp.mother, 54);
-        for (const f of G.foes) if (f.hp > 0 && f.fid === pp.fid) pulse(f, 14 * escortScale);
+        for (const f of G.foes) if (f.hp > 0 && f.fid === pp.fid) pulse(f, 14 * (f.integrator ? 1.1 : escortArtScale(f.fid)));
       }
       for (const rv of G.rivals) {
         if (rv.dead || !emberFor(rv.f.id)) continue;
         pulse(rv, 58);
-        for (const f of G.foes) if (f.hp > 0 && f.fid === rv.f.id) pulse(f, 14 * escortScale);
+        for (const f of G.foes) if (f.hp > 0 && f.fid === rv.f.id) pulse(f, 14 * (f.integrator ? 1.1 : escortArtScale(f.fid)));
       }
     }
 
@@ -8540,6 +9289,7 @@
     setCP(pp);
     ctx.filter = 'none';
     const s = G.ship;
+    if (s.pilot) drawPilot(s,z,pp.style);
     if (s.hp > 0 && onScreen(s.x, s.y, 300)) {
       const dd = derived();
       const up = save.up;
@@ -8549,7 +9299,8 @@
       ctx.rotate(s.a);
       if (G.invuln > 0) ctx.globalAlpha = 0.45 + 0.45 * Math.abs(Math.sin(G.t * 22));
 
-      ctx.scale(escortScale, escortScale);
+      const scale = escortArtScale(pp.fid);
+      ctx.scale(scale, scale);
       drawFighterExhaust(s, pp.fid, up.engine, dd.topSpeed);
 
       drawSolarPanels(s, pp.fid, false, up.solar);
@@ -8609,7 +9360,7 @@
       drawShipTurret(s, pp.fid, false, dd.shots, up.damage, up.rate);
       ctx.restore();
 
-      if (emberFor(pp.fid)) drawEmberCore(s, 14 * escortScale);
+      if (emberFor(pp.fid)) drawEmberCore(s, 14 * escortArtScale(pp.fid));
 
       // ---- aiming reticle when the second stick is held
       if (s.aiming) {
@@ -8637,18 +9388,6 @@
       repairBeam(source.x, source.y, s.x, s.y, pp.style.rgb, G.docked ? 1 : clamp(G.dockHeal || 0, 0, 1));
     }
 
-    // player hull bar, only while recently hit
-    if (s.hp > 0 && s.hpShow > 0) {
-      const fa = clamp(s.hpShow / 0.5, 0, 1);
-      const k = clamp(s.hp / s.maxHp, 0, 1);
-      const bw = 58, bx = s.x - bw / 2, by = s.y - 34;
-      ctx.globalAlpha = 0.9 * fa;
-      ctx.fillStyle = 'rgba(8,10,20,0.75)';
-      ctx.fillRect(bx - 1, by - 1, bw + 2, 7);
-      ctx.fillStyle = k > 0.5 ? '#35e4a0' : k > 0.25 ? '#e8c450' : '#e4553a';
-      ctx.fillRect(bx, by, bw * k, 5);
-      ctx.globalAlpha = 1;
-    }
     ctx.filter = 'none';
     }
     setCP(viewerP);
@@ -8669,6 +9408,8 @@
     if (lumini && onScreen(lumini.x,lumini.y,300)) drawLumini(lumini);
     drawVastEvents(G.t);
     drawLevels();
+    drawRune(z);
+    drawHullBars(z,onScreen);
     if (PL.length === 1) {
       drawMotherEnergy(G.mother,z);
       for (const rv of G.rivals) drawMotherEnergy(rv,z);
@@ -8767,6 +9508,9 @@
   const glyphPaths = new Map();
   // Deck insignias simplified for small, upright edge markers.
   const carrierMarks = {
+    valkyrie:'M16 3L22 11L19 19L16 30L13 19L10 11ZM0 2L10 10V14L2 10ZM1 12L11 17L13 22L5 18ZM5 20L13 24L14 29ZM32 2L22 10V14L30 10ZM31 12L21 17L19 22L27 18ZM27 20L19 24L18 29Z',
+    nocturne:'M2 7Q16 18 30 7L28 12L25 14L28 18L26 19L23 15L18 16L16 32L14 16L9 15L6 19L4 18L7 14L4 12ZM1 9Q16 -9 31 9L28 8Q16 -3 4 8Z',
+    ascendant:'M14 0H18V5L22 7L26 4L29 7L26 11L28 14H32V18H28L26 22L29 25L26 28L22 25L18 27V32H14V27L10 25L6 28L3 25L6 22L4 18H0V14H4L6 10L3 7L6 4L10 7L14 5Z M16 9A7 7 0 1 0 16 23A7 7 0 1 0 16 9Z M14 20V12L16 10L18 12V20Z',
     nexus:'M16 0L32 29H0ZM16 7L6 25H26ZM16 12L22 23H10Z',
     argo: 'M16 8L18 11L17 14L19 19L16 28L13 19L15 14L14 11Z M0 5L12 11L13 15L3 11Z M3 13L12 17L11 20L6 18Z M7 20L12 22L13 25Z M32 5L20 11L19 15L29 11Z M29 13L20 17L21 20L26 18Z M25 20L20 22L19 25Z',
     green: 'M16 0L20 6L16 11L12 6Z M0 2L16 17L32 2L29 12L16 23L3 12Z M3 15L16 26L29 15L26 23L16 32L6 23Z',
@@ -8902,6 +9646,8 @@
     ctx.restore();
   }
 
+  // A drifting pilot keeps the escort marker until boarding the mothership.
+  const hasEscortMarker = ship => ship && (ship.hp > 0 || ship.pilot);
   function drawMinimap(part) {
     const s = G.ship;
     if (!s) return;
@@ -8916,6 +9662,15 @@
     for (const f of G.foes) {
       if (f.hp <= 0) continue;
       ships.push({ x: f.x, y: f.y, col: fleetColor(f.fid), big: false });
+    }
+
+    if (G.nightmare) {
+      // The centre radar is shared. Each viewport has its own edge markers.
+      const viewers=part==='panel' ? playerFleets() : [CP];
+      const fooled=viewers.some(p=>canTarget(p.fid,'nocturne'));
+      if (fooled || viewers.some(p=>p.fid==='nocturne')) {
+        for(const p of nightmareContacts()) ships.push({x:p.x,y:p.y,col:FLEETS.nocturne.col,big:false,ownEcho:!fooled});
+      }
     }
 
     // ---- every planet: white while free, the fleet colour once colonised ----
@@ -8950,7 +9705,11 @@
     for (const v of ships) {
       const [px, py] = toMap(v.x, v.y);
       ctx.fillStyle = v.col;
-      ctx.beginPath(); ctx.arc(px, py, v.big ? 2.8 : 1.5, 0, TAU); ctx.fill();
+      if (v.ownEcho) {
+        ctx.save();ctx.globalAlpha=.95;ctx.strokeStyle=v.col;ctx.setLineDash([2,2]);ctx.strokeRect(px-3,py-3,6,6);ctx.restore();
+      } else {
+        ctx.beginPath(); ctx.arc(px, py, v.big ? 2.8 : 1.5, 0, TAU); ctx.fill();
+      }
     }
     // White insignias with a short ownership stripe.
     for (const v of cols) {
@@ -8968,12 +9727,15 @@
       ctx.restore();
     }
     // the players' ships (player 1 white, player 2 pale green)
+    ctx.save();
+    ctx.globalAlpha = G.t % 0.4 < 0.2 ? 1 : 0.2;
     for (const pl of PL) {
-      if (!pl.ship || pl.ship.hp <= 0) continue;
+      if (!hasEscortMarker(pl.ship)) continue;
       const [ppx, ppy] = toMap(pl.ship.x, pl.ship.y);
       ctx.fillStyle = pl.id ? '#b8ffc4' : '#ffffff';
-      ctx.beginPath(); ctx.arc(ppx, ppy, 2.2, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.arc(ppx, ppy, 3.3, 0, TAU); ctx.fill();
     }
+    ctx.restore();
     drawNodes(toMap);
     drawDiscoveryMarkers(toMap);
     ctx.restore();
@@ -9032,7 +9794,7 @@
       ctx.restore();
     }
 
-    for (const m of ships) drawShipEdge(m);
+    for (const m of ships) if (!m.ownEcho) drawShipEdge(m);
 
     // ---- edge glyphs for every off-screen planet ----
     for (const v of cols) {
@@ -9051,7 +9813,7 @@
       ctx.restore();
     }
     // Draw the human escort last so nearby planet markers cannot cover it.
-    if (isCaptain(CP) && coop.escort.ship.hp > 0) {
+    if (isCaptain(CP) && hasEscortMarker(coop.escort.ship)) {
       const { ship, fid, style } = coop.escort;
       drawShipEdge({ x:ship.x, y:ship.y, fid, col:style.col }, true);
     }
@@ -9547,7 +10309,7 @@
     list.append(title,ratings);
 
     // ---- offers waiting for this player's answer ----
-    const mine = (G.offers || []).filter(o => o.to === me);
+    const mine = (G.offers || []).filter(o => o.to === me && factionAlive(o.from));
     if (mine.length) {
       const oh = document.createElement('div');
       oh.className = 'udesc';
@@ -9777,11 +10539,29 @@
     const cost = ability.ore+' O / '+ability.crystal+' C';
     const m = rivalOfFleet(id) || playerOfFid(id)?.mother;
     const remaining = time => Math.ceil(time-G.t)+'s';
+    if (id==='valkyrie' && m?.hp>0 && !m.dead) {
+      const r=activeRune();
+      if (r) return runeNames[r.key]+' / '+r.name+' '+remaining(r.until);
+      if (G.t<m.runeReady) return 'Recharging '+remaining(m.runeReady);
+      return 'Choose rune / '+ability.energy+' E + '+ability.crystal+' C';
+    }
+    if (id==='nocturne' && m?.hp>0 && !m.dead) {
+      const count=nightmareContacts().length;
+      if (count) return count+(count===1?' contact / ':' contacts / ')+remaining(G.nightmare.until);
+      if (G.t<m.arrayReady) return 'Recharging '+remaining(m.arrayReady);
+      return (m.en<ability.energy?'Needs ':'Ready / ')+ability.energy+' energy';
+    }
+    if (id === 'ascendant' && m && !m.dead && m.hp > 0) {
+      if (driveActive(m)) return 'Active '+remaining(m.driveUntil);
+      if (driveCooling(m)) return 'Cooling '+remaining(m.coolUntil);
+      if (G.t<m.driveReady) return 'Recharging '+remaining(m.driveReady);
+      return (m.en<ability.energy ? 'Needs ' : 'Ready / ')+ability.energy+' energy';
+    }
     if (id === 'nexus' && m && !m.dead && m.hp > 0) {
       const site = nexusSite(m), f = integrator();
-      const state = f ? (f.progress ? 'Infecting '+Math.floor(100*f.progress/ability.duration)+'%' : f.target ? 'Pursuing' : 'Scanning') : '';
+      const state = f ? (f.progress ? 'Infecting '+Math.floor(100*f.progress/ability.duration)+'%' : f.target ? 'Pursuing' : 'Scanning enemies at war up to '+ability.hull+'% hull') : '';
       if (site) return 'Link '+site.name+' '+cost+(state ? ' / '+state : '');
-      return infectionLimit(m) || state || 'Launch '+ability.build+' O / '+ability.chips+' C / '+ability.energy+' E';
+      return infectionLimit(m) || (state || 'Launch '+ability.build+' O / '+ability.chips+' C / '+ability.energy+' E')+' | Wing '+wingSize(id)+'/4';
     }
     if (id === 'vulture') {
       const relay = relayColony();
@@ -9816,13 +10596,20 @@
     return 'Ready';
   }
 
-  function openLibrarySheet(name, src) {
-    if (libraryViewer.open) return;
+  let libraryPlayer;
+  function stepLibrary(dir) {
+    const rows = shopRows(libraryPlayer);
+    if (!rows.length) return;
+    const next = (libraryPlayer.shopSel + dir + rows.length) % rows.length;
+    rows[next].click();
+  }
+  function openLibrarySheet(name, src, p) {
+    libraryPlayer = p;
     const info = document.getElementById('abilityInfo');
     const id = name === 'Viridian' ? 'green' : name.toLowerCase();
     const ability = abilities[id];
     info.hidden = !ability;
-    info.classList.toggle('dossier', id === 'argo' || id === 'nexus');
+    info.classList.toggle('dossier', id === 'argo' || id === 'nexus' || id === 'ascendant' || id === 'nocturne' || id === 'valkyrie');
     info.replaceChildren();
     if (ability) {
       const title = document.createElement('strong');
@@ -9832,11 +10619,17 @@
     libraryImage.alt = name;
     libraryImage.src = src;
     libraryReturn.textContent = TUNE.inputMode === 'mobile' ? 'Return' : 'B - to return';
-    libraryViewer.showModal();
+    if (!libraryViewer.open) libraryViewer.showModal();
   }
   libraryReturn.onclick = () => libraryViewer.close();
   libraryViewer.addEventListener('keydown', e => {
     e.stopPropagation();
+    const dir = {ArrowLeft:-1, ArrowUp:-1, ArrowRight:1, ArrowDown:1}[e.key];
+    if (dir) {
+      e.preventDefault();
+      stepLibrary(dir);
+      return;
+    }
     if (e.key.toLowerCase() === 'b' || e.key === 'Escape') {
       e.preventDefault();
       libraryViewer.close();
@@ -9863,7 +10656,7 @@
       button.onclick = () => {
         p.shopSel = shopRows(p).indexOf(button);
         applyShopSel(p);
-        openLibrarySheet(name, src);
+        openLibrarySheet(name, src, p);
       };
       section.appendChild(button);
       return button;
@@ -10145,6 +10938,20 @@
       ['crystalFrom', 'Crystal required from upgrade level', 1],
       ['crystalCost', 'Crystal at first level', 0.5],
       ['crystalGrow', 'Crystal growth per level ×', 0.05]
+    ]},
+    { title: 'Player escort rebuild', items: [
+      ['rebuildSeconds', 'Build time (seconds)', 1],
+      ['rebuildBase', 'Base ore cost', 10],
+      ['rebuildLevel', 'Extra ore per ship level', 1]
+    ]},
+    { title: 'Asteroid impact damage', items: [
+      ['asteroidDmgPlayer', 'Player fighters &times;', 0.05],
+      ['asteroidDmgMother', 'Player motherships &times;', 0.05],
+      ['asteroidDmgRival', 'Rival motherships &times;', 0.05],
+      ['asteroidDmgEscort', 'Allied and rival escorts &times;', 0.05],
+      ['asteroidDmgIntegrator', 'Nexus integrators &times;', 0.05],
+      ['asteroidDmgRaider', 'Renegade fighters &times;', 0.05],
+      ['asteroidDmgRaiderMS', 'Renegade motherships &times;', 0.05]
     ]},
     { title: 'Sun', items: [
       ['sunRange', 'Burn radius (× sun radius)', 0.01],
@@ -10559,6 +11366,7 @@
   }
 
   function togglePause() {
+    if (runePicker) return backRune();
     if (activePauseMenu() === tweakMenu) { closeTweak(); return; }
     if (G.over || G.startScreen) return;
     if (PL.some(q => shopVisibleFor(q))) { undock(); return; }
@@ -10661,23 +11469,15 @@
   }
 
   function rescueRespawn() {
-    hide('gameover'); hide('pauseMenu');
-    hide('shop'); hide('shop2');
-    const d = derived();
-    CP.over = false;
-    G.over = false; G.running = true; G.paused = false; G.docked = false;
-    G.ship = makeShip();
-    G.ship.maxHp = d.maxHp; G.ship.hp = d.maxHp;
-    // Rescued back to the initial starting position, mind made up: this is
-    // where a new run begins (safely clear of the sun's burn radius).
-    const home = startOf();
-    G.ship.x = home.x; G.ship.y = home.y;
-    if (coop && G.mother.hp > 0) {
-      G.ship.x = G.mother.x + 150; G.ship.y = G.mother.y;
-    }
-    G.ship.vx = 0; G.ship.vy = 0;
-    G.invuln = 2.2; G.shake = 0; G.cool = 0;
-    if (PL.length === 1) G.ebullets.length = 0;
+    const m=G.mother;
+    CP.over=false;
+    const s=G.ship=makeShip();
+    const heading=Math.hypot(m.x,m.y)<SUN_R*TUNE.sunRange+180
+      ? Math.atan2(m.y,m.x) : m.a;
+    s.x=m.x+136*Math.cos(heading); s.y=m.y+136*Math.sin(heading);
+    s.a=s.aim=heading;
+    s.vx=m.vx; s.vy=m.vy;
+    G.invuln=2.2; G.shake=0; G.cool=0;
     for (const rv of G.rivals) {
       if (rv.dead) continue;
       rivalAddOre(rv, TUNE.rescueOre);
@@ -10686,16 +11486,12 @@
       rv.maxHp = rivalStats(rv).maxHp; rv.hp = rv.maxHp;
       rivalSpend(rv);
     }
-    cam.x = G.ship.x; cam.y = G.ship.y; G.camJump = true;
     setWaveUI(); setHullUI(); setOreUI();
-    document.getElementById('pauseBtn').textContent = '⏸';
-    last = 0;
     persist();
-    toast('Rescued and patched up — the rivals used the time well');
+    toast('New escort launched');
   }
 
   function requestRestart() {
-    hide('gameover');
     hide('shop'); hide('shop2');
     hide('pauseMenu');
     for (const p of PL) p.v.docked = false;
@@ -10739,25 +11535,26 @@
     document.getElementById('pauseBtn').textContent = '⏸';
     last = 0;
   });
-  document.getElementById('goRestart').addEventListener('click', () => withCP(P1, rescueRespawn));
-  document.getElementById('goWipe').addEventListener('click', fullReset);
 
   /* ---------- game lifecycle ---------- */
   function restart() {
+    document.querySelectorAll('.toast.rebuild').forEach(el=>el.remove());
     G.running = true; G.over = false; G.paused = false;
     G.wave = 1; G.waveGap = 0; G.t = 0;
     resetVast();
     G.rocks = []; G.bullets = []; G.pickups = []; PARTS.clear(); FX.clear(); implosions.length = 0; G.pops = [];
-    G.foes = []; G.ebullets = []; G.conversions = [];
+    G.foes = []; G.ebullets = []; G.conversions = []; G.nightmare=null; G.rune=null;
     BODIES.forEach(b => { b.colony = null; });
     hide('shop'); hide('shop2');
     for (const p of PL) p.v.docked = false;
-    G.rivals = npcFleets().map((f, i) => makeRival(f, i));
+    G.coalition = null;
+    G.rivals = npcFleets().map((f, i, roster) => makeRival(f, i, roster.length));
+    G.offers = (G.offers || []).filter(o => factionAlive(o.from) && factionAlive(o.to));
     for (const rv of G.rivals) { rv.escortCap = 1; rivalSpend(rv); G.foes.push(makeFoe(rv)); }
     // every player's ship, mothership and escorts
     for (const pp of playerFleets()) {
       setCP(pp);
-      pp.over = false; pp.respT = 0; pp.trig = false;
+      pp.over = false; pp.trig = false;
       G.runOre = 0; G.kills = 0; G.shake = 0; G.cool = 0; G.invuln = 1.4;
       const d = derived();
       G.ship = makeShip();
@@ -10860,6 +11657,21 @@
   const modeSelect = document.getElementById('modeSelect');
   const classicMode = document.getElementById('classicMode');
   const coopMode = document.getElementById('coopMode');
+  const fewerFleets = document.getElementById('fewerFleets');
+  const moreFleets = document.getElementById('moreFleets');
+  function adjustFactions(delta) {
+    const humans = joinedPads().length===2 && !coopSelected ? 2 : 1;
+    factionCount = clamp(factionCount+delta,humans,FACTIONS.length);
+    const rivals = factionCount-humans;
+    document.getElementById('fleetTotal').textContent = factionCount;
+    document.getElementById('rivalTotal').textContent =
+      (joinedPads().length ? '\u2191\u2193  ' : '') + humans+' player fleet'+(humans===1?'':'s')+
+      ' + '+rivals+' AI rival'+(rivals===1?'':'s');
+    fewerFleets.disabled = factionCount===humans;
+    moreFleets.disabled = factionCount===FACTIONS.length;
+  }
+  fewerFleets.onclick = () => adjustFactions(-1);
+  moreFleets.onclick = () => adjustFactions(1);
   function selectMode(enabled) {
     if (joinedPads().length !== 2) return;
     coopSelected = enabled;
@@ -10887,10 +11699,10 @@
   // Visible center and height in each 512px atlas cell, in row order.
   // Preview bounds include exhaust, unlike the in-flight rotation pivots.
   const previewBounds = {
-    carrier: [[273,250.5,455],[255.5,251,456],[238.5,253,450],
-              [273,241.5,449],[255.5,256,446],[235.5,243,454]],
-    fighter: [[270,264.5,397],[256,217,342],[250,256.5,415],
-              [273.5,234.5,405],[256,257,346],[247,234.5,405]]
+    carrier: [[272,247,484],[255.5,251,456],[239,247,484],
+              [272,253,498],[256,253,498],[238,253,498]],
+    fighter: [[271,264,462],[256,217,342],[244,255,488],
+              [271,247,483],[256,252,444],[244,246,481]]
   };
   const idlePreviews = new Map();
   function animatePreviews(time) {
@@ -10904,34 +11716,41 @@
   }
   function positionPreview(sprite, fid, fighter) {
     idlePreviews.delete(sprite);
+    sprite.style.clipPath = '';
     if (sprite.style.backgroundImage === 'none') {
       sprite.getContext('2d').clearRect(0,0,512,512);
       sprite.style.backgroundImage = '';
     }
-    if (fid==='nexus') {
+    if (fid==='valkyrie' || fid==='ascendant' || fid==='nocturne') {
+      const g=sprite.getContext('2d');
+      const atlas=fid==='valkyrie' ? valkAtlas : fid==='nocturne' ? nightAtlas : ironAtlas;
+      if (!atlas.complete) atlas.addEventListener('load',renderStart,{once:true});
+      if (fighter) g.drawImage(fighterCell(fid),0,0);
+      else { idlePreviews.set(sprite,fid); drawCarrierIdle(g,fid,0); }
+      sprite.style.backgroundImage='none';
+      sprite.style.transform='scale('+(fighter ? .968 : .95*carrierArtScale(fid))+')';
+      sprite.classList.toggle('fighter',fighter);
+      return;
+    }
+    if (fid==='nexus' || fid==='green') {
       const g = sprite.getContext('2d');
-      if (fighter) g.drawImage(nexusCell('fighter'),0,0);
+      if (!fleetAtlas.complete) fleetAtlas.addEventListener('load', renderStart, {once:true});
+      if (fighter) drawTile(g,fleetTiles[fid+'Fighter']);
+      else if (fid==='green') drawTile(g,fleetTiles.greenCarrier);
       else { idlePreviews.set(sprite,fid); drawNexus(g,0); }
       sprite.style.backgroundImage='none';
-      sprite.style.transform=fighter ? 'scale(.8)' : 'scale(.98)';
+      sprite.style.transform='scale('+(fighter ? .968 : .98*carrierArtScale(fid))+')';
       sprite.classList.toggle('fighter',fighter);
       return;
     }
     if (!fighter && carrierParts[fid]) idlePreviews.set(sprite,fid);
     const [x,y] = (fighter ? fighterFrames : carrierFrames)[fid];
     const bounds = fighter ? previewBounds.fighter : previewBounds.carrier;
-    const [cx,cy,height] = bounds[(x + 3*y) / 512];
-    const scale = (fighter ? 320 : 448 * carrierArtScale(fid)) / height;
+    const [cx,cy,height] = bounds[x / 512 + (y ? 3 : 0)];
+    // The lower hull tips extend above the nominal row boundary.
+    if (!y) sprite.style.clipPath = 'inset(0 0 2% 0)';
+    const scale = (fighter ? 352 : 448 * carrierArtScale(fid)) / height;
     sprite.classList.toggle('fighter', fighter);
-    if (fid === 'green') {
-      const sheet = fighter ? fighterSheet : carrierSheet;
-      if (sheet.complete && sheet.naturalWidth) {
-        sprite.getContext('2d').drawImage(viridianCell(sheet),0,0);
-        sprite.style.backgroundImage = 'none';
-      } else if (!sheet.complete) {
-        sheet.addEventListener('load', renderStart, {once:true});
-      }
-    }
     sprite.style.backgroundPosition = (x / 512 * 50) + '% ' + (y / 512 * 100) + '%';
     sprite.style.transform = 'scale(' + scale + ') translate(' +
       (50 - cx / 512 * 100) + '%, ' + (50 - cy / 512 * 100) + '%)';
@@ -10940,6 +11759,7 @@
     document.getElementById('bridge').classList.toggle('mobile', mobileSelection);
     modeSelect.hidden = joinedPads().length !== 2;
     if (modeSelect.hidden) { coopSelected = false; captainSlot = 0; }
+    adjustFactions(0);
     classicMode.setAttribute('aria-pressed', String(!coopSelected));
     coopMode.setAttribute('aria-pressed', String(coopSelected));
     soloButton.parentElement.hidden = joinedPads().length > 0;
@@ -10962,7 +11782,7 @@
     });
   }
   function startPoll() {
-    if (mobileSelection) return;
+    if (launchSplash.isConnected || mobileSelection) return;
     const gps = navigator.getGamepads ? navigator.getGamepads() : [];
     let changed = false;
     for (const [k,i] of startSlots.entries()) {
@@ -10991,7 +11811,11 @@
       if (slot >= 0 && b(5) && !pr.rb) selectMode(true);
       pr.lb = b(4); pr.rb = b(5);
       const axis = g.axes?.[0] || 0;
-      const dir = b(14) || axis < -0.55 ? -1 : b(15) || axis > 0.55 ? 1 : 0;
+      const vertical = g.axes?.[1] || 0;
+      const step = b(12) ? 1 : b(13) ? -1 : Math.abs(vertical)>Math.max(.55,Math.abs(axis)) ? -Math.sign(vertical) : 0;
+      if (slot>=0 && step && step!==pr.step) adjustFactions(step);
+      pr.step=step;
+      const dir = step ? 0 : b(14) || axis < -0.55 ? -1 : b(15) || axis > 0.55 ? 1 : 0;
       const now = performance.now();
       const repeat = !(coopSelected && slot === 1) && now >= pr.next;
       if (slot >= 0 && dir && (dir !== pr.dir || repeat)) {
@@ -11016,7 +11840,12 @@
   });
 
   window.addEventListener('keydown', e => {
-    if (!G.startScreen) return;
+    if (!G.startScreen || launchSplash.isConnected) return;
+    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+      e.preventDefault();
+      adjustFactions(e.key==='ArrowUp' ? 1 : -1);
+      return;
+    }
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
       e.preventDefault();
       if (mobileSelection || startSlots[0] !== null) cycleFleet(0, e.key === 'ArrowLeft' ? -1 : 1);
@@ -11053,7 +11882,7 @@
   window.beginGame = beginGame;
 
   function beginGame(pads) {
-    if (!G.startScreen) return;
+    if (!G.startScreen || launchSplash.isConnected) return;
     if (window.MUSIC) window.MUSIC.start('game');
     const two = pads.length >= 2;
     PL.length = 1;
@@ -11126,6 +11955,22 @@
   } catch (e) {}
 
   // Start the game immediately — no waiting on the network. The start screen sits on top.
+  const launchSplash = document.getElementById('launchSplash');
+  const selectionScreen = document.getElementById('bridge');
+  selectionScreen.inert = true;
+  function revealSelection() {
+    launchSplash.remove();
+    selectionScreen.inert = false;
+  }
+  launchSplash.onerror = revealSelection;
+  launchSplash.onload = () => {
+    setTimeout(() => {
+      launchSplash.style.opacity = '0';
+      setTimeout(revealSelection, 600);
+    }, 3000);
+  };
+  launchSplash.src = 'Images/Splash/Splash' + (1 + Math.floor(Math.random()*3)) + '.png';
+
   G.startScreen = true;
   document.body.classList.add('starting');
   renderStart();
